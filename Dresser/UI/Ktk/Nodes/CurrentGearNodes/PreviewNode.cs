@@ -1,14 +1,8 @@
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Numerics;
 
-using Dalamud.Plugin.Services;
+using Dresser.Interop.Agents;
 
-using FFXIVClientStructs.FFXIV.Client.Game.Character;
-using FFXIVClientStructs.FFXIV.Client.Graphics.Render;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 using KamiToolKit.Classes;
 using KamiToolKit.Enums;
@@ -31,16 +25,13 @@ public unsafe class PreviewNode : ResNode {
     public static float MoveSpeed => 0.5f;
 
     // 
+    public InspectAgent InspectAgentInterop;
     private readonly AtkUnitBase* _parentAddon;
-    private readonly RenderTargetManager* _renderTargetManager;
-    private readonly AgentInspect* _agentInspect;
     private readonly InputData* _inputData;
     private readonly CursorInputData* _cursorInputData;
     private readonly Cursor* _cursor;
     private readonly InputManager* _inputManager;
-    private readonly Character* _character;
     private readonly ViewportEventListener _previewMouseEventListener;
-    public readonly AgentInspect.InspectCharaView* InspectCharaView;
 
     // nodes
 	private readonly ImageNode InspectImage;
@@ -49,7 +40,6 @@ public unsafe class PreviewNode : ResNode {
 
 
     // data
-    private uint _counter;
     private bool _isRota = false;
     private bool _isMove = false;
     private bool _isRotaOrMove = false;
@@ -59,13 +49,8 @@ public unsafe class PreviewNode : ResNode {
     public PreviewNode(AtkUnitBase* parentAddon) {
         _parentAddon = parentAddon;
 
-        var character = PluginServices.Context.LocalPlayer;
-        if(character == null) return;
-        this._character = (Character*)character.Address;
+        InspectAgentInterop = new InspectAgent();
 
-        this._renderTargetManager = RenderTargetManager.Instance();
-        this._agentInspect = AgentInspect.Instance();
-        this.InspectCharaView = &this._agentInspect->CharaView;
         this._inputData = &UIInputData.Instance()->InputData;
         this._cursorInputData = &this._inputData->CursorInputs;
         this._cursor = Cursor.Instance();
@@ -105,18 +90,8 @@ public unsafe class PreviewNode : ResNode {
 		var part = this.InspectImage.AddPart(new Part {
             Size = ViewPortSize,
 		});
-		part->LoadTexture(this._renderTargetManager->CharaViewTextures[1]);
-		this._renderTargetManager->CharaViewTextures[1].Value->IncRef();
 
-        // setup inspect viewport
-        PluginServices.Framework.RunOnFrameworkThread(() => {
-			InspectCharaView->Initialize(&this._agentInspect->AgentInterface, 1, 0);
-			InspectCharaView->ModelData.CopyFromCharacter(_character);
-		});
-        PluginServices.Framework.Update += this.OnFramework;
-
-        // update on first tick
-        this.UpdateAppearance();
+        InspectAgentInterop.AttachToUldPart(this.InspectImage, ref part);
 
         // attach nodes
 		this.InspectImage.AttachNode(this);
@@ -133,29 +108,26 @@ public unsafe class PreviewNode : ResNode {
         _previewMouseEventListener.AddEvent(AtkEventType.MouseUp, CollisionNode);
         
     }
-	private void OnFramework(IFramework framework) {
-		InspectCharaView->Update(this._counter, this._character);
-		InspectCharaView->Render(this._counter++);
-	}
     protected override void Dispose(bool isNativeDestructor) {
         if (IsDisposed) return;
 
-        PluginServices.Framework.Update -= this.OnFramework;
-		InspectCharaView->Release();
         _previewMouseEventListener.RemoveEvent(AtkEventType.MouseMove);
         _previewMouseEventListener.Dispose();
+
+        InspectAgentInterop.Dispose();
 
         base.Dispose(isNativeDestructor);
     }
 
+    internal void OnUpdate() {
+
+    }
 
     /////////////////////////
     /// Update appearance ///
     /////////////////////////
-    private void UpdateAppearance() {
-        InspectCharaView->Update(this._counter, this._character);
-        InspectCharaView->ToggleDrawWeapon(true);
-        // todo inject dresser data
+    public void UpdateAppearance() {
+        InspectAgentInterop.UpdateAppearance();
     }
 
     /////////////////////////////////////////
@@ -215,7 +187,7 @@ public unsafe class PreviewNode : ResNode {
         var wheelDirection = atkEventData->MouseData.WheelDirection;
         var distance = -wheelDirection * ZoomSpeed;
 
-        InspectCharaView->SetCameraDistance(distance);   
+        InspectAgentInterop.SetCameraDistance(distance);   
     }
     private void MouseMove(AtkEventListener* thisPtr, AtkEventType eventType, int eventParam, AtkEvent* atkEvent, AtkEventData* atkEventData) {
         if (!_isRotaOrMove) return;
@@ -229,13 +201,13 @@ public unsafe class PreviewNode : ResNode {
         var mouseXY = new Vector2(mouseDelta.X, -mouseDelta.Y) * (1/_parentAddon->Scale) * MoveSpeed;
 
         if (_isRota) {
-            InspectCharaView->SetCameraYawAndPitch(mouseDelta.X, mouseDelta.Y);
+            InspectAgentInterop.SetCameraYawAndPitch(mouseDelta.X, mouseDelta.Y);
 
             // even if it's just rota, it's handy to pan Y axis as Pitch rota doesn't work anyway
-            InspectCharaView->SetCameraXAndY(0f, mouseXY.Y);
+            InspectAgentInterop.SetCameraXAndY(0f, mouseXY.Y);
         }
         if (_isMove) {
-            InspectCharaView->SetCameraXAndY(mouseXY.X, mouseXY.Y);
+            InspectAgentInterop.SetCameraXAndY(mouseXY.X, mouseXY.Y);
         }
 
         // Save last mouse positions to calculate the delta

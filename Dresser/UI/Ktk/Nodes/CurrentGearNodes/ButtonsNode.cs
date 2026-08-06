@@ -56,7 +56,7 @@ public unsafe class ButtonsNode : HorizontalFlexNode {
             TextTooltip = "Sheathe/Draw Weapon.",
 
             OnToggle = (isEnabled) => {
-                PreviewNode?.InspectCharaView->ToggleDrawWeapon(isEnabled);
+                PreviewNode?.InspectAgentInterop.ToggleDrawWeapon(isEnabled);
             },
         };
         this.AddNode(drawWeapon);

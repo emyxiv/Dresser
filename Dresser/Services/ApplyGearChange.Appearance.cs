@@ -86,6 +86,7 @@ namespace Dresser.Services {
 
 			PrepareModsAndDo(clonedItem, slot, ApplyItemAppearanceOnPlayer);
 			CompileTodoTasks(ConfigurationManager.Config.SelectedCurrentPlate);
+			UpdatePreviewInspect();
 		}
 
 		/// <summary>
@@ -106,6 +107,7 @@ namespace Dresser.Services {
 				ConfigurationManager.Config.CurrentGearDisplayHat = true;
 				PluginServices.Context.LocalPlayer?.SetHatVisibility();
 			}
+			UpdatePreviewInspect();
 		}
 
 		/// <summary>
@@ -117,8 +119,12 @@ namespace Dresser.Services {
 				PrepareMods(set);
 			}
 			set.ApplyAppearance();
+			UpdatePreviewInspect();
 		}
 
+		public void UpdatePreviewInspect() {
+			Plugin.GetInstance().KtkCurrentGear?.PreviewInspectNode.InspectAgentInterop.UpdateAppearance();
+		}
 
 		// ── Slot Selection & Interaction ─────────────────────────────────
 
@@ -161,6 +167,7 @@ namespace Dresser.Services {
 
 			CleanupMod(slot.Value, CurrentPreviousModdedItem);
 			ApplyItemAppearanceOnPlayer(InventoryItem.Zero, slot.Value);
+			UpdatePreviewInspect();
 		}
 
 
