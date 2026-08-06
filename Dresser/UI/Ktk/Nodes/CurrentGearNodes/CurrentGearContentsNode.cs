@@ -29,6 +29,13 @@ public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
         };
         this.AddNode(PlateSelector);
 
+        // preview
+        PreviewNode = new PreviewNode(parentAddon) {
+            // Position = new Vector2(10.0f, 10.0f),
+            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
+        };
+        this.AddNode(PreviewNode);
+
         // item slots
         SlotsGrid = new SlotsGridNode {
             // Position = new Vector2(PlateSelector.Size.X + Padding, 0),
@@ -40,12 +47,6 @@ public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
         this.AddNode(SlotsGrid);
         PluginLog.Debug($"created SlotsGrid: {SlotsGrid.GridSize} {SlotsGrid.GridSize}");
 
-        // preview
-        PreviewNode = new PreviewNode(parentAddon) {
-            // Position = new Vector2(10.0f, 10.0f),
-            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-        };
-        this.AddNode(PreviewNode);
 
 
         // adjust size

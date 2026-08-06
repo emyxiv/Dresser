@@ -43,13 +43,17 @@ namespace Dresser.UI.Ktk {
 		protected override void OnSetup(AtkUnitBase* addon, Span<AtkValue> atkValueSpan) {
 			PluginLog.Debug($"KtkCurrentGear.OnSetup: called (InternalAddon=0x{(nint)addon:X})");
 			try {
-				var mainPosition = WindowMirage?.ContentStartPosition + new Vector2(10f, 10f) ?? new Vector2(25f);
 
+				var margins = new Vector2(10f, 10f);
+				var mainPosition = WindowMirage?.ContentStartPosition +  margins?? new Vector2(25f);
+
+				var itemSpacingMain = 10f;
 				_mainContainer = new CurrentGearContentsNode(this.InternalAddon) {
-					AlignmentFlags = FlexFlags.FitContentHeight | FlexFlags.CenterHorizontally | FlexFlags.CenterVertically,
+					AlignmentFlags = FlexFlags.FitContentHeight | FlexFlags.CenterHorizontally,
 					Position = mainPosition,
-					ItemSpacing = 5f,
+					ItemSpacing = itemSpacingMain,
 				};
+				_mainContainer.RecalculateLayout();
 				_mainContainer.AttachNode(this);
 
 				// buttons
@@ -62,8 +66,13 @@ namespace Dresser.UI.Ktk {
 				_bottomButtonContainer.AttachNode(this);
 
 				PluginLog.Debug("KtkCurrentGear.OnSetup: container attached, building slot grid");
-				WindowMirage?.Width = _mainContainer.Width + (2 * 24f);
-				WindowMirage?.Height = WindowMirage.HeaderHeight + (3 * 15f)
+				WindowMirage?.Width = _mainContainer.Width
+					+ (2 * margins.X) // outside margins
+					+ 12f // extra space inserted in ContentStartPosition
+					+ (itemSpacingMain * (_mainContainer.Nodes.Count)); // item spacing between items
+				WindowMirage?.Height = WindowMirage.HeaderHeight
+					+ (2 * margins.Y) // outside margins
+					+ margins.Y // another margin space, idk why it's a bit too short
 					+ _mainContainer.Height
 					+ _bottomButtonContainer.Height;
 
