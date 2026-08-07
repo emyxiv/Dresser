@@ -25,7 +25,7 @@ namespace Dresser.UI.Ktk {
 		private CurrentGearContentsNode _mainContainer = null!;
 		private ButtonsNode _bottomButtonContainer = null!;
 		private bool _hasCrashed;
-		public PreviewNode PreviewInspectNode => _mainContainer.PreviewNode;
+		public PreviewNode? PreviewInspectNode => _mainContainer.PreviewNode;
 
 		/// <summary>
 		/// Called by Plugin.cs when a KTK crash occurs and we need to fall back.
@@ -137,7 +137,9 @@ namespace Dresser.UI.Ktk {
 				HandleCrash();
 			}
 		}
-
+		public void RequestUpdate() {
+			this.UpdateAnchoringLayout();
+		}
 
 		// --- Crash Recovery ---
 

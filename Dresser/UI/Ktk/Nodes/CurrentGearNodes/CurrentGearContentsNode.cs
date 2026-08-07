@@ -16,7 +16,7 @@ namespace Dresser.UI.Ktk.Nodes.CurrentGearNodes;
 public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
     public SlotsGridNode SlotsGrid = null!;
     public PlateSelectorNode PlateSelector = null!;
-    public PreviewNode PreviewNode = null!;
+    public PreviewNode? PreviewNode = null;
 
     public CurrentGearContentsNode(AtkUnitBase* parentAddon) {
 
@@ -30,11 +30,13 @@ public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
         this.AddNode(PlateSelector);
 
         // preview
-        PreviewNode = new PreviewNode(parentAddon) {
-            // Position = new Vector2(10.0f, 10.0f),
-            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-        };
-        this.AddNode(PreviewNode);
+        if (ConfigurationManager.Config.CurrentGearKtkEnablePreview) {
+            PreviewNode = new PreviewNode(parentAddon) {
+                // Position = new Vector2(10.0f, 10.0f),
+                NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
+            };
+            this.AddNode(PreviewNode);
+        }
 
         // item slots
         SlotsGrid = new SlotsGridNode {

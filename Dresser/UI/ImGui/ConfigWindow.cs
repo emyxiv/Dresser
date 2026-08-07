@@ -155,6 +155,14 @@ public class ConfigWindow : Window, IDisposable {
 			}
 			GuiHelpers.Tooltip("Use native game UI elements for the CurrentGear window.");
 
+			if (ImGui.Checkbox($"Enable preview image##Native CurrentGear##Behaviours##Config", ref ConfigurationManager.Config.CurrentGearKtkEnablePreview)) {
+				PluginServices.Framework.RunOnFrameworkThread(() => {
+					Plugin.GetInstance().KtkCurrentGear?.RequestUpdate();
+					// Plugin.GetInstance().KtkCurrentGear?.Close();
+					// Plugin.GetInstance().KtkCurrentGear?.Open();
+				});
+			}
+
 			var useNativeGearBrowser = ConfigurationManager.Config.UseNativeGearBrowser;
 			ImGui.BeginDisabled();
 			if (ImGui.Checkbox($"Native GearBrowser##Behaviours##Config", ref useNativeGearBrowser))

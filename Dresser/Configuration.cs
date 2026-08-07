@@ -87,6 +87,7 @@ namespace Dresser {
 		public bool SelectCurrentGearsetOnOpenCurrentGearWindow = false;
 		public bool CurrentGearPortablePlateJobBgColors = false;
 		public GlamourPlateSlot CurrentGearSelectedSlot = GlamourPlateSlot.Body;
+		public bool CurrentGearKtkEnablePreview = true;
 
 		public bool OfferApplyAllPlatesOnDresserOpen = false;
 		public bool OfferOverwritePendingPlatesAfterApplyAll = false;
