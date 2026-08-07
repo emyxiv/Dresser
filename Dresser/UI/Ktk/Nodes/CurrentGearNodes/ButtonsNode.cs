@@ -20,47 +20,26 @@ public unsafe class ButtonsNode : HorizontalFlexNode {
 
     public ButtonsNode() {
 
-        var toggleWeapon = new ImageToggleNode(UldBundle.CircleSmallWeapon) {
-            Size = new Vector2(28.0f, 28.0f),
-            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-            TextTooltip = "Hide/Display main and offhand weapons.",
+        Toggle(UldBundle.CircleSmallWeapon,   nameof(Configuration.CurrentGearDisplayWeapon), (isEnabled) => PluginServices.Context.LocalPlayer?.SetWeaponVisibility(),    "Hide/Display main and offhand weapons.");
+        Toggle(UldBundle.CircleSmallHat,      nameof(Configuration.CurrentGearDisplayHat),    (isEnabled) => PluginServices.Context.LocalPlayer?.SetHatVisibility(),       "Hide/Display headgear.");
+        Toggle(UldBundle.CircleSmallVisor,    nameof(Configuration.CurrentGearDisplayVisor),  (isEnabled) => PluginServices.Context.LocalPlayer?.SetVisorVisibility(),     "Manually adjust visor.");
+        Toggle(UldBundle.CircleSmallViewport, null,                                           (isEnabled) => PreviewNode?.InspectAgentInterop.ToggleDrawWeapon(isEnabled), "Sheathe/Draw Weapon.");
 
-            ConfigProperty = nameof(Configuration.CurrentGearDisplayWeapon),
-            OnToggle = (isEnabled) => PluginServices.Context.LocalPlayer?.SetWeaponVisibility(),
-        };
-        this.AddNode(toggleWeapon);
-
-        var toggleHeadgear = new ImageToggleNode(UldBundle.CircleSmallHat) {
-            Size = new Vector2(28.0f, 28.0f),
-            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-            TextTooltip = "Hide/Display headgear.",
- 
-            ConfigProperty = nameof(Configuration.CurrentGearDisplayHat),
-            OnToggle = (isEnabled) => PluginServices.Context.LocalPlayer?.SetHatVisibility(),
-        };
-        this.AddNode(toggleHeadgear);
-
-        var toggleVisor = new ImageToggleNode(UldBundle.CircleSmallVisor) {
-            Size = new Vector2(28.0f, 28.0f),
-            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-            TextTooltip = "Manually adjust visor.",
-
-            ConfigProperty = nameof(Configuration.CurrentGearDisplayVisor),
-            OnToggle = (isEnabled) => PluginServices.Context.LocalPlayer?.SetVisorVisibility(),
-        };
-        this.AddNode(toggleVisor);
-        
-        var drawWeapon = new ImageToggleNode(UldBundle.CircleSmallViewport) {
-            Size = new Vector2(28.0f, 28.0f),
-            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-            TextTooltip = "Sheathe/Draw Weapon.",
-
-            OnToggle = (isEnabled) => {
-                PreviewNode?.InspectAgentInterop.ToggleDrawWeapon(isEnabled);
-            },
-        };
-        this.AddNode(drawWeapon);
-        
         RecalculateLayout();
+    }
+
+    private void Toggle(UldBundle uldBundle, string? configProperty, Action<bool> onToggle, string tooltip) {
+        var toggleNode = new ImageToggleNode(uldBundle) {
+            Size = new Vector2(28.0f, 28.0f),
+            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
+            TextTooltip = tooltip,
+            
+            OnToggle = onToggle,
+        };
+
+        if(configProperty != null)
+            toggleNode.ConfigProperty = configProperty;
+
+        this.AddNode(toggleNode);
     }
 }
