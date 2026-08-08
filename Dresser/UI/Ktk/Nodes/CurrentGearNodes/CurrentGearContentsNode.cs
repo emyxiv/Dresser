@@ -15,11 +15,16 @@ namespace Dresser.UI.Ktk.Nodes.CurrentGearNodes;
 
 public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
     public SlotsGridNode SlotsGrid = null!;
+    private readonly AtkUnitBase* _parentAddon;
     public PlateSelectorNode PlateSelector = null!;
     public PreviewNode? PreviewNode = null;
 
     public CurrentGearContentsNode(AtkUnitBase* parentAddon) {
-
+        _parentAddon = parentAddon;
+        PopulateNodes();
+        RecalculateLayout();
+    }
+    private void PopulateNodes() {
         // plate selector
         PlateSelector = new PlateSelectorNode() {
             // Position = new Vector2(0, 0),
@@ -31,7 +36,7 @@ public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
 
         // preview
         if (ConfigurationManager.Config.CurrentGearKtkEnablePreview) {
-            PreviewNode = new PreviewNode(parentAddon) {
+            PreviewNode = new PreviewNode(_parentAddon) {
                 // Position = new Vector2(10.0f, 10.0f),
                 NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             };
@@ -49,16 +54,30 @@ public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
         this.AddNode(SlotsGrid);
         PluginLog.Debug($"created SlotsGrid: {SlotsGrid.GridSize} {SlotsGrid.GridSize}");
 
-
-
         // adjust size
         Width = NodeList.Sum(node => node.Width * node.ScaleX) + (NodeList.Count * ItemSpacing);
+    }
+    void ClearNodes() {
+        NodeList.Clear();
 
-        RecalculateLayout();
+        SlotsGrid?.Dispose();
+        PreviewNode?.Dispose();
+        PlateSelector?.Dispose();
+
+        SlotsGrid = null!;
+        PreviewNode = null;
+        PlateSelector = null!;
     }
 
+
     public void OnUpdate() {
+        // change nodes if needed
+        if (HasPreviewConfigChanged()) {
+            ClearNodes();
+            PopulateNodes();
+        }
         SlotsGrid.OnUpdate();
+
     }
 
     /// <inheritdoc />
@@ -92,5 +111,10 @@ public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
             //     NodeList[index].Width = step - ItemSpacing;
             // }
         }
+    }
+    private bool HasPreviewConfigChanged() {
+        var previewConfig = ConfigurationManager.Config.CurrentGearKtkEnablePreview;
+        var previewPresent = PreviewNode != null;
+        return previewConfig != previewPresent;
     }
 }

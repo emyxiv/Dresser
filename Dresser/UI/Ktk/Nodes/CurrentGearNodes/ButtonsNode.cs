@@ -16,7 +16,7 @@ using KamiToolKit.Nodes;
 namespace Dresser.UI.Ktk.Nodes.CurrentGearNodes;
 
 public unsafe class ButtonsNode : HorizontalFlexNode {
-    public required PreviewNode PreviewNode;
+    public required PreviewNode? PreviewNode;
 
     public ButtonsNode() {
 

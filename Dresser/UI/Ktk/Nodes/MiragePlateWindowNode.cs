@@ -178,6 +178,11 @@ public unsafe class MiragePlateWindowNode : WindowNodeBase {
         InitializeComponentEvents();
     }
 
+    protected override unsafe void OnUpdate(AtkComponentBase* thisPtr, float delta) {
+        
+        base.OnUpdate(thisPtr, delta);
+    }
+
     public AtkUnitBase* OwnerAddon {
         get => Component->OwnerUnitBase;
         set => Component->OwnerUnitBase = value;

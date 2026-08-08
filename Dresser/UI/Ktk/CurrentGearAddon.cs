@@ -25,7 +25,7 @@ namespace Dresser.UI.Ktk {
 		private CurrentGearContentsNode _mainContainer = null!;
 		private ButtonsNode _bottomButtonContainer = null!;
 		private bool _hasCrashed;
-		public PreviewNode? PreviewInspectNode => _mainContainer.PreviewNode;
+		public PreviewNode? PreviewInspectNode => _mainContainer?.PreviewNode;
 
 		/// <summary>
 		/// Called by Plugin.cs when a KTK crash occurs and we need to fall back.
@@ -33,26 +33,29 @@ namespace Dresser.UI.Ktk {
 		public Action? OnCrashFallback;
 
 		public CurrentGearAddon() : base() {
-			PluginLog.Debug("KtkCurrentGear: constructor called");
+			PluginLog.Debug("CurrentGearAddon: constructor called");
 		}
 
 		// find the window node with the right class
-		private MiragePlateWindowNode? WindowMirage
+		public MiragePlateWindowNode? WindowMirage
 			=> (this.WindowNode is MiragePlateWindowNode) ? this.WindowNode as MiragePlateWindowNode : null;
+
+		private readonly float _itemSpacingMain = 10f;
+		private readonly Vector2 _margins = new(10f, 10f);
+
+		private bool _requestRefresh = true;
 
 
 		protected override void OnSetup(AtkUnitBase* addon, Span<AtkValue> atkValueSpan) {
-			PluginLog.Debug($"KtkCurrentGear.OnSetup: called (InternalAddon=0x{(nint)addon:X})");
+			PluginLog.Debug($"CurrentGearAddon.OnSetup: called (InternalAddon=0x{(nint)addon:X})");
 			try {
 
-				var margins = new Vector2(10f, 10f);
-				var mainPosition = WindowMirage?.ContentStartPosition +  margins?? new Vector2(25f);
+				var mainPosition = WindowMirage?.ContentStartPosition +  _margins?? new Vector2(25f);
 
-				var itemSpacingMain = 10f;
 				_mainContainer = new CurrentGearContentsNode(this.InternalAddon) {
 					AlignmentFlags = FlexFlags.FitContentHeight | FlexFlags.CenterHorizontally,
 					Position = mainPosition,
-					ItemSpacing = itemSpacingMain,
+					ItemSpacing = _itemSpacingMain,
 				};
 				_mainContainer.RecalculateLayout();
 				_mainContainer.AttachNode(this);
@@ -66,23 +69,34 @@ namespace Dresser.UI.Ktk {
 				};
 				_bottomButtonContainer.AttachNode(this);
 
-				PluginLog.Debug("KtkCurrentGear.OnSetup: container attached, building slot grid");
-				WindowMirage?.Width = _mainContainer.Width
-					+ (2 * margins.X) // outside margins
-					+ 12f // extra space inserted in ContentStartPosition
-					+ (itemSpacingMain * (_mainContainer.Nodes.Count)); // item spacing between items
-				WindowMirage?.Height = WindowMirage.HeaderHeight
-					+ (2 * margins.Y) // outside margins
-					+ margins.Y // another margin space, idk why it's a bit too short
-					+ _mainContainer.Height
-					+ _bottomButtonContainer.Height;
+				RecalculateWindowSize();
 
+				// request size update on first update cause it seems different once updated...?
+				RequestUpdate();
 
-				PluginLog.Debug("KtkCurrentGear.OnSetup: complete");
+				PluginLog.Debug("CurrentGearAddon.OnSetup: complete");
 			} catch (Exception e) {
-				PluginLog.Error(e, "KtkCurrentGear.OnSetup crashed");
+				PluginLog.Error(e, "CurrentGearAddon.OnSetup crashed");
 				HandleCrash();
 			}
+		}
+
+		private void RecalculateWindowSize() {
+			PluginLog.Debug("CurrentGearAddon.RecalculateWindowSize");
+
+			// adjust buttons to contents
+			_bottomButtonContainer.Width = _mainContainer.Width;
+
+			// adjust window to contents
+			WindowMirage?.Width = _mainContainer.Width
+				+ (2 * _margins.X) // outside margins
+				+ 12f // extra space inserted in ContentStartPosition
+				+ (_itemSpacingMain * (_mainContainer.Nodes.Count)); // item spacing between items
+			WindowMirage?.Height = WindowMirage.HeaderHeight
+				+ (2 * _margins.Y) // outside margins
+				+ _margins.Y // another margin space, idk why it's a bit too short
+				+ _mainContainer.Height
+				+ _bottomButtonContainer.Height;
 		}
 
 		public static Func<WindowNodeBase>? CreateWindowNodeFunc => () => {
@@ -131,21 +145,33 @@ namespace Dresser.UI.Ktk {
 		protected override void OnUpdate(AtkUnitBase* addon) {
 			if (_hasCrashed) return;
 			try {
-				_mainContainer.OnUpdate();
+				_mainContainer.OnUpdate(); // can remove or add a node, and so resize the window
+				ExecuteRefreshIfNeeded();
+				base.OnUpdate(addon);
 			} catch (Exception e) {
-				PluginLog.Error(e, "KtkCurrentGear.OnUpdate crashed");
+				PluginLog.Error(e, "CurrentGearAddon.OnUpdate crashed");
 				HandleCrash();
 			}
 		}
 		public void RequestUpdate() {
-			this.UpdateAnchoringLayout();
+			this._requestRefresh = true;
+		}
+		private void ExecuteRefresh() {
+			RecalculateWindowSize();
+			_bottomButtonContainer.RecalculateLayout();
+		}
+		private void ExecuteRefreshIfNeeded() {
+			if (this._requestRefresh) {
+				ExecuteRefresh();
+				this._requestRefresh = false;
+			}
 		}
 
 		// --- Crash Recovery ---
 
 		private void HandleCrash() {
 			_hasCrashed = true;
-			PluginLog.Error("KtkCurrentGear crashed — falling back to ImGui");
+			PluginLog.Warning("CurrentGearAddon crashed — falling back to ImGui");
 			try {
 				Close();
 			} catch {
