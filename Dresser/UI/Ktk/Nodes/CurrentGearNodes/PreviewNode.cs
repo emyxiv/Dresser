@@ -103,7 +103,7 @@ public unsafe class PreviewNode : ResNode {
         _previewMouseEventListener = new ViewportEventListener(ViewPortEvents);
         _previewMouseEventListener.AddEvent(AtkEventType.MouseMove, CollisionNode);
         _previewMouseEventListener.AddEvent(AtkEventType.MouseUp, CollisionNode);
-        
+
     }
     protected override void Dispose(bool isNativeDestructor) {
         if (IsDisposed) return;
@@ -214,7 +214,7 @@ public unsafe class PreviewNode : ResNode {
             // PluginLog.Debug($"   reseting");
 
             // TODO: find out a way to lock camera, or restore backedup positions on each move tick
-            
+
             // _cursorInputData->PositionX = (int)_backedUpMouseCoordinates.Value.X;
             // _cursorInputData->PositionY = (int)_backedUpMouseCoordinates.Value.Y;
             // _cursorInputData->Clear(true, MouseButtonFlags.LBUTTON);
@@ -225,7 +225,7 @@ public unsafe class PreviewNode : ResNode {
             // this._cursorInputData
             // this._cursor
             // this._inputManager->HeldMouseButtons
-            
+
         }
         // PluginLog.Debug($"   mb flags:({_cursorInputData->MouseButtonHeldFlags},{_cursorInputData->MouseButtonHeldThrottledFlags},{_cursorInputData->MouseButtonPressedFlags},{_cursorInputData->MouseButtonReleasedFlags})");
 

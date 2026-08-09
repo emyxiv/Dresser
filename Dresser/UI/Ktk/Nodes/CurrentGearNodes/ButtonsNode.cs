@@ -34,7 +34,7 @@ public unsafe class ButtonsNode : HorizontalFlexNode {
             Size = new Vector2(28.0f, 28.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             TextTooltip = tooltip,
-            
+
             OnToggle = onToggle,
         };
 

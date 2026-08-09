@@ -73,8 +73,8 @@ namespace Dresser.Services {
 			if(isGlamourSet) {
 				var slot2 = clonedItem.Item.GlamourPlateSlot();
 				if(slot2 != null) {
-					slot = slot2.Value;	
-				} 
+					slot = slot2.Value;
+				}
 			}
 
 			if (!ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out InventoryItemSet plate)) {
