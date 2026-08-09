@@ -18,6 +18,7 @@ namespace Dresser.UI.Ktk.Nodes.CurrentGearNodes;
 public unsafe class PreviewNode : ResNode {
 
     // configs
+    private static Vector2 RenderSize => new(576f, 960f); // this never changes, set to internal size
     public static Vector2 ViewPortSize => new Vector2(192.0f, 320.0f) * ViewPortScale;
     public static float ViewPortScale => 1.3f;
     public static float ZoomSpeed => 1.8f;
@@ -62,7 +63,7 @@ public unsafe class PreviewNode : ResNode {
             NodeId = 8,
 			Size = ViewPortSize,
 			Position = new Vector2(4, 3),
-			ImageNodeFlags = (ImageNodeFlags)0x8C,
+			ImageNodeFlags = ImageNodeFlags.AutoFit,
 			WrapMode = WrapMode.Tile
 		};
         this.CollisionNode = new CollisionNode() {
@@ -85,7 +86,7 @@ public unsafe class PreviewNode : ResNode {
 			Id = 0
 		});
 		var part = this.InspectImage.AddPart(new Part {
-            Size = ViewPortSize,
+            Size = RenderSize
 		});
 
         PluginServices.PreviewAgent.AttachToUldPart(this.InspectImage, ref part);
