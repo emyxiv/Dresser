@@ -24,8 +24,7 @@ public unsafe class PreviewNode : ResNode {
     public static float RotaSpeed => 0.25f;
     public static float MoveSpeed => 0.5f;
 
-    // 
-    public InspectAgent InspectAgentInterop;
+    // instances
     private readonly AtkUnitBase* _parentAddon;
     private readonly InputData* _inputData;
     private readonly CursorInputData* _cursorInputData;
@@ -48,8 +47,6 @@ public unsafe class PreviewNode : ResNode {
 
     public PreviewNode(AtkUnitBase* parentAddon) {
         _parentAddon = parentAddon;
-
-        InspectAgentInterop = new InspectAgent();
 
         this._inputData = &UIInputData.Instance()->InputData;
         this._cursorInputData = &this._inputData->CursorInputs;
@@ -91,7 +88,7 @@ public unsafe class PreviewNode : ResNode {
             Size = ViewPortSize,
 		});
 
-        InspectAgentInterop.AttachToUldPart(this.InspectImage, ref part);
+        PluginServices.PreviewAgent.AttachToUldPart(this.InspectImage, ref part);
 
         // attach nodes
 		this.InspectImage.AttachNode(this);
@@ -114,7 +111,7 @@ public unsafe class PreviewNode : ResNode {
         _previewMouseEventListener.RemoveEvent(AtkEventType.MouseMove);
         _previewMouseEventListener.Dispose();
 
-        InspectAgentInterop.Dispose();
+        PluginServices.PreviewAgent.DeInitialize();
 
         base.Dispose(isNativeDestructor);
     }
@@ -127,7 +124,7 @@ public unsafe class PreviewNode : ResNode {
     /// Update appearance ///
     /////////////////////////
     public void UpdateAppearance() {
-        InspectAgentInterop.UpdateAppearance();
+        PluginServices.PreviewAgent.UpdateAppearance();
     }
 
     /////////////////////////////////////////
@@ -187,7 +184,7 @@ public unsafe class PreviewNode : ResNode {
         var wheelDirection = atkEventData->MouseData.WheelDirection;
         var distance = -wheelDirection * ZoomSpeed;
 
-        InspectAgentInterop.SetCameraDistance(distance);   
+        PluginServices.PreviewAgent.SetCameraDistance(distance);
     }
     private void MouseMove(AtkEventListener* thisPtr, AtkEventType eventType, int eventParam, AtkEvent* atkEvent, AtkEventData* atkEventData) {
         if (!_isRotaOrMove) return;
@@ -201,19 +198,17 @@ public unsafe class PreviewNode : ResNode {
         var mouseXY = new Vector2(mouseDelta.X, -mouseDelta.Y) * (1/_parentAddon->Scale) * MoveSpeed;
 
         if (_isRota) {
-            InspectAgentInterop.SetCameraYawAndPitch(mouseDelta.X, mouseDelta.Y);
+            PluginServices.PreviewAgent.SetCameraYawAndPitch(mouseDelta.X, mouseDelta.Y);
 
             // even if it's just rota, it's handy to pan Y axis as Pitch rota doesn't work anyway
-            InspectAgentInterop.SetCameraXAndY(0f, mouseXY.Y);
+            PluginServices.PreviewAgent.SetCameraXAndY(0f, mouseXY.Y);
         }
         if (_isMove) {
-            InspectAgentInterop.SetCameraXAndY(mouseXY.X, mouseXY.Y);
+            PluginServices.PreviewAgent.SetCameraXAndY(mouseXY.X, mouseXY.Y);
         }
 
         // Save last mouse positions to calculate the delta
         _lastMousePos = mousePosition;
-        
-        
 
         if (_backedUpMousePos.HasValue) {
             // PluginLog.Debug($"   reseting");

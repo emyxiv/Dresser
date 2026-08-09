@@ -20,12 +20,15 @@ namespace Dresser.Extensions {
 		}
 		public static void SetWeaponVisibility(this SubKindsPlayerCharacter playerCharacter) {
 			PluginServices.Glamourer.SetMetaData(playerCharacter, GlamourerService.MetaData.Weapon, ConfigurationManager.Config.CurrentGearDisplayWeapon);
+			PluginServices.ApplyGearChange.UpdatePreviewInspect();
 		}
 		public static void SetHatVisibility(this SubKindsPlayerCharacter playerCharacter) {
 			PluginServices.Glamourer.SetMetaData(playerCharacter, GlamourerService.MetaData.Hat, ConfigurationManager.Config.CurrentGearDisplayHat);
+			PluginServices.ApplyGearChange.UpdatePreviewInspect();
 		}
 		public static void SetVisorVisibility(this SubKindsPlayerCharacter playerCharacter) {
 			PluginServices.Glamourer.SetMetaData(playerCharacter, GlamourerService.MetaData.Visor, ConfigurationManager.Config.CurrentGearDisplayVisor);
+			PluginServices.ApplyGearChange.UpdatePreviewInspect();
 		}
 		public static void SetMetaVisibility(this SubKindsPlayerCharacter playerCharacter) {
 			PluginServices.Glamourer.SetMetaData(playerCharacter, new() {
@@ -33,6 +36,7 @@ namespace Dresser.Extensions {
 				{ GlamourerService.MetaData.Hat, ConfigurationManager.Config.CurrentGearDisplayHat},
 				{ GlamourerService.MetaData.Visor, ConfigurationManager.Config.CurrentGearDisplayVisor},
 			});
+			PluginServices.ApplyGearChange.UpdatePreviewInspect();
 		}
 
 

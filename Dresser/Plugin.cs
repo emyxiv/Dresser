@@ -167,7 +167,10 @@ namespace Dresser {
 			var cfg = ConfigurationManager.Config;
 			var ktkReady = cfg.EnableKtk && cfg.UseNativeCurrentGear && !_ktkCurrentGearCrashed && KtkCurrentGear != null;
 			if (ktkReady) {
-				KtkCurrentGear!.Open();
+				PluginServices.PreviewAgent.InitializeAndDo(() => {
+					PluginLog.Debug("KTK current gear starting");
+					KtkCurrentGear!.Open();
+				});
 				CurrentGear.IsOpen = cfg.KtkDebugDualView;
 			} else {
 				CurrentGear.IsOpen = true;
@@ -189,7 +192,11 @@ namespace Dresser {
 			PluginLog.Debug($"OpenDresser: ktkReady={ktkReady} EnableKtk={cfg.EnableKtk} UseNative={cfg.UseNativeCurrentGear} crashed={_ktkCurrentGearCrashed} KtkCurrentGear={(KtkCurrentGear == null ? "null" : "ready")}");
 
 			if (ktkReady) {
-				KtkCurrentGear!.Open();
+
+				PluginServices.PreviewAgent.InitializeAndDo(() => {
+					PluginLog.Debug("KTK current gear starting");
+					KtkCurrentGear!.Open();
+				});
 				// In dual-view debug mode, also keep ImGui open for comparison
 				CurrentGear.IsOpen = cfg.KtkDebugDualView;
 			} else {

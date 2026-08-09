@@ -61,6 +61,7 @@ namespace Dresser {
 
 		internal static AddonManager AddonManager = null!;
 		internal static MiragePlateAgent MiragePlateAgent = null!;
+		internal static InspectAgent PreviewAgent = null!;
 		internal static MiragePlateOverlayController MiragePlateOverlay = null!;
 		internal static Storage Storage = null!;
 		internal static ApplyGearChange ApplyGearChange = null!;
@@ -99,6 +100,7 @@ namespace Dresser {
 			AllaganTools = _serviceProvider.GetRequiredService<AllaganToolsService>();
 			Glamourer = _serviceProvider.GetRequiredService<GlamourerService>();
 			MiragePlateAgent = _serviceProvider.GetRequiredService<MiragePlateAgent>();
+			PreviewAgent = _serviceProvider.GetRequiredService<InspectAgent>();
 			ApplyGearChange = _serviceProvider.GetRequiredService<ApplyGearChange>();
 			MiragePlateOverlay = new MiragePlateOverlayController();
 

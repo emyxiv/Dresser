@@ -122,9 +122,9 @@ namespace Dresser.Services {
 			UpdatePreviewInspect();
 		}
 
-		public void UpdatePreviewInspect() {
-			Plugin.GetInstance().KtkCurrentGear?.PreviewInspectNode.InspectAgentInterop.UpdateAppearance();
-		}
+		public void UpdatePreviewInspect()
+			=> PluginServices.PreviewAgent.UpdateAppearance();
+
 
 		// ── Slot Selection & Interaction ─────────────────────────────────
 
@@ -241,6 +241,7 @@ namespace Dresser.Services {
 		/// <summary>Re-applies the current plate when the "display gear" toggle changes.</summary>
 		public void ToggleDisplayGear() {
 			ApplyCurrentPendingPlateAppearance();
+            UpdatePreviewInspect();
 		}
 
 

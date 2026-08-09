@@ -14,13 +14,15 @@ using Dresser.Services;
 using Dresser.Services.Ipc;
 using Dresser.Gui.Components;
 
+using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+
 using Newtonsoft.Json;
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Dresser.Interop.Addons;
 
 namespace Dresser.Gui;
 
@@ -883,7 +885,147 @@ public class ConfigWindow : Window, IDisposable {
 			ImGui.TextColored(
 				plugin.KtkCurrentGear?.IsOpen == true ? ItemIcon.ColorGood : ItemIcon.ColorGrey,
 				$"KtkCurrentGear visible: {plugin.KtkCurrentGear?.IsOpen}");
+
+			if(ImGui.Button("Open CurrentGeat with debug##KTKDebug##Debug##ConfigWindow")){
+				plugin.KtkCurrentGear?.DebugOpen();
+			}
 		}
+		if (ImGui.CollapsingHeader("Preview Debug")) {
+			DrawPreviewDebug();
+		}
+
+	}
+	private unsafe void DrawPreviewDebug() {
+		var plugin = Plugin.GetInstance();
+		if (ConfigurationManager.Config.CurrentGearKtkEnablePreview) {
+			var agent = AgentBannerEditor.Instance();
+
+			ImGui.TextColored(
+				agent != null ? ItemIcon.ColorGood : ItemIcon.ColorGrey,
+				$"{nameof(AgentBannerEditor)} present");
+
+			if(agent != null) {
+				var uIModuleInterface = agent->UIModuleInterface;
+				var agentInterface = &agent->AgentInterface;
+
+				ImGui.TextColored(uIModuleInterface  != null ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"{nameof(UIModuleInterface)} present");
+				ImGui.TextColored(agentInterface     != null ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"{nameof(AgentInterface)} present");
+				ImGui.TextColored(agent->EditorState != null ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"{nameof(AgentBannerEditorState)} present");
+
+				if(agentInterface != null && uIModuleInterface != null) {
+					var addonId = agentInterface->GetAddonId();
+					ImGui.Text("Addon is: ");
+					ImGui.SameLine(); ImGui.TextColored(ItemIcon.ColorGood, $"ID {addonId} ");
+					ImGui.SameLine(); ImGui.TextColored(agentInterface->IsAddonReady() ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"Ready ");
+					ImGui.SameLine(); ImGui.TextColored(agentInterface->IsAddonShown() ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"Shown ");
+					ImGui.SameLine(); ImGui.TextColored(agentInterface->IsAddonHidden() ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"Hidden ");
+					ImGui.SameLine(); ImGui.TextColored(agentInterface->IsActivatable() ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"Activatable ");
+					ImGui.SameLine(); ImGui.TextColored(agentInterface->IsAgentActive() ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"AgentActive ");
+					ImGui.Text("Addon is: ");
+					ImGui.SameLine(); ImGui.TextColored(agent->GetAddonStatus() != FFXIVClientStructs.FFXIV.Component.GUI.AddonStatus.NotLoaded? ItemIcon.ColorGood : ItemIcon.ColorBad, $"{agent->GetAddonStatus()}");
+
+					var addon = PluginServices.DalamudGameGui.GetAddonByName("BannerEditor");
+					var addonBannerEditor = (AddonBannerEditor*)(nint)addon;
+					ImGui.TextColored(addonBannerEditor  != null ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"{nameof(AddonBannerEditor)} present");
+
+
+
+					if (ImGui.Button($"Initialize##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						PluginServices.PreviewAgent.Initialize();
+					}
+					ImGui.SameLine();
+					if (ImGui.Button($"DeInitialize##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						PluginServices.PreviewAgent.DeInitialize();
+					}
+
+					if (ImGui.Button($"Hack##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						PluginServices.PreviewAgent.PreventWindowOpening();
+					}
+					ImGui.SameLine();
+					if (ImGui.Button($"UnHack##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						PluginServices.PreviewAgent.ReleaseWindowOpening();
+					}
+
+					if (ImGui.Button($"Open Hidden##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						agent->OpenForGearset(0);
+						// PluginServices.Framework.RunOnFrameworkThread(() => {
+						// 	// var addon = PluginServices.DalamudGameGui.GetAddonByName("BannerEditor");
+						// 	// var zz = addonBannerEditor->DepthLayer;
+						// 	// PluginLog.Debug($"opening with DepthLayer {addonBannerEditor->DepthLayer}");
+						// 	// addonBannerEditor->DisableShowOnOpen = true;
+						// 	// addonBannerEditor->DisableShowHideSoundEffects = true;
+						// 	// addonBannerEditor->ShowSoundEffectId = 0;
+						// 	// agent->OpenForGearset(0);
+						// 	// addonBannerEditor->Initialize();
+						// 	// addonBannerEditor->Close(false);
+						// });
+					}
+					ImGui.SameLine();
+					if (ImGui.Button($"Open For GS 1##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						agent->OpenForGearset(0);
+					}
+					ImGui.SameLine();
+					if (ImGui.Button($"Open For GS 2##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						agent->OpenForGearset(1);
+					}
+
+					if (ImGui.Button($"Close##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						PluginServices.Framework.RunOnFrameworkThread(() => {
+							var addon = PluginServices.DalamudGameGui.GetAddonByName("BannerEditor");
+							var addonBannerEditor = (AddonBannerEditor*)(nint)addon;
+							addonBannerEditor->Close(true);
+						});
+					}
+					ImGui.SameLine();
+					if (ImGui.Button($"Close Soft##{nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						PluginServices.Framework.RunOnFrameworkThread(() => {
+							var addon = PluginServices.DalamudGameGui.GetAddonByName("BannerEditor");
+							var addonBannerEditor = (AddonBannerEditor*)(nint)addon;
+							addonBannerEditor->Close(false);
+							// addonBannerEditor->;
+
+						});
+					}
+
+					if (ImGui.Button($"Hide {nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						agent->HideAddon();
+					}
+					ImGui.SameLine();
+					if (ImGui.Button($"Show {nameof(AddonBannerEditor)}##PreviewDebug##Debug##ConfigWindow")) {
+						agent->ShowAddon();
+					}
+
+				}
+
+
+			}
+
+		}
+
+
+		if (plugin.KtkCurrentGear?.IsOpen ?? false) {
+			// ktk current gear is visible
+			if(plugin.KtkCurrentGear.PreviewInspectNode?.IsVisible ?? false) {
+				// preview is visible
+				// ImGui.BeginTable("##Addresses##PreviewInspect##KTKDebug##Debug##ConfigWindow", 2);
+				// ImGui.TableSetupColumn("Object");
+				// ImGui.TableSetupColumn("Address",ImGuiTableColumnFlags.WidthStretch);
+				// ImGui.TableHeadersRow();
+
+				// foreach((var name, var address) in plugin.KtkCurrentGear.PreviewInspectNode.InspectAgentInterop.GetAddresses()) {
+				// 	ImGui.TableNextColumn();
+				// 	ImGui.TextUnformatted($"{name}");
+				// 	ImGui.TableNextColumn();
+				// 	ImGui.TextUnformatted($"{address} 0x{address:X}");
+				// 	ImGui.SameLine();
+				// 	if (GuiHelpers.IconButtonNoBg(FontAwesomeIcon.Clipboard, $"CopyClipboard##{name}##Addresses##PreviewInspect##KTKDebug##Debug##ConfigWindow")) {
+				// 		address.ToString().ToClipboard();
+				// 	}
+				// }
+				// ImGui.EndTable();
+			}
+		}
+
 	}
 
     private void DrawTestItemSetsDebug() {

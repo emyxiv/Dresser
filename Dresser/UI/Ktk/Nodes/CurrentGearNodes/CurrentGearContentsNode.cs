@@ -35,7 +35,7 @@ public unsafe class CurrentGearContentsNode : HorizontalFlexNode {
         this.AddNode(PlateSelector);
 
         // preview
-        if (ConfigurationManager.Config.CurrentGearKtkEnablePreview) {
+        if (ConfigurationManager.Config.CurrentGearKtkEnablePreview && PluginServices.PreviewAgent.IsReady()) {
             PreviewNode = new PreviewNode(_parentAddon) {
                 // Position = new Vector2(10.0f, 10.0f),
                 NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,

@@ -23,7 +23,8 @@ public unsafe class ButtonsNode : HorizontalFlexNode {
         Toggle(UldBundle.CircleSmallWeapon,   nameof(Configuration.CurrentGearDisplayWeapon), (isEnabled) => PluginServices.Context.LocalPlayer?.SetWeaponVisibility(),    "Hide/Display main and offhand weapons.");
         Toggle(UldBundle.CircleSmallHat,      nameof(Configuration.CurrentGearDisplayHat),    (isEnabled) => PluginServices.Context.LocalPlayer?.SetHatVisibility(),       "Hide/Display headgear.");
         Toggle(UldBundle.CircleSmallVisor,    nameof(Configuration.CurrentGearDisplayVisor),  (isEnabled) => PluginServices.Context.LocalPlayer?.SetVisorVisibility(),     "Manually adjust visor.");
-        Toggle(UldBundle.CircleSmallViewport, null,                                           (isEnabled) => PreviewNode?.InspectAgentInterop.ToggleDrawWeapon(isEnabled), "Sheathe/Draw Weapon.");
+        Toggle(UldBundle.CircleSmallViewport, null,                                           (isEnabled) => PluginServices.PreviewAgent.ToggleDrawWeapon(isEnabled),      "Sheathe/Draw Weapon.");
+        Toggle(UldBundle.CircleSmallVisor,    nameof(Configuration.CurrentGearDisplayGear),   (isEnabled) => PluginServices.PreviewAgent.ToggleDisplayGear(isEnabled),     "Display Gear");
 
         RecalculateLayout();
     }
