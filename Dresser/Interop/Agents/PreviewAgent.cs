@@ -20,7 +20,7 @@ using KamiToolKit.Extensions;
 
 
 namespace Dresser.Interop.Agents {
-    public unsafe class InspectAgent : IDisposable {
+    public unsafe class PreviewAgent : IDisposable {
 
         private RenderTargetManager* _renderTargetManager;
 
@@ -56,7 +56,7 @@ namespace Dresser.Interop.Agents {
         public bool Initialized { get; private set; } = false;
 
         // ── Constructor & Dispose ────────────────────────────────────────
-        public InspectAgent() {
+        public PreviewAgent() {
             PluginServices.Framework.Update += OnFrameworkUpdate;
         }
 

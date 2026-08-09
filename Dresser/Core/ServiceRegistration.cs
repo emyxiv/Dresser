@@ -67,7 +67,7 @@ internal static class ServiceRegistration
 		services.AddSingleton<AllaganToolsService>();
 		services.AddSingleton<GlamourerService>();
 		services.AddSingleton<MiragePlateAgent>();
-		services.AddSingleton<InspectAgent>();
+		services.AddSingleton<PreviewAgent>();
 		services.AddSingleton<ApplyGearChange>();
 		services.AddSingleton<Actions>();
 

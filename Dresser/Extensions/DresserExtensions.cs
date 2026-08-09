@@ -11,9 +11,9 @@ namespace Dresser.Extensions {
 		/// Waits until the states are acceptable
 		/// PreviewAgent is unsafe so we need to store this logic somewhere else...
 		/// </summary>
-		public static void WaitForHalfStartedState(this InspectAgent inspectAgent, Action callback) {
+		public static void WaitForHalfStartedState(this PreviewAgent previewAgent, Action callback) {
 			Task.Run(async delegate {
-				while (!inspectAgent.IsAgentInHalfStartedState() && !inspectAgent.HasOpenBeenCancelled()) {
+				while (!previewAgent.IsAgentInHalfStartedState() && !previewAgent.HasOpenBeenCancelled()) {
 					PluginLog.Debug($"WaitForHalfStartedState waiting 50 more ms");
 					await Task.Delay(50);
 				}
