@@ -216,6 +216,40 @@ namespace Dresser {
 				});
 			}
 		}
+		/// <summary>
+		/// Attempt to get a config by its field name
+		/// </summary>
+		/// <typeparam name="T">The type of the field, must match the actual field type</typeparam>
+		/// <param name="nameOfField">The fields to get, usually directly nameof(Configuration.TheField)</param>
+		/// <param name="value">Output of the value, default on failure</param>
+		/// <returns>True on success</returns>
+		public static bool TryGetConfig<T>(string? nameOfField, out T? value) {
+			value = default;
+			if(nameOfField == null) return false;
+			var fieldInfo = typeof(Configuration).GetField(nameOfField);
+			if (fieldInfo == null) return false;
+			var valueGet = fieldInfo.GetValue(ConfigurationManager.Config);
+			if (valueGet == null || valueGet.GetType() != typeof(T)) return false;
+			value = (T)valueGet;
+			return true;
+		}
+		/// <summary>
+		/// Attempt to set a config by its field name
+		/// </summary>
+		/// <typeparam name="T">The type of the field, must match the actual field type</typeparam>
+		/// <param name="nameOfField">The fields to get, usually directly nameof(Configuration.TheField)</param>
+		/// <param name="newValue">The value to set the config to</param>
+		/// <returns>True on success</returns>
+		public static bool TrySetConfig<T>(string? nameOfField, T newValue) {
+			if(nameOfField == null) return false;
+			var fieldInfo = typeof(Configuration).GetField(nameOfField);
+			if (fieldInfo == null) return false;
+			var valueGet = fieldInfo?.GetValue(ConfigurationManager.Config);
+			if (valueGet == null || valueGet.GetType() != typeof(T)) return false;
+
+			fieldInfo?.SetValue(ConfigurationManager.Config, newValue);
+			return true;
+		}
 		public bool FilterSourceCollapse = true;
 		public bool FilterAdditionalCollapse = false;
 		public bool FilterAdvancedCollapse = true;

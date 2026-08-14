@@ -55,7 +55,9 @@ public class ImageToggleNode : SimpleComponentNode {
         // };
         // clipNode.AttachNode(this);
 
-        var value = GetConfig() ?? false;
+        if(!Configuration.TryGetConfig<bool>(ConfigProperty, out var value)) {
+            value = false;
+        }
         highlightNode = new ImageNode {
             TextureResolveTheme = false,
             IsVisible = value,
@@ -93,7 +95,7 @@ public class ImageToggleNode : SimpleComponentNode {
 
     private void ToggleValue() {
         IsToggled = !IsToggled;
-        SetConfig(IsToggled);
+        Configuration.TrySetConfig(ConfigProperty, IsToggled);
         OnToggle.Invoke(IsToggled);
     }
 
@@ -127,26 +129,4 @@ public class ImageToggleNode : SimpleComponentNode {
         // lowlightNode.Size = Size;
         // lowlightNode.Position = Vector2.Zero;
     }
-
-    private bool? GetConfig() {
-        if(ConfigProperty == null) return null;
-        // get current value
-        var fieldInfo = typeof(Configuration).GetField(ConfigProperty);
-        if (fieldInfo == null) return null;
-        var valueGet = fieldInfo?.GetValue(ConfigurationManager.Config);
-        if (valueGet == null || valueGet.GetType() != typeof(bool)) return null;
-        var value = (bool)valueGet;
-        return value;
-    }
-    private void SetConfig(bool newValue) {
-        if(ConfigProperty == null) return;
-        // get current value
-        var fieldInfo = typeof(Configuration).GetField(ConfigProperty);
-        if (fieldInfo == null) return;
-        var valueGet = fieldInfo?.GetValue(ConfigurationManager.Config);
-        if (valueGet == null || valueGet.GetType() != typeof(bool)) return;
-
-        fieldInfo?.SetValue(ConfigurationManager.Config, newValue);
-    }
-
 }
