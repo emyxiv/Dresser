@@ -124,7 +124,7 @@ namespace Dresser.Services {
 				if(uldBundle.Uld != lastUld) {
 					ImGui.Spacing();
 					var uldFileExists = PluginServices.DataManager.FileExists(uldBundle.Uld);
-					ImGui.TextColored(uldFileExists ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"[{uldBundle.Uld}]");
+					ImGui.TextColored(uldFileExists ? Styler.ColorGood : Styler.ColorBad, $"[{uldBundle.Uld}]");
 					if (PluginServices.ImageGuiCrop.Ulds.TryGetValue(uldBundle.Uld, out var uld)) {
 
 						ImGui.Text($"uld valid: {uld.Valid}");
@@ -141,14 +141,14 @@ namespace Dresser.Services {
 				}
 				if(uldBundle.Tex != lastTex) {
 					var texFileExists = PluginServices.DataManager.FileExists(uldBundle.Tex);
-					ImGui.TextColored(texFileExists ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"[{uldBundle.Tex}]");
+					ImGui.TextColored(texFileExists ? Styler.ColorGood : Styler.ColorBad, $"[{uldBundle.Tex}]");
 				}
 
 
 				var texture = PluginServices.ImageGuiCrop.GetPart(uldBundle);
 				if (texture?.Size.X > ImGui.GetContentRegionAvail().X) ImGui.NewLine();
 				if (texture == null) {
-					ImGui.TextColored(ItemIcon.ColorBad, "Error");
+					ImGui.TextColored(Styler.ColorBad, "Error");
 				} else {
 					ImGui.Image(texture.Handle, texture.Size);
 				}

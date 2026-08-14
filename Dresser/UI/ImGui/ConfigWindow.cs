@@ -248,14 +248,14 @@ public class ConfigWindow : Window, IDisposable {
 
 	private void RequiredPlugins() {
 		if (PluginServices.Context.AllaganToolsState) {
-			GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, ItemIcon.ColorGood);
+			GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, Styler.ColorGood);
 			ImGui.SameLine();
-			ImGui.TextColored(ItemIcon.ColorGood, "Allagan Tools connected");
+			ImGui.TextColored(Styler.ColorGood, "Allagan Tools connected");
 			//PluginServices.AllaganTools.CheckMethodAvailability();
 		} else {
-			GuiHelpers.Icon(FontAwesomeIcon.ExclamationTriangle, true, ItemIcon.ColorBad);
+			GuiHelpers.Icon(FontAwesomeIcon.ExclamationTriangle, true, Styler.ColorBad);
 			ImGui.SameLine();
-			ImGui.TextColored(ItemIcon.ColorBad, "Allagan Tools not found");
+			ImGui.TextColored(Styler.ColorBad, "Allagan Tools not found");
 		}
 		ImGui.TextWrapped("Allagan Tools plugin is required to get the record of items in other inventories.");
 
@@ -263,14 +263,14 @@ public class ConfigWindow : Window, IDisposable {
 			ImGui.Spacing();
 
 			var glamourerVersions = PluginServices.Glamourer.ApiVersions();
-			GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, ItemIcon.ColorGood);
+			GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, Styler.ColorGood);
 			ImGui.SameLine();
-			ImGui.TextColored(ItemIcon.ColorGood, $"Glamourer API connected (Version {glamourerVersions.Major}.{glamourerVersions.Minor})");
+			ImGui.TextColored(Styler.ColorGood, $"Glamourer API connected (Version {glamourerVersions.Major}.{glamourerVersions.Minor})");
 
 		} else {
-			GuiHelpers.Icon(FontAwesomeIcon.ExclamationTriangle, true, ItemIcon.ColorBad);
+			GuiHelpers.Icon(FontAwesomeIcon.ExclamationTriangle, true, Styler.ColorBad);
 			ImGui.SameLine();
-			ImGui.TextColored(ItemIcon.ColorBad, "Glamourer is not found");
+			ImGui.TextColored(Styler.ColorBad, "Glamourer is not found");
 
 		}
 		ImGui.TextWrapped("Glamourer is required to display glamours directly on your character.");
@@ -888,7 +888,7 @@ public class ConfigWindow : Window, IDisposable {
 
 		var name = overlay.DebugGetName();
 		var isVisible = overlay.DebugIsVisible();
-		ImGui.TextColored(isVisible ? ItemIcon.ColorGood : ItemIcon.ColorBad,$"Overlay {name} is {(isVisible ? "visible" : "hidden")}.");
+		ImGui.TextColored(isVisible ? Styler.ColorGood : Styler.ColorBad,$"Overlay {name} is {(isVisible ? "visible" : "hidden")}.");
 		if (isVisible){
 			ImGui.SliderInt("Tab Index##KTKOverlay", ref _ktkDebugTabIndex, 0, 19);
 			ImGui.ColorEdit4("Color##KTKOverlay", ref _ktkDebugColor);

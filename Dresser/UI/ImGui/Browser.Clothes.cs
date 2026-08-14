@@ -881,7 +881,7 @@ namespace Dresser.Gui
 				var setName = setUse.ConvertedItem.NameString;
 				var label = $"{setName}:##itemset##browser";
 
-				if (GuiHelpers.TextButtonNoBg(label, "Click on the Glamour Outfit name to apply all items", ItemIcon.ColorBronze)) {
+				if (GuiHelpers.TextButtonNoBg(label, "Click on the Glamour Outfit name to apply all items", Styler.ColorBronze)) {
 					foreach (var it in setUse.SetItems.Select(i => InventoryItem.New(i.RowId, 0, 0))) {
 						PluginServices.ApplyGearChange.ExecuteBrowserItem(it, true);
 					}

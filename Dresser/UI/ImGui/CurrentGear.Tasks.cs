@@ -22,7 +22,7 @@ public partial class CurrentGear
 		if (!PluginServices.ApplyGearChange.TasksOnCurrentPlate.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var taskedItems) || taskedItems.Count == 0) return false;
 
 		ImGui.BeginGroup();
-		var tint = ItemIcon.ColorBad * new Vector4(1.75f, 1.75f, 1.75f, 1);
+		var tint = Styler.ColorBad * new Vector4(1.75f, 1.75f, 1.75f, 1);
 		ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(-5* ConfigurationManager.Config.IconSizeMult, 0));
 		try {
 			GuiHelpers.GameButton(UldBundle.CircleLargeExclamationMark, "OverwritePendingWithCurrent##CurrentGear", "", SizeGameCircleIcons, tint);
@@ -70,9 +70,9 @@ public partial class CurrentGear
 						var lineColor = ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
 						if (taskedItem.SortedCategory == InventoryCategory.CharacterBags) {
 							if(isDye)
-								lineColor = ItemIcon.ColorGood;
+								lineColor = Styler.ColorGood;
 							else
-								lineColor = ItemIcon.ColorBronze;
+								lineColor = Styler.ColorBronze;
 						}
 
 						ImGui.TextColored(lineColor,$" {taskedItem.FormattedName}");
@@ -85,7 +85,7 @@ public partial class CurrentGear
 						ImGui.TableNextColumn();
 						ImGui.TextColored(lineColor, $"{ownedQuantity}");
 						ImGui.TableNextColumn();
-						ImGui.TextColored(hasEnough ? ItemIcon.ColorGood : ItemIcon.ColorBad, $"{taskedItem.QuantityNeeded}");
+						ImGui.TextColored(hasEnough ? Styler.ColorGood : Styler.ColorBad, $"{taskedItem.QuantityNeeded}");
 						ImGui.TableNextColumn();
 						ImGui.TextColored(lineColor, $"{taskedItem.FormattedInventoryCategoryType()}");
 					}
@@ -115,8 +115,8 @@ public partial class CurrentGear
 
 		ImGui.Text($"Row colors");
 		ImGui.Indent();
-		ImGui.TextColored(ItemIcon.ColorGood, "The dye is already in the inventory in good quantity");
-		ImGui.TextColored(ItemIcon.ColorBronze, "The item is in the inventory and needs to be inserted in Glamour Dresser or Armoire");
+		ImGui.TextColored(Styler.ColorGood, "The dye is already in the inventory in good quantity");
+		ImGui.TextColored(Styler.ColorBronze, "The item is in the inventory and needs to be inserted in Glamour Dresser or Armoire");
 		ImGui.Unindent();
 	}
 }

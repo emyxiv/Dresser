@@ -24,6 +24,15 @@ namespace Dresser.Gui.Components {
 		public static float FactorWindowBorderSize => ConfigurationManager.Config.StyleVariableWindowBorderSize;
 
 		// Colors
+		public static Vector4 ColorGood => ConfigurationManager.Config.ColorGood;
+		public static Vector4 ColorGoodLight => ConfigurationManager.Config.ColorGoodLight;
+		public static Vector4 ColorBad => ConfigurationManager.Config.ColorBad;
+		public static Vector4 ColorGrey => ConfigurationManager.Config.ColorGrey;
+		public static Vector4 ColorGreyDark => ConfigurationManager.Config.ColorGreyDark;
+		public static Vector4 ColorBronze => ConfigurationManager.Config.ColorBronze;
+		public static Vector4 ModdedItemWatermarkColor => ConfigurationManager.Config.ModdedItemWatermarkColor;
+		public static Vector4 ModdedItemColor => ConfigurationManager.Config.ModdedItemColor;
+
 		public static Vector4 CollectionColorBackground => ConfigurationManager.Config.CollectionColorBackground;
 		public static Vector4 CollectionColorBorder => ConfigurationManager.Config.CollectionColorBorder;
 		public static Vector4 CollectionColorScrollbar => ConfigurationManager.Config.CollectionColorScrollbar;

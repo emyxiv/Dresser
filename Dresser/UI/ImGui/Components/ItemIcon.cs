@@ -35,14 +35,7 @@ namespace Dresser.Gui.Components {
 		public static Vector2 TooltipItemSpacing => TooltipFramePadding;
 		public static float DyeBorder => 3 * ConfigurationManager.Config.IconSizeMult;
 
-		public static Vector4 ColorGood => ConfigurationManager.Config.ColorGood;
-		public static Vector4 ColorGoodLight => ConfigurationManager.Config.ColorGoodLight;
-		public static Vector4 ColorBad => ConfigurationManager.Config.ColorBad;
-		public static Vector4 ColorGrey => ConfigurationManager.Config.ColorGrey;
-		public static Vector4 ColorGreyDark => ConfigurationManager.Config.ColorGreyDark;
-		public static Vector4 ColorBronze => ConfigurationManager.Config.ColorBronze;
-		public static Vector4 ModdedItemWatermarkColor => ConfigurationManager.Config.ModdedItemWatermarkColor;
-		public static Vector4 ModdedItemColor => ConfigurationManager.Config.ModdedItemColor;
+
 
 		public static InventoryItem? ContexMenuItem = null;
 		public static Action<InventoryItem, SlotEx?>? ContexMenuAction = null;
@@ -116,29 +109,29 @@ namespace Dresser.Gui.Components {
 
 							var draw = ImGui.GetWindowDrawList();
 							// strike through the item name
-							draw.AddLine(textInitPos + new Vector2(0, verticalNameMid), textInitPos + new Vector2(nameSize.X, verticalNameMid), ImGui.ColorConvertFloat4ToU32(ModdedItemColor * new Vector4(1, 1, 1, 0.75f)), ImGui.GetFontSize() * 0.15f);
+							draw.AddLine(textInitPos + new Vector2(0, verticalNameMid), textInitPos + new Vector2(nameSize.X, verticalNameMid), ImGui.ColorConvertFloat4ToU32(Styler.ModdedItemColor * new Vector4(1, 1, 1, 0.75f)), ImGui.GetFontSize() * 0.15f);
 
 							// add the mod name and version instead of the item name
-							ImGui.TextColored(ModdedItemColor, $"{item.ModName}");
+							ImGui.TextColored(Styler.ModdedItemColor, $"{item.ModName}");
 							ImGui.SameLine();
-							ImGui.TextColored(ColorGreyDark, $"{item.ModVersion}");
+							ImGui.TextColored(Styler.ColorGreyDark, $"{item.ModVersion}");
 
 							// this says if there is a website for the mod, usually for heliosphere mods
 							if (!item.ModWebsite.IsNullOrWhitespace()) {
 								ImGui.SameLine();
-								GuiHelpers.Icon(FontAwesomeIcon.Globe, true, ColorGood);
+								GuiHelpers.Icon(FontAwesomeIcon.Globe, true, Styler.ColorGood);
 							}
 						}
 
 						// LINE BREAK
 
 						// level
-						ImGui.TextColored(PluginServices.Context.LocalPlayerLevel < item.Item.Base.LevelEquip ? ColorBad : ColorGrey, $"\uE06A{item.Item.Base.LevelEquip}");
+						ImGui.TextColored(PluginServices.Context.LocalPlayerLevel < item.Item.Base.LevelEquip ? Styler.ColorBad : Styler.ColorGrey, $"\uE06A{item.Item.Base.LevelEquip}");
 						// ilvl
 						ImGui.SameLine();
-						ImGui.TextColored(ColorGrey, $"\uE033{item.Item.Base.LevelItem.RowId}");
+						ImGui.TextColored(Styler.ColorGrey, $"\uE033{item.Item.Base.LevelItem.RowId}");
 						ImGui.SameLine();
-						ImGui.TextColored(ColorGreyDark, $"[{item.Item.Patch}]");
+						ImGui.TextColored(Styler.ColorGreyDark, $"[{item.Item.Patch}]");
 
 
 						// LINE BREAK
@@ -152,23 +145,23 @@ namespace Dresser.Gui.Components {
 						// LINE BREAK
 						// various debug and id info
 						if (ConfigurationManager.Config.IconTooltipShowDev) {
-							ImGui.TextColored(ColorGreyDark, $"[{item.ItemId} - 0x{item.ItemId:X0}] ({item.FormattedType}) [");
+							ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ItemId} - 0x{item.ItemId:X0}] ({item.FormattedType}) [");
 							ImGui.SameLine();
 							ImGui.TextColored(rarityColor, $"{item.Item.Base.Rarity}");
 							ImGui.SameLine();
-							ImGui.TextColored(ColorGreyDark, $"]");
+							ImGui.TextColored(Styler.ColorGreyDark, $"]");
 
 							// LINE BREAK
-							ImGui.TextColored(ColorGreyDark, $"MM: [{item.Item.Base.ModelMain}] {item.Item.ModelMainItemModel()}");
+							ImGui.TextColored(Styler.ColorGreyDark, $"MM: [{item.Item.Base.ModelMain}] {item.Item.ModelMainItemModel()}");
 							ImGui.SameLine();
-							ImGui.TextColored(ColorGreyDark, $"MS: [{item.Item.Base.ModelSub}] {item.Item.ModelSubItemModel()}");
+							ImGui.TextColored(Styler.ColorGreyDark, $"MS: [{item.Item.Base.ModelSub}] {item.Item.ModelSubItemModel()}");
 						}
 
 						// LINE BREAK
 						// mod author
 						if (isModdedItem) {
 
-							ImGui.TextColored(ModdedItemColor, $"by {item.ModAuthor}");
+							ImGui.TextColored(Styler.ModdedItemColor, $"by {item.ModAuthor}");
 							var modImportTime = item.ModImportTime();
 							if(modImportTime != null) {
 								ImGui.SameLine();
@@ -176,7 +169,7 @@ namespace Dresser.Gui.Components {
 							}
 							if (ConfigurationManager.Config.IconTooltipShowDev) {
 								// LINE BREAK
-								ImGui.TextColored(ColorGreyDark, $"[{item.ModModelPath}]");
+								ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ModModelPath}]");
 							}
 						}
 
@@ -184,16 +177,16 @@ namespace Dresser.Gui.Components {
 
 
 						// type of item (body, legs, etc) under the icon
-						ImGui.TextColored(ColorGrey, string.Join(", ",item.Item.EquipSlotCategory?.PossibleSlots.Select(s=>s.Humanize()) ?? []));
+						ImGui.TextColored(Styler.ColorGrey, string.Join(", ",item.Item.EquipSlotCategory?.PossibleSlots.Select(s=>s.Humanize()) ?? []));
 						ImGui.SameLine();
 						if ((item.Item.EquipSlotCategory?.BlockedSlots.Count?? 0) > 0) {
-							ImGui.TextColored(ColorBad, "Locks: " + string.Join(", ", item.Item.EquipSlotCategory?.BlockedSlots.Select(s => s.Humanize()) ?? []));
+							ImGui.TextColored(Styler.ColorBad, "Locks: " + string.Join(", ", item.Item.EquipSlotCategory?.BlockedSlots.Select(s => s.Humanize()) ?? []));
 						}
 						// inventory where the item is if owned (only new line if there is a "Locks")
-						ImGui.TextColored(isApplicable ? ColorBronze : ColorBad, item.FormattedInventoryCategoryType());
+						ImGui.TextColored(isApplicable ? Styler.ColorBronze : Styler.ColorBad, item.FormattedInventoryCategoryType());
 
 						// job/class allowed
-						ImGui.TextColored(isEquippableByCurrentClass ? ColorGood : ColorBad, $"{item.Item.Base.ClassJobCategory.Value.Name}");
+						ImGui.TextColored(isEquippableByCurrentClass ? Styler.ColorGood : Styler.ColorBad, $"{item.Item.Base.ClassJobCategory.Value.Name}");
 
 						// gender/race/gc
 						var fitGender = item.Item.EquippableByGender;
@@ -202,19 +195,19 @@ namespace Dresser.Gui.Components {
 						bool requiresSpecificRace = fitRace != CharacterRace.Any;
 						bool requiresSpecificGc = item.Item.Base.GrandCompany.RowId != 0;
 						if(requiresSpecificGender || requiresSpecificRace || requiresSpecificGc) {
-							ImGui.TextColored(isEquippableByGenderRaceGc ? ColorBronze : ColorBad, "Fits: ");
+							ImGui.TextColored(isEquippableByGenderRaceGc ? Styler.ColorBronze : Styler.ColorBad, "Fits: ");
 						}
 						if (requiresSpecificRace) {
 							ImGui.SameLine();
-							ImGui.TextColored(fitRace == PluginServices.Context.LocalPlayerRace ? ColorBronze : ColorBad, fitRace.Humanize());
+							ImGui.TextColored(fitRace == PluginServices.Context.LocalPlayerRace ? Styler.ColorBronze : Styler.ColorBad, fitRace.Humanize());
 						}
 						if (requiresSpecificGender) {
 							ImGui.SameLine();
-							GuiHelpers.Icon(fitGender == CharacterSex.Male ? FontAwesomeIcon.Mars : FontAwesomeIcon.Venus, true, fitGender == PluginServices.Context.LocalPlayerGender ? ColorBronze : ColorBad);
+							GuiHelpers.Icon(fitGender == CharacterSex.Male ? FontAwesomeIcon.Mars : FontAwesomeIcon.Venus, true, fitGender == PluginServices.Context.LocalPlayerGender ? Styler.ColorBronze : Styler.ColorBad);
 						}
 						if (requiresSpecificGc) {
 							ImGui.SameLine();
-							ImGui.TextColored(item.Item.Base.GrandCompany.RowId == PluginServices.Context.LocalPlayerGrandCompany?.RowId ? ColorGood : ColorBad, item.Item.Base.GrandCompany.Value.Name.ToString());
+							ImGui.TextColored(item.Item.Base.GrandCompany.RowId == PluginServices.Context.LocalPlayerGrandCompany?.RowId ? Styler.ColorGood : Styler.ColorBad, item.Item.Base.GrandCompany.Value.Name.ToString());
 						}
 
 						DrawTags(item);
@@ -302,7 +295,7 @@ namespace Dresser.Gui.Components {
 					bool isButtonClicked = false;
 					try {
 						if (isSearchable) {
-							var buttonBackground = isNameExactMatch ? ItemIcon.ColorGood : ImGui.GetStyle().Colors[(int)ImGuiCol.Button];
+							var buttonBackground = isNameExactMatch ? Styler.ColorGood : ImGui.GetStyle().Colors[(int)ImGuiCol.Button];
 							var buttonText = isNameExactMatch ? new Vector4(new Vector3(0f), 1f) : ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
 							ImGui.PushStyleColor(ImGuiCol.Button, buttonBackground);
 							ImGui.PushStyleColor(ImGuiCol.Text, buttonText);
@@ -373,7 +366,7 @@ namespace Dresser.Gui.Components {
 						GuiHelpers.GameIcon(icon, new Vector2(ImGui.GetFontSize()));
 						if (costItem.Count != null) {
 							ImGui.SameLine();
-							ImGui.TextColored(ColorBronze, costItem.Count?.ToString());
+							ImGui.TextColored(Styler.ColorBronze, costItem.Count?.ToString());
 						}
 						if (costItemCount < costItems.Count) {
 							ImGui.SameLine();
@@ -488,7 +481,7 @@ namespace Dresser.Gui.Components {
 			var stain1 = item.StainEntry;
 			if (stain1 == null) return; // should not happen
 			var pos1 = ImGui.GetCursorScreenPos();
-			var color1 = item.Stain != 0 ? ColorGoodLight : ColorGrey;
+			var color1 = item.Stain != 0 ? Styler.ColorGoodLight : Styler.ColorGrey;
 			ImGui.TextColored(color1, $"{stain1.Value.Name}");
 			pos1 += ImGui.GetItemRectSize() + new Vector2(ImGui.GetStyle().ItemSpacing.X * 0.5f, 0);
 			DrawStain(stain1.Value, 1, sizeMod * 0.75f,out var radius1, ImGui.ColorConvertFloat4ToU32(color1), pos1, false);
@@ -499,7 +492,7 @@ namespace Dresser.Gui.Components {
 			ImGui.SameLine();
 			ImGui.SetCursorPosX(ImGui.GetCursorPosX() + (radius1 * 2) + ImGui.GetStyle().ItemSpacing.X);
 			var pos2 = ImGui.GetCursorScreenPos();
-			var color2 = item.Stain2 != 0 ? ColorGoodLight : ColorGrey;
+			var color2 = item.Stain2 != 0 ? Styler.ColorGoodLight : Styler.ColorGrey;
 			ImGui.TextColored(color2, $"{stain2.Value.Name}");
 
 			pos2 += ImGui.GetItemRectSize() + new Vector2(ImGui.GetStyle().ItemSpacing.X * 0.5f, 0);
