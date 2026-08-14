@@ -25,19 +25,37 @@ public unsafe class ButtonsNode : HorizontalFlexNode {
         Toggle(UldBundle.CircleSmallVisor,    nameof(Configuration.CurrentGearDisplayVisor),  (isEnabled) => PluginServices.Context.LocalPlayer?.SetVisorVisibility(),     "Manually adjust visor.");
         Toggle(UldBundle.CircleSmallViewport, null,                                           (isEnabled) => PluginServices.PreviewAgent.ToggleDrawWeapon(isEnabled),      "Sheathe/Draw Weapon.");
         Toggle(UldBundle.CircleSmallVisor,    nameof(Configuration.CurrentGearDisplayGear),   (isEnabled) => PluginServices.PreviewAgent.ToggleDisplayGear(isEnabled),     "Display Gear");
+        if (PluginServices.Context.MustGlamourerApply()) {
+            ToggleIcon(PluginServices.Storage.ChangePoseIconId, null, (isEnabled) => PluginServices.Actions.ExecuteChangePosture(), "Click to Change posture\nHold shift + click to disable/enable auto change posture\n(Character Configuration > Control Settings > Character > Randomize idle animation)");
+        }
 
         RecalculateLayout();
     }
 
     private ImageToggleNode Toggle(UldBundle uldBundle, string? configProperty, Action<bool> onToggle, string tooltip) {
-        var toggleNode = new ImageToggleNode(uldBundle, configProperty) {
+        var toggleNode = new ImageToggleNode() {
             Size = new Vector2(28.0f, 28.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             TextTooltip = tooltip,
 
             OnToggle = onToggle,
+            PartBundle = uldBundle,
+            ConfigProperty = configProperty,
         };
 
+        this.AddNode(toggleNode);
+        return toggleNode;
+    }
+    private ToggleIconNode ToggleIcon(uint iconId, string? configProperty, Action<bool> onToggle, string tooltip) {
+        var toggleNode = new ToggleIconNode() {
+            Size = new Vector2(32.0f, 32.0f),
+            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
+            TextTooltip = tooltip,
+
+            OnToggle = onToggle,
+            IconId = iconId,
+            ConfigProperty = configProperty,
+        };
         this.AddNode(toggleNode);
         return toggleNode;
     }
