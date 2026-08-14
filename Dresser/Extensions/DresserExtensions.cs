@@ -18,10 +18,12 @@ namespace Dresser.Extensions {
 					await Task.Delay(50);
 				}
 				// when it's over we wait a little more...
-				await Task.Delay(250);
+				// TODO: fix the while condition instead, we can probably wait for a specific state instead of an hard timer
+				await Task.Delay(1500).ContinueWith((task) => {
 
-				// it's now the right state, we continue
-				callback.Invoke();
+					// it's now the right state, we continue
+					callback.Invoke();
+				});
 			});
 		}
 	}

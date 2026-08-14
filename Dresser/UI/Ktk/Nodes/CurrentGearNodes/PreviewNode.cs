@@ -23,7 +23,7 @@ public unsafe class PreviewNode : ResNode {
     public static float ViewPortScale => 1.3f;
     public static float ZoomSpeed => 1.8f;
     public static float RotaSpeed => 0.25f;
-    public static float MoveSpeed => 0.5f;
+    public static float MoveSpeed => 2.25f;
 
     // instances
     private readonly AtkUnitBase* _parentAddon;
@@ -185,7 +185,7 @@ public unsafe class PreviewNode : ResNode {
         var wheelDirection = atkEventData->MouseData.WheelDirection;
         var distance = -wheelDirection * ZoomSpeed;
 
-        PluginServices.PreviewAgent.SetCameraDistance(distance);
+        PluginServices.PreviewAgent.SetCameraDistanceAndZoom(distance);
     }
     private void MouseMove(AtkEventListener* thisPtr, AtkEventType eventType, int eventParam, AtkEvent* atkEvent, AtkEventData* atkEventData) {
         if (!_isRotaOrMove) return;
@@ -201,8 +201,8 @@ public unsafe class PreviewNode : ResNode {
         if (_isRota) {
             PluginServices.PreviewAgent.SetCameraYawAndPitch(mouseDelta.X, mouseDelta.Y);
 
-            // even if it's just rota, it's handy to pan Y axis as Pitch rota doesn't work anyway
-            PluginServices.PreviewAgent.SetCameraXAndY(0f, mouseXY.Y);
+            // even if it's just rota, it's handy to pan Y axis as Pitch rota doesn't work anyway (not for portrait)
+            // PluginServices.PreviewAgent.SetCameraXAndY(0f, mouseXY.Y);
         }
         if (_isMove) {
             PluginServices.PreviewAgent.SetCameraXAndY(mouseXY.X, mouseXY.Y);

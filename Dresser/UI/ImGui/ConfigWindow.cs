@@ -995,6 +995,66 @@ public class ConfigWindow : Window, IDisposable {
 						agent->ShowAddon();
 					}
 
+					if (PluginServices.PreviewAgent.Initialized) {
+
+						ImGui.TextDisabled("Camera");
+						ImGui.Text($"Distance: {PluginServices.PreviewAgent.GetCameraDistance()}");
+						ImGui.Text($"Zoom: {PluginServices.PreviewAgent.GetCameraZoom()}");
+						ConfigControls.ConfigFloat(      nameof(ConfigurationManager.Config.PreviewAgentZoom),                     "Zoom",                 (value)=>{PluginServices.PreviewAgent.SetCameraZoom((byte)value);},         1f, 0f,   200,                                        "%.0f");
+						var rotation = (int)PluginServices.PreviewAgent.GetRotation();
+						if(ImGui.DragInt("Rotation##PreviewDebug##Debug##ConfigWindow", ref rotation, 1, -90, 90, default, ImGuiSliderFlags.AlwaysClamp)) PluginServices.PreviewAgent.SetRotation((short)rotation);
+						// SetRotation
+						ConfigControls.ConfigFloat(      nameof(ConfigurationManager.Config.PreviewAgentZoom),                     "Zoom",                 (value)=>{PluginServices.PreviewAgent.SetCameraZoom((byte)value);},         1f, 0f,   200,                                        "%.0f");
+						// SetCameraPosition(Vector4 cam, Vector4 target)
+						if(ImGui.Button($"Apply Camera Positions##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ApplyCameraPositions();
+						ImGui.SameLine();
+						if(ImGui.Button($"Reset Camera##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ResetCamera();
+
+						ImGui.TextDisabled("Scene");
+						ConfigControls.ConfigColorVecot4(  nameof(ConfigurationManager.Config.PreviewAgentAmbientLightingColor),     "Ambient Color",        (value)=>{PluginServices.PreviewAgent.SetAmbientLightingColor(value);});
+						ConfigControls.ConfigColorVecot4(  nameof(ConfigurationManager.Config.PreviewAgentDirectionalLightingColor), "Spot Color",           (value)=>{PluginServices.PreviewAgent.SetDirectionalLightingColor(value);});
+						ConfigControls.ConfigVector2(      nameof(ConfigurationManager.Config.PreviewAgentDirectionalLightingAngle), "Spot Lighting Angles", (value)=>{PluginServices.PreviewAgent.SetDirectionalLightingAngle(value);}, 1f,-180f, 180f,                                       "%.0f");
+						ConfigControls.ConfigFloat<ushort>(nameof(ConfigurationManager.Config.PreviewAgentBackground),               "Background",           (value)=>{PluginServices.PreviewAgent.SetBackground(value);},               1f, 0f,   PluginServices.PreviewAgent.MaxBackgrounds, "%.0f", true);
+
+
+						ImGui.TextDisabled("Pose & Expression");
+						ConfigControls.ConfigFloat<ushort>(nameof(ConfigurationManager.Config.PreviewAgentPose),                     "Pose",                 (value)=>{PluginServices.PreviewAgent.SetPose((ushort)value);},             1f, 0f,   PluginServices.PreviewAgent.MaxPoses,       "%.0f", true);
+						var isAnimationPaused = PluginServices.PreviewAgent.IsAnimationPaused();
+						ImGui.Text($"Pose Time: {PluginServices.PreviewAgent.GetAnimationTime()} {(isAnimationPaused ? "(paused)" : "")}");
+						ImGui.SameLine();
+						if(GuiHelpers.IconButtonNoBg(isAnimationPaused ? FontAwesomeIcon.Play : FontAwesomeIcon.Pause, "PoseAnimationPlayPause##PreviewDebug##Debug##ConfigWindow")){
+							PluginServices.PreviewAgent.ToggleAnimationPlayback(!isAnimationPaused);
+						}
+						// ConfigControls.ConfigFloat(      nameof(ConfigurationManager.Config.PreviewAgentPoseTime),                 "Pose Time",            (value)=>{PluginServices.PreviewAgent.SetPoseTimed(ConfigurationManager.Config.PreviewAgentPose, value);}, 0.01f, 0f, 500f,       "%.2f"); // todo: find current pose max timeline
+						ConfigControls.ConfigFloat<ushort>(nameof(ConfigurationManager.Config.PreviewAgentExpression),               "Expression",           (value)=>{PluginServices.PreviewAgent.SetExpression((byte)value);},         1f, 0f,   PluginServices.PreviewAgent.MaxExpressions, "%.0f", true);
+						ConfigControls.ConfigVector2(     nameof(ConfigurationManager.Config.PreviewAgentEyeDirection),             "Eye Direction",        (value)=>{PluginServices.PreviewAgent.SetEyeDirection(value);},             0.3f,-2f, 2f,                                         "%.5f");
+						ImGui.SameLine(); if(ImGui.Button($"Reset Eye Direction##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ResetEyeDirection();
+						ConfigControls.ConfigVector2(     nameof(ConfigurationManager.Config.PreviewAgentHeadDirection),            "Head Direction",       (value)=>{PluginServices.PreviewAgent.SetHeadDirection(value);},            0.3f,-2f, 2f,                                         "%.5f"); // todo min max
+						if(ImGui.Button($"Reset Positions##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ResetPositions();
+
+						ImGui.Text("Toggle Character Visibility");
+						ImGui.SameLine(); if(ImGui.Button($"Show##ToggleCharacterVisibility##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ToggleCharacterVisibility(true);
+						ImGui.SameLine(); if(ImGui.Button($"Hide##ToggleCharacterVisibility##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ToggleCharacterVisibility(false);
+
+						ImGui.Text("Toggle Viera Eears Visibility");
+						ImGui.SameLine(); if(ImGui.Button($"Show##ToggleCharacterVisibility##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ToggleGearVisibility(false, ConfigurationManager.Config.CurrentGearDisplayWeapon, ConfigurationManager.Config.CurrentGearDisplayVisor, true);
+						ImGui.SameLine(); if(ImGui.Button($"Hide##ToggleCharacterVisibility##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ToggleGearVisibility(false, ConfigurationManager.Config.CurrentGearDisplayWeapon, ConfigurationManager.Config.CurrentGearDisplayVisor, false);
+
+						ImGui.Text("Toggle Hide Visor (not close/open)");
+						ImGui.SameLine(); if(ImGui.Button($"Show##ToggleCharacterVisibility##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ToggleGearVisibility(false, ConfigurationManager.Config.CurrentGearDisplayWeapon, ConfigurationManager.Config.CurrentGearDisplayVisor, true);
+						ImGui.SameLine(); if(ImGui.Button($"Hide##ToggleCharacterVisibility##PreviewDebug##Debug##ConfigWindow")) PluginServices.PreviewAgent.ToggleGearVisibility(true,  ConfigurationManager.Config.CurrentGearDisplayWeapon, ConfigurationManager.Config.CurrentGearDisplayVisor, true);
+					}
+
+
+
+
+
+
+
+
+
+
+
 				}
 
 

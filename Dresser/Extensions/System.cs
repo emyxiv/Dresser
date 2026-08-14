@@ -2,9 +2,11 @@
 
 using Penumbra.String.Functions;
 
+using System;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.IO;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -72,5 +74,9 @@ namespace Dresser.Extensions {
 			decompressed = Encoding.UTF8.GetString(bytes);
 			return ret;
 		}
+
+		public static FFXIVClientStructs.FFXIV.Common.Math.HalfVector4 ToHalfVector4(this Vector4 vector4)
+			=> new((Half)vector4.X, (Half)vector4.Y, (Half)vector4.Z, (Half)vector4.W);
+
 	}
 }

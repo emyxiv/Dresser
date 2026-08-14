@@ -250,6 +250,15 @@ namespace Dresser {
 		public bool UseNativeCurrentGear { get; set; } = false;
 		public bool UseNativeGearBrowser { get; set; } = false;
 		public bool KtkDebugDualView { get; set; } = false;
+        public Vector4 PreviewAgentAmbientLightingColor = new(0.820f, 0.359f, 0.751f, 0.038f); // new(0.743f, 0.794f, 0.962f, 0.4f);
+        public Vector4 PreviewAgentDirectionalLightingColor = new(0.489f, 0.561f, 0.737f, 0.863f); // new(0.904f, 0.842f, 0.492f, 0.522f);
+        public Vector2 PreviewAgentDirectionalLightingAngle  = new(73, 5); // new(137, 43);
+        public ushort PreviewAgentBackground = 8;
+        public ushort PreviewAgentPose = 1;
+        public ushort PreviewAgentExpression = 1;
+        public float PreviewAgentZoom = 100f;
+        public Vector2 PreviewAgentHeadDirection = new(0,0);
+        public Vector2 PreviewAgentEyeDirection = new(0,0);
 
 		public void MarkReloaded() {
 			if (!SaveBackgroundFilter) {
