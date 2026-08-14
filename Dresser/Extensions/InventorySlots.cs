@@ -1,5 +1,6 @@
 using CriticalCommonLib.Extensions;
 
+using Dresser.Enums;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Models;
@@ -138,6 +139,43 @@ namespace Dresser.Extensions {
 				CriticalInventoryCategory.RetainerEquipped => "Retainers Equipped",
 				CriticalInventoryCategory.RetainerMarket => "Retainers Market",
 				_ => cat.FormattedName()
+			};
+		}
+		public static SlotEx ToSlotEx(this GlamourPlateSlot slot) {
+			// keep it switch in case we want to change the values
+			return slot switch {
+				GlamourPlateSlot.MainHand  => SlotEx.MainHand,
+				GlamourPlateSlot.OffHand   => SlotEx.OffHand,
+				GlamourPlateSlot.Head      => SlotEx.Head,
+				GlamourPlateSlot.Body      => SlotEx.Body,
+				GlamourPlateSlot.Hands     => SlotEx.Hands,
+				GlamourPlateSlot.Legs      => SlotEx.Legs,
+				GlamourPlateSlot.Feet      => SlotEx.Feet,
+				GlamourPlateSlot.Ears      => SlotEx.Ears,
+				GlamourPlateSlot.Neck      => SlotEx.Neck,
+				GlamourPlateSlot.Wrists    => SlotEx.Wrists,
+				GlamourPlateSlot.RightRing => SlotEx.RightRing,
+				GlamourPlateSlot.LeftRing  => SlotEx.LeftRing,
+				_                          => throw new Exception($"Unidentified GlamourPlateSlot: {slot}")
+			};
+		}
+		public static GlamourPlateSlot ToGlamourPlateSlot(this SlotEx slot) {
+			return slot switch {
+				SlotEx.MainHand  => GlamourPlateSlot.MainHand,
+				SlotEx.OffHand   => GlamourPlateSlot.OffHand,
+				SlotEx.Head      => GlamourPlateSlot.Head,
+				SlotEx.Body      => GlamourPlateSlot.Body,
+				SlotEx.Hands     => GlamourPlateSlot.Hands,
+				SlotEx.Legs      => GlamourPlateSlot.Legs,
+				SlotEx.Feet      => GlamourPlateSlot.Feet,
+				SlotEx.Ears      => GlamourPlateSlot.Ears,
+				SlotEx.Neck      => GlamourPlateSlot.Neck,
+				SlotEx.Wrists    => GlamourPlateSlot.Wrists,
+				SlotEx.RightRing => GlamourPlateSlot.RightRing,
+				SlotEx.LeftRing  => GlamourPlateSlot.LeftRing,
+				SlotEx.Glasses   => throw new Exception($"Uable to convert {slot} into GlamouPlateSlot"),
+				SlotEx.HairStyle => throw new Exception($"Uable to convert {slot} into GlamouPlateSlot"),
+				_                     => throw new Exception($"Unidentified GlamourPlateSlot: {slot}")
 			};
 		}
 	}
