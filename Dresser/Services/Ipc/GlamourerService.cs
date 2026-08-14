@@ -7,8 +7,8 @@ using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin;
 
 using Dresser.Core;
+using Dresser.Enums;
 using Dresser.Extensions;
-using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Logic.Ipc.Glamourer;
 using Dresser.Models;

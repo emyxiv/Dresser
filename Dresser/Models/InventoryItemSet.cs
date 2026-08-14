@@ -1,8 +1,8 @@
 using CriticalCommonLib.Extensions;
 using CriticalCommonLib.Models;
 
+using Dresser.Enums;
 using Dresser.Extensions;
-using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Services;
 

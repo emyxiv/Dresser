@@ -11,6 +11,7 @@ using Dalamud.Plugin.Services;
 using Dalamud.Utility.Signatures;
 
 using Dresser.Core;
+using Dresser.Enums;
 using Dresser.Extensions;
 using Dresser.Logic;
 using Dresser.Models;
@@ -557,7 +558,7 @@ namespace Dresser.Interop.Agents {
 			=> InventoryItemDr.New(item.ItemId, item.Stain1, item.Stain2);
 
 	}
-	public enum SlotEx : uint {
+	public enum GlamourPlateSlot : uint {
 		MainHand = 0,
 		OffHand = 1,
 		Head = 2,

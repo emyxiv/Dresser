@@ -11,6 +11,7 @@ using CriticalCommonLib.Extensions;
 
 using Dalamud.Utility;
 
+using Dresser.Enums;
 using Dresser.Extensions;
 using Dresser.Interop.Agents;
 using Dresser.Logic;

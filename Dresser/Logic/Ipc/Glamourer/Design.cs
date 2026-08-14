@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using Dresser.Enums;
 using Dresser.Extensions;
-using Dresser.Interop.Agents;
 using Dresser.Models;
 
 using Lumina.Excel.Sheets;

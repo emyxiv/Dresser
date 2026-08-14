@@ -1,7 +1,7 @@
 using AllaganLib.GameSheets.Sheets.Rows;
 
 using Dresser.Core;
-using Dresser.Interop.Agents;
+using Dresser.Enums;
 using Dresser.Services;
 using Dresser.Gui;
 

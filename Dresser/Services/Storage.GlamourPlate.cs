@@ -3,8 +3,8 @@ using System.Linq;
 
 using CriticalCommonLib.Enums;
 
+using Dresser.Enums;
 using Dresser.Interop;
-using Dresser.Interop.Agents;
 using Dresser.Models;
 
 

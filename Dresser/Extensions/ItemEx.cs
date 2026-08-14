@@ -16,6 +16,7 @@ using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Interface.Textures;
 using Dalamud.Utility;
 
+using Dresser.Enums;
 using Dresser.Logic;
 using Dresser.Logic.Ipc.Glamourer;
 using Dresser.Models;
@@ -29,7 +30,6 @@ using Penumbra.GameData.Structs;
 
 using CriticalInventoryItem = Dresser.Models.InventoryItem;
 using EquipSlot = Penumbra.GameData.Enums.EquipSlot;
-using SlotEx = Dresser.Interop.Agents.SlotEx;
 
 namespace Dresser.Extensions {
 	internal static class ItemExExtention {

@@ -1,5 +1,5 @@
 
-using Dresser.Interop.Agents;
+using Dresser.Enums;
 
 using Lumina.Excel.Sheets;
 

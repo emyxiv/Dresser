@@ -16,8 +16,8 @@ using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
 
 using Dresser.Core;
+using Dresser.Enums;
 using Dresser.Extensions;
-using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Services;
 using Dresser.Models;

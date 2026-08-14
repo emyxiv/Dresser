@@ -1,4 +1,4 @@
-using Dresser.Interop.Agents;
+using Dresser.Enums;
 using Dresser.Services.Ipc;
 using Dresser.Models;
 

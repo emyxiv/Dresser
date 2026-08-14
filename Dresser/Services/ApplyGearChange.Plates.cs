@@ -3,6 +3,7 @@
 /// portable plates, overwriting pending plates from actual game data, and compiling
 /// "todo" tasks (items not yet owned) for each plate.
 
+using Dresser.Enums;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Models;
