@@ -199,9 +199,9 @@ namespace Dresser.Models {
 		}
 
 		public bool IsInGearBrowserSelectedSlot() {
-			var itemSlot = this.Item.GlamourPlateSlot();
+			var itemSlot = this.Item.ToSlotEx();
 			//PluginLog.Debug($"IsInGearBrowserSelectedSlot: {itemSlot}");
-			return itemSlot == GearBrowser.SelectedSlot || (itemSlot == GlamourPlateSlot.RightRing && GearBrowser.SelectedSlot == GlamourPlateSlot.LeftRing);
+			return itemSlot == GearBrowser.SelectedSlot || (itemSlot == SlotEx.RightRing && GearBrowser.SelectedSlot == SlotEx.LeftRing);
 		}
 
 		public bool HasTagContains(string searchTerm) {

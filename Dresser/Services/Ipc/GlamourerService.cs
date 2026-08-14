@@ -114,7 +114,7 @@ namespace Dresser.Services.Ipc {
 			var equipJson = state?["Equipment"];
 			if (equipJson == null) return set;
 
-			foreach (var slot in Enum.GetValues<GlamourPlateSlot>())
+			foreach (var slot in Enum.GetValues<SlotEx>())
 			{
 				var itemJson = equipJson?[slot.ToPenumbraEquipSlot().ToString()];
 				InventoryItem item;
@@ -128,8 +128,8 @@ namespace Dresser.Services.Ipc {
 					((byte?)itemJson?["Stain2"]) ?? 0
 					);
 
-				if (slot == GlamourPlateSlot.OffHand) {
-					var fifif = set.GetSlot(GlamourPlateSlot.MainHand);
+				if (slot == SlotEx.OffHand) {
+					var fifif = set.GetSlot(SlotEx.MainHand);
 					if (fifif != null && !EquipItem.FromOffhand(fifif.Item.Base).Type.AllowsNothing()) {
 						continue;
 					}
@@ -200,7 +200,7 @@ namespace Dresser.Services.Ipc {
 			try {
 				_throttler.Throttle(() =>
 				{
-					
+
 					var equipSlot = (ApiEquipSlot)slot;
 					var itemUlong = NothingOrItem(slot, itemId);
 					var stainsList =  new List<byte>() {stainId, stainId2};
@@ -225,10 +225,10 @@ namespace Dresser.Services.Ipc {
 
 				var backedUpItems = PluginServices.ApplyGearChange.GetBackedUpAppearance();
 				Dictionary<EquipSlot, CustomItemId> customItems = new Dictionary<EquipSlot, CustomItemId>();
-				var zffff = Enum.GetValues<GlamourPlateSlot>();
-				foreach (var slot in Enum.GetValues<GlamourPlateSlot>())
+				var zffff = Enum.GetValues<SlotEx>();
+				foreach (var slot in Enum.GetValues<SlotEx>())
 				{
-					if(!EnableWeaponsApply) if(slot is GlamourPlateSlot.MainHand or GlamourPlateSlot.OffHand) continue;
+					if(!EnableWeaponsApply) if(slot is SlotEx.MainHand or SlotEx.OffHand) continue;
 					var item = set.GetSlot(slot);
 
 					if (item == null || item.ItemId == 0)
@@ -281,7 +281,7 @@ namespace Dresser.Services.Ipc {
 			});
 		}
 
-		public void SetItem(ICharacter character, InventoryItem item, GlamourPlateSlot slot)
+		public void SetItem(ICharacter character, InventoryItem item, SlotEx slot)
 		{
 			// var ss = FullEquipType.AllowsNothing();
 			// var equipItems = item.Item.ToCustomItemId(slot);

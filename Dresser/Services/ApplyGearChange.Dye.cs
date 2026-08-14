@@ -12,7 +12,7 @@ namespace Dresser.Services {
 		private static History DyeHistory = new();
 
 		/// <summary>Records a dye change in the history unless it originates from an undo/redo action.</summary>
-		public static void DyeHistoryAdd(ushort plate, GlamourPlateSlot slot, ushort dyeIndex, ushort dyeIdFrom, ushort dyeIdTo, bool isUndoOrRedo = false) {
+		public static void DyeHistoryAdd(ushort plate, SlotEx slot, ushort dyeIndex, ushort dyeIdFrom, ushort dyeIdTo, bool isUndoOrRedo = false) {
 			if (isUndoOrRedo) return; // do not add a history entry if this is an undo or redo
 			DyeHistory.GetHistory(plate).AddEntry(slot, dyeIndex, dyeIdFrom, dyeIdTo);
 		}
@@ -44,7 +44,7 @@ namespace Dresser.Services {
 			item.Stain2 = 0;
 		}
 		/// <summary>Applies a dye to a specific slot/channel on a plate and refreshes the player appearance.</summary>
-		public void ApplyDye(ushort plateNumber, GlamourPlateSlot slot, byte stain, ushort stainIndex, bool isUndoOrRedo = false) {
+		public void ApplyDye(ushort plateNumber, SlotEx slot, byte stain, ushort stainIndex, bool isUndoOrRedo = false) {
 			if (ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(plateNumber, out var plate)) {
 				var item = plate.GetSlot(slot);
 				if (item != null) {
@@ -83,7 +83,7 @@ namespace Dresser.Services {
 			CompileTodoTasks(ConfigurationManager.Config.SelectedCurrentPlate);
 		}
 		/// <summary>Swaps dye channels on a single item and updates its appearance on the player.</summary>
-		private void SwapDyeCurrentPlateForItem(InventoryItem item, GlamourPlateSlot slot) {
+		private void SwapDyeCurrentPlateForItem(InventoryItem item, SlotEx slot) {
 			var s1 = item.Stain;
 			var s2 = item.Stain2;
 			if (s1 == s2) return;

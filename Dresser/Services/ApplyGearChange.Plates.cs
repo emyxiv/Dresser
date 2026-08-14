@@ -27,7 +27,7 @@ namespace Dresser.Services {
 		}
 
 		/// <summary>Returns the item in a specific slot of the current plate, or null.</summary>
-		public InventoryItem? GetCurrentPlateItem(GlamourPlateSlot slot) {
+		public InventoryItem? GetCurrentPlateItem(SlotEx slot) {
 			return GetCurrentPlate()?.GetSlot(slot);
 		}
 

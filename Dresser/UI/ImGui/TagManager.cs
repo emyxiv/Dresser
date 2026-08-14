@@ -26,10 +26,10 @@ namespace Dresser.Gui {
 	public class TagManager : Window, IDisposable {
 		private Plugin Plugin;
 		private string SearchFilter = string.Empty;
-		private GlamourPlateSlot? SelectedSlotFilter = null;
+		private SlotEx? SelectedSlotFilter = null;
 		private Tag? SelectedTag = null;
 		private string EditingTagName = string.Empty;
-		private GlamourPlateSlot? EditingTagSlot = null;
+		private SlotEx? EditingTagSlot = null;
 		private bool IsEditingTag = false;
 		private string NewTagName = string.Empty;
 		private Dictionary<string, bool> SlotFoldStates = new(); // Track which slots are folded using string keys
@@ -58,9 +58,9 @@ namespace Dresser.Gui {
 			ImGui.Text("Slot:");
 			ImGui.SameLine();
 			var slotOptions = new[] { "All Slots", "No Slot Restriction" }
-				.Concat(Enum.GetValues<GlamourPlateSlot>().Select(s => s.ToString().AddSpaceBeforeCapital()))
+				.Concat(Enum.GetValues<SlotEx>().Select(s => s.ToString().AddSpaceBeforeCapital()))
 				.ToArray();
-			var selectedSlotIndex = SelectedSlotFilter.HasValue 
+			var selectedSlotIndex = SelectedSlotFilter.HasValue
 				? (int)SelectedSlotFilter.Value + 2
 				: (SearchFilter.IsNullOrEmpty() ? 0 : 1);
 			ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X / 3f - ImGui.GetStyle().ItemSpacing.X);
@@ -68,7 +68,7 @@ namespace Dresser.Gui {
 				SelectedSlotFilter = selectedSlotIndex switch {
 					0 => null, // All slots
 					1 => null, // No slot restriction (but we'll filter)
-					_ => (GlamourPlateSlot)(selectedSlotIndex - 2)
+					_ => (SlotEx)(selectedSlotIndex - 2)
 				};
 			}
 
@@ -120,7 +120,7 @@ namespace Dresser.Gui {
 
 			// Dynamic width for tag list
 			var maxTagNameWidth = filteredTags.Any() ? filteredTags.Max(t => ImGui.CalcTextSize(t.Name).X) : 150f;
-			var maxSlotNameWidth = Enum.GetValues<GlamourPlateSlot>().Cast<GlamourPlateSlot>()
+			var maxSlotNameWidth = Enum.GetValues<SlotEx>().Cast<SlotEx>()
 				.Select(s => s.ToString().AddSpaceBeforeCapital())
 				.Select(n => ImGui.CalcTextSize(n).X)
 				.DefaultIfEmpty(0)
@@ -151,7 +151,7 @@ namespace Dresser.Gui {
 			// Group tags by slot using int keys to avoid null key issues
 			// Key: -1 for null (universal), 0+ for enum values
 			var tagsBySlotKey = new Dictionary<int, List<Tag>>();
-			var slotKeyToSlot = new Dictionary<int, GlamourPlateSlot?>(); // Map int key back to actual slot
+			var slotKeyToSlot = new Dictionary<int, SlotEx?>(); // Map int key back to actual slot
 
 			foreach (var tag in filteredTags) {
 				var slotKey = tag.Slot.HasValue ? (int)tag.Slot.Value : -1;
@@ -433,14 +433,14 @@ namespace Dresser.Gui {
 			ImGui.SameLine();
 
 			var slotOptions = new[] { "Universal (no slot restriction)" }
-				.Concat(Enum.GetValues<GlamourPlateSlot>().Select(s => s.ToString().AddSpaceBeforeCapital()))
+				.Concat(Enum.GetValues<SlotEx>().Select(s => s.ToString().AddSpaceBeforeCapital()))
 				.ToArray();
 			var currentSlotIndex = EditingTagSlot.HasValue ? (int)EditingTagSlot.Value + 1 : 0;
 
 			ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
 			if (ImGui.Combo("##TagSlotAssignment", ref currentSlotIndex, slotOptions)) {
-				var newSlot = currentSlotIndex == 0 ? null : (GlamourPlateSlot?)(currentSlotIndex - 1);
-				if (!EqualityComparer<GlamourPlateSlot?>.Default.Equals(newSlot, EditingTagSlot)) {
+				var newSlot = currentSlotIndex == 0 ? null : (SlotEx?)(currentSlotIndex - 1);
+				if (!EqualityComparer<SlotEx?>.Default.Equals(newSlot, EditingTagSlot)) {
 					EditingTagSlot = newSlot;
 					// Update the tag - would need to add method to Tag class or do reflection
 					var field = typeof(Tag).GetProperty("Slot");
@@ -459,7 +459,7 @@ namespace Dresser.Gui {
 			// Tag stats with slot breakdown
 			var itemsWithTag = TagStore.GetItemsForTag(SelectedTag.Id);
 			ImGui.Text($"Items with this tag: {itemsWithTag.Count}");
-			
+
 			if (itemsWithTag.Count > 0) {
 				ImGui.Indent();
 				DrawTagItemsBySlot(itemsWithTag);
@@ -480,12 +480,12 @@ namespace Dresser.Gui {
 		}
 		private void DrawTagItemsBySlot(HashSet<uint> itemIds) {
 			// Group items by their slot
-			var itemsBySlot = new Dictionary<GlamourPlateSlot, int>();
+			var itemsBySlot = new Dictionary<SlotEx, int>();
 
 			foreach (var itemId in itemIds) {
 				try {
 					// Get the item from the sheet
-					
+
 					var itemSheet = PluginServices.SheetManager.GetSheet<ItemSheet>();
 					if (itemSheet == null) continue;
 
@@ -493,7 +493,7 @@ namespace Dresser.Gui {
 					if (itemRow == null) continue;
 
 					// Get the slot for this item
-					var slot = itemRow.GlamourPlateSlot();
+					var slot = itemRow.ToSlotEx();
 					if (slot == null) continue;
 
 					if (!itemsBySlot.ContainsKey(slot.Value)) {

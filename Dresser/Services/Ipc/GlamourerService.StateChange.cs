@@ -230,8 +230,8 @@ namespace Dresser.Services.Ipc {
 			}
 		}
 
-		private List<(GlamourPlateSlot Slot, uint ItemId, byte Stain, byte Stain2)> GetChangedEquipmentSlots(JToken current, JToken last) {
-			var changes = new List<(GlamourPlateSlot, uint, byte, byte)>();
+		private List<(SlotEx Slot, uint ItemId, byte Stain, byte Stain2)> GetChangedEquipmentSlots(JToken current, JToken last) {
+			var changes = new List<(SlotEx, uint, byte, byte)>();
 
 			foreach (var slot in Enum.GetValues<EquipSlot>()) {
 				var slotName = slot.ToString();
@@ -252,9 +252,9 @@ namespace Dresser.Services.Ipc {
 				// Check if anything changed
 				if (currentItemId != lastItemId || currentStain != lastStain || currentStain2 != lastStain2) {
 					//PluginLog.Debug($"Detected change in slot {slotName}: ItemId {lastItemId} → {currentItemId}, Stain {lastStain} → {currentStain}, Stain2 {lastStain2} → {currentStain2}");
-					var glamourPlateSlot = slot.ToGlamourPlateSlotOrNull();
-					if(glamourPlateSlot != null) {
-						changes.Add((glamourPlateSlot.Value, currentItemId, currentStain, currentStain2));
+					var slotEx = slot.ToSlotExOrNull();
+					if(slotEx != null) {
+						changes.Add((slotEx.Value, currentItemId, currentStain, currentStain2));
 					}
 				}
 			}
@@ -285,7 +285,7 @@ namespace Dresser.Services.Ipc {
 		}
 
 		private void ProcessStainChange(JObject state) {
-			
+
 			var equipment = state["Equipment"];
 			var lastEquipment = _lastCachedState?["Equipment"];
 			if (equipment == null || lastEquipment == null) return;
@@ -308,8 +308,8 @@ namespace Dresser.Services.Ipc {
 			}
 		}
 
-		private List<(GlamourPlateSlot Slot, byte OldStain, byte NewStain, byte OldStain2, byte NewStain2)> GetChangedStains(JToken current, JToken last) {
-			var changes = new List<(GlamourPlateSlot, byte, byte, byte, byte)>();
+		private List<(SlotEx Slot, byte OldStain, byte NewStain, byte OldStain2, byte NewStain2)> GetChangedStains(JToken current, JToken last) {
+			var changes = new List<(SlotEx, byte, byte, byte, byte)>();
 
 			foreach (var slot in Enum.GetValues<EquipSlot>()) {
 				var slotName = slot.ToString();
@@ -317,8 +317,8 @@ namespace Dresser.Services.Ipc {
 				var lastData = last[slotName];
 
 				if (currentData == null) continue;
-				var glamourPlateSlot = slot.ToGlamourPlateSlotOrNull();
-				if (glamourPlateSlot == null) continue;
+				var slotEx = slot.ToSlotExOrNull();
+				if (slotEx == null) continue;
 
 				var currentStain = (byte?)currentData["Stain"] ?? 0;
 				var currentStain2 = (byte?)currentData["Stain2"] ?? 0;
@@ -326,7 +326,7 @@ namespace Dresser.Services.Ipc {
 				var lastStain2 = (byte?)lastData?["Stain2"] ?? 0;
 
 				if (currentStain != lastStain || currentStain2 != lastStain2) {
-					changes.Add((glamourPlateSlot.Value, lastStain, currentStain, lastStain2, currentStain2));
+					changes.Add((slotEx.Value, lastStain, currentStain, lastStain2, currentStain2));
 				}
 			}
 

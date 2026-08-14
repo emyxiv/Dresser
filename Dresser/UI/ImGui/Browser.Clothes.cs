@@ -86,7 +86,7 @@ namespace Dresser.Gui
 		//public static List<InventoryType> AllowedType => Storage.FilterVendorNames.Select(vfic => vfic.Value).Concat(new List<InventoryType>() {
 		//InventoryType.RetainerBag0
 		//}).ToList();
-		public static GlamourPlateSlot? SelectedSlot = null;
+		public static SlotEx? SelectedSlot = null;
 		public enum DisplayMode {
 			Vertical,
 			SidebarOnRight,
@@ -395,7 +395,7 @@ namespace Dresser.Gui
 			ImGui.Separator();
 
 			// Display each tag with a 3-state checkbox
-			GlamourPlateSlot? previousSlot = null;
+			SlotEx? previousSlot = null;
 			var tagsSorted = allTags.OrderBy(t => t.Slot).ThenBy(t => t.Name);
 			if(tagsSorted.First().Slot == null) {
 				ImGui.Text("Universal");
@@ -435,7 +435,7 @@ namespace Dresser.Gui
 
 				var itemTags = Tag.ByItemId(item.ItemId);
 				var itemTagIds = itemTags.Select(t => t.Id).ToHashSet();
-				var itemSlot = item.Item.GlamourPlateSlot();
+				var itemSlot = item.Item.ToSlotEx();
 
 				var allTagsDict = Tag.All().ToDictionary(t => t.Id);
 
@@ -729,7 +729,7 @@ namespace Dresser.Gui
 			Styler.PopStyleCollection();
 		}
 
-		public static void ContextMenuBrowser(InventoryItem itemInv, GlamourPlateSlot? slot) {
+		public static void ContextMenuBrowser(InventoryItem itemInv, SlotEx? slot) {
 
 			var item = itemInv.Item;
 
@@ -790,7 +790,7 @@ namespace Dresser.Gui
 				itemInv.Item.RemoveTag(tagToDetach);
 				tagToDetach = null;
 			}
-			
+
 
 
 			var popupId = $"AddTagPopup##{itemInv.Item.RowId}";
@@ -899,7 +899,7 @@ namespace Dresser.Gui
 			int iconKey = 0;
 			var sizeMod = 0.45f;
 
-			var slot = items.First().Item.GlamourPlateSlot();
+			var slot = items.First().Item.ToSlotEx();
 			foreach (var item in items) {
 				bool isHovering = DrawListOfItemIconsHoveredIcon.TryGetValue(listKey, out int savedHoveringIconKey) && savedHoveringIconKey == iconKey;
 				if (ItemIcon.DrawIcon(item, ref isHovering, ref isAnotherTooltipActive, out bool clickedMiddle, out bool clickedStain, slot, null, sizeMod)) {

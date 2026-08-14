@@ -16,38 +16,38 @@ using InventoryItem = Dresser.Models.InventoryItem;
 
 namespace Dresser.Models {
 	public struct InventoryItemSet {
-		public Dictionary<GlamourPlateSlot, InventoryItem?> Items;
+		public Dictionary<SlotEx, InventoryItem?> Items;
 		public InventoryItemSet() {
 			Items = new();
 			EmptyAllItemsToNull();
 		}
-		public InventoryItemSet(Dictionary<GlamourPlateSlot, InventoryItem?> items) {
+		public InventoryItemSet(Dictionary<SlotEx, InventoryItem?> items) {
 			Items = items;
 		}
-		public InventoryItemSet(GlamourPlateSlot slot, InventoryItem item) {
-			Items = new Dictionary<GlamourPlateSlot, InventoryItem?> { { slot, item } };
+		public InventoryItemSet(SlotEx slot, InventoryItem item) {
+			Items = new Dictionary<SlotEx, InventoryItem?> { { slot, item } };
 		}
 		public InventoryItemSet Copy() {
 			return new InventoryItemSet(Items.ToDictionary(kvp => kvp.Key, kvp => kvp.Value?.Copy()));
 		}
 		public static explicit operator InventoryItemSet(FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData.GlamourPlate a) {
-			Dictionary<GlamourPlateSlot, InventoryItem?> dictionary = new();
+			Dictionary<SlotEx, InventoryItem?> dictionary = new();
 			var array = a.Items.ToArray();
 			for (int i = 0; i < array.Length; i++) {
-				dictionary.Add((GlamourPlateSlot)i, InventoryItem.New(array[i].ItemId, array[i].StainIds[0], array[i].StainIds[1]));
+				dictionary.Add((SlotEx)i, InventoryItem.New(array[i].ItemId, array[i].StainIds[0], array[i].StainIds[1]));
 			}
 			return new InventoryItemSet(dictionary);
 		}
 
-		public void SetSlot(GlamourPlateSlot slot, InventoryItem? item)
+		public void SetSlot(SlotEx slot, InventoryItem? item)
 			=> Items[slot] = item;
-		public InventoryItem? GetSlot(GlamourPlateSlot slot) {
+		public InventoryItem? GetSlot(SlotEx slot) {
 			return Items.GetValueOrDefault(slot);
 		}
-		public void RemoveSlot(GlamourPlateSlot slot)
+		public void RemoveSlot(SlotEx slot)
 			=> Items.Remove(slot);
 		public InventoryItemSet RemoveEmpty() {
-			var glamourPlates = Enum.GetValues<GlamourPlateSlot>().Cast<GlamourPlateSlot>();
+			var glamourPlates = Enum.GetValues<SlotEx>().Cast<SlotEx>();
 			foreach (var g in glamourPlates) {
 				// 3 methods to detect empty items:
 				//   - key/item doesn't exist
@@ -74,7 +74,7 @@ namespace Dresser.Models {
 			diffLeft = new();
 			diffRight = new();
 
-			var slots = Enum.GetValues<GlamourPlateSlot>().ToList();
+			var slots = Enum.GetValues<SlotEx>().ToList();
 
 			foreach (var slot in slots) {
 				set1Items.TryGetValue(slot, out var item1);

@@ -22,11 +22,11 @@ namespace Dresser.Models {
 	public class Tag {
 		public uint Id { get; }
 		public string Name { get; set; }
-		public GlamourPlateSlot? Slot { get; set; } = null;
+		public SlotEx? Slot { get; set; } = null;
 		private uint? CategoryId { get; set; } = null;
 
 		[JsonConstructor]
-		public Tag(uint id, string name, GlamourPlateSlot? slot, uint? categoryId) {
+		public Tag(uint id, string name, SlotEx? slot, uint? categoryId) {
 			Id = id;
 			Name = name;
 			Slot = slot;

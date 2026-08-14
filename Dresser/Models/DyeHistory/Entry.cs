@@ -7,8 +7,8 @@ namespace Dresser.Models.DyeHistory {
 
 
 
-    public class Entry(GlamourPlateSlot slot, ushort dyeIndex, ushort dyeIdFrom, ushort dyeIdTo) {
-        public GlamourPlateSlot Slot = slot;
+    public class Entry(SlotEx slot, ushort dyeIndex, ushort dyeIdFrom, ushort dyeIdTo) {
+        public SlotEx Slot = slot;
         public ushort DyeIndex = dyeIndex;
         public ushort DyeIdFrom = dyeIdFrom;
         public ushort DyeIdTo = dyeIdTo;

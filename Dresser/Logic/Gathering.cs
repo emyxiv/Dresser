@@ -63,9 +63,9 @@ namespace Dresser.Logic {
 			// Todo: avoid getting everything each time for performance purposes
 			ParseGlamourPlates();
 
-			var slot = item.Item.GlamourPlateSlot();
+			var slot = item.Item.ToSlotEx();
 			if (slot == null) return false;
-			var storedItem = ConfigurationManager.Config.DisplayPlateItems.GetSlot((GlamourPlateSlot)slot);
+			var storedItem = ConfigurationManager.Config.DisplayPlateItems.GetSlot((SlotEx)slot);
 			//if ((storedItem?.ItemId ?? 0) == (item?.ItemId ?? 0) && (storedItem?.Stain ?? 0) == (item?.Stain ?? 0))
 			if ((storedItem?.ItemId ?? 0) == (item?.ItemId ?? 0) && (storedItem?.Stain ?? 0) == (item?.Stain ?? 0) && (storedItem?.Stain2 ?? 0) == (item?.Stain2 ?? 0))
 				return true;

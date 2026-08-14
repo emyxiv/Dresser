@@ -210,13 +210,13 @@ namespace Dresser.Gui.Components {
 
 		private static void DrawTestFunctions() {
 			UsedStains usedStains = new();
-			//if (ImGui.Button("Clean")) PluginServices.MiragePlateAgent.ClearGlamourPlateSlot(GlamourPlateSlot.Head);
+			if (ImGui.Button("Clean")) PluginServices.MiragePlateAgent.ClearSlot(SlotEx.Head);
 			//ImGui.SameLine();
 
 			if (ImGui.Button("Set")) {
 				var inventoryItem = new InventoryItem(InventoryType.GlamourChest, 24591);
 				if (inventoryItem.ItemId != 0) {
-					PluginServices.MiragePlateAgent.SetGlamourPlateSlot(inventoryItem, ref usedStains);
+					PluginServices.MiragePlateAgent.SetItem(inventoryItem, ref usedStains);
 				}
 			}
 			ImGui.SameLine();
@@ -227,7 +227,7 @@ namespace Dresser.Gui.Components {
 					Stain2 = 82,
 				};
 				if (inventoryItem.ItemId != 0) {
-					PluginServices.MiragePlateAgent.SetGlamourPlateSlot(inventoryItem, ref usedStains);
+					PluginServices.MiragePlateAgent.SetItem(inventoryItem, ref usedStains);
 				}
 			}
 			ImGui.SameLine();
@@ -238,18 +238,18 @@ namespace Dresser.Gui.Components {
 					Stain2 = 96,
 				};
 				if (inventoryItem.ItemId != 0) {
-					PluginServices.MiragePlateAgent.SetGlamourPlateSlot(inventoryItem, ref usedStains);
+					PluginServices.MiragePlateAgent.SetItem(inventoryItem, ref usedStains);
 				}
 			}
 			//ImGui.SameLine();
 
 			//if (ImGui.Button("Dye 1")) {
-			//	PluginServices.MiragePlateAgent.ModifyGlamourPlateSlot(GlamourPlateSlot.Head, 87, 0, ref usedStains);
+			//	PluginServices.MiragePlateAgent.ModifyGlamourPlateSlot(SlotEx.Head, 87, 0, ref usedStains);
 			//}
 			//ImGui.SameLine();
 
 			//if (ImGui.Button("Dye 2")) {
-			//	PluginServices.MiragePlateAgent.ModifyGlamourPlateSlot(GlamourPlateSlot.Head, 91, 1, ref usedStains);
+			//	PluginServices.MiragePlateAgent.ModifyGlamourPlateSlot(SlotEx.Head, 91, 1, ref usedStains);
 			//}
 		}
 		private static void DrawDresserContentsChecks() {

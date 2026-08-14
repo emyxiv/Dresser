@@ -17,19 +17,19 @@ namespace Dresser.Services {
 		public Dictionary<int, IDalamudTextureWrap> Textures = new();
 		public Dictionary<string, UldWrapper> Ulds = new();
 
-		public Dictionary<GlamourPlateSlot, UldBundle> EmptyGlamourPlateSlot = new() {
-				{ GlamourPlateSlot.MainHand, UldBundle.MainHand }, // main weapon: 17
-				{ GlamourPlateSlot.OffHand, UldBundle.OffHand }, // off weapon: 18
-				{ GlamourPlateSlot.Head, UldBundle.Head }, // head: 19
-				{ GlamourPlateSlot.Body, UldBundle.Body }, // body: 20
-				{ GlamourPlateSlot.Hands, UldBundle.Hands }, // hands: 21
-				{ GlamourPlateSlot.Legs, UldBundle.Legs }, // legs: 23
-				{ GlamourPlateSlot.Feet, UldBundle.Feet }, // feet: 24
-				{ GlamourPlateSlot.Ears, UldBundle.Ears }, // earring: 25
-				{ GlamourPlateSlot.Neck, UldBundle.Neck }, // necklace: 26
-				{ GlamourPlateSlot.Wrists, UldBundle.Wrists }, // bracer: 27
-				{ GlamourPlateSlot.RightRing, UldBundle.RightRing }, // ring: 28
-				{ GlamourPlateSlot.LeftRing, UldBundle.LeftRing }, // ring: 28
+		public Dictionary<SlotEx, UldBundle> EmptySlotEx = new() {
+				{ SlotEx.MainHand, UldBundle.MainHand }, // main weapon: 17
+				{ SlotEx.OffHand, UldBundle.OffHand }, // off weapon: 18
+				{ SlotEx.Head, UldBundle.Head }, // head: 19
+				{ SlotEx.Body, UldBundle.Body }, // body: 20
+				{ SlotEx.Hands, UldBundle.Hands }, // hands: 21
+				{ SlotEx.Legs, UldBundle.Legs }, // legs: 23
+				{ SlotEx.Feet, UldBundle.Feet }, // feet: 24
+				{ SlotEx.Ears, UldBundle.Ears }, // earring: 25
+				{ SlotEx.Neck, UldBundle.Neck }, // necklace: 26
+				{ SlotEx.Wrists, UldBundle.Wrists }, // bracer: 27
+				{ SlotEx.RightRing, UldBundle.RightRing }, // ring: 28
+				{ SlotEx.LeftRing, UldBundle.LeftRing }, // ring: 28
 			};
 
 		public IDalamudTextureWrap GetPartOrEmpty(UldBundle uldBundle) => GetPart(uldBundle);
@@ -60,22 +60,22 @@ namespace Dresser.Services {
 		}
 
 
-		public IDalamudTextureWrap? GetPart(GlamourPlateSlot slot)
-			=> GetPart(EmptyGlamourPlateSlot[slot]);
-		public IDalamudTextureWrap? GetPartArmourySlot(GlamourPlateSlot slot)
+		public IDalamudTextureWrap? GetPart(SlotEx slot)
+			=> GetPart(EmptySlotEx[slot]);
+		public IDalamudTextureWrap? GetPartArmourySlot(SlotEx slot)
 			=> GetPart(slot switch {
-				GlamourPlateSlot.MainHand => UldBundle.ArmouryBoard_MainHand,
-				GlamourPlateSlot.OffHand => UldBundle.ArmouryBoard_OffHand,
-				GlamourPlateSlot.Head => UldBundle.ArmouryBoard_Head,
-				GlamourPlateSlot.Body => UldBundle.ArmouryBoard_Body,
-				GlamourPlateSlot.Hands => UldBundle.ArmouryBoard_Hands,
-				GlamourPlateSlot.Legs => UldBundle.ArmouryBoard_Legs,
-				GlamourPlateSlot.Feet => UldBundle.ArmouryBoard_Feet,
-				GlamourPlateSlot.Ears => UldBundle.ArmouryBoard_Ears,
-				GlamourPlateSlot.Neck => UldBundle.ArmouryBoard_Neck,
-				GlamourPlateSlot.Wrists => UldBundle.ArmouryBoard_Wrists,
-				GlamourPlateSlot.RightRing => UldBundle.ArmouryBoard_RightRing,
-				GlamourPlateSlot.LeftRing => UldBundle.ArmouryBoard_LeftRing,
+				SlotEx.MainHand => UldBundle.ArmouryBoard_MainHand,
+				SlotEx.OffHand => UldBundle.ArmouryBoard_OffHand,
+				SlotEx.Head => UldBundle.ArmouryBoard_Head,
+				SlotEx.Body => UldBundle.ArmouryBoard_Body,
+				SlotEx.Hands => UldBundle.ArmouryBoard_Hands,
+				SlotEx.Legs => UldBundle.ArmouryBoard_Legs,
+				SlotEx.Feet => UldBundle.ArmouryBoard_Feet,
+				SlotEx.Ears => UldBundle.ArmouryBoard_Ears,
+				SlotEx.Neck => UldBundle.ArmouryBoard_Neck,
+				SlotEx.Wrists => UldBundle.ArmouryBoard_Wrists,
+				SlotEx.RightRing => UldBundle.ArmouryBoard_RightRing,
+				SlotEx.LeftRing => UldBundle.ArmouryBoard_LeftRing,
 				_ => UldBundle.ArmouryBoard_MainHand,
 			});
 

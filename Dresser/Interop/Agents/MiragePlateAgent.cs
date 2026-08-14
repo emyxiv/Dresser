@@ -81,14 +81,14 @@ namespace Dresser.Interop.Agents {
 			return (ushort)currentPlate;
 
 		}
-		internal unsafe IEnumerable<GlamourPlateSlot> SetGlamourPlateSlot(InventoryItemSet set) {
+		internal unsafe IEnumerable<SlotEx> SetSet(InventoryItemSet set) {
 
 
 
 			// PluginLog.Error($"About to put info in glamour plate");
 
 			UsedStains usedStain = new();
-			HashSet<GlamourPlateSlot> successfullyApplied = new();
+			HashSet<SlotEx> successfullyApplied = new();
 
 
 			var agent = PlateAgent;
@@ -110,7 +110,7 @@ namespace Dresser.Interop.Agents {
 				} else {
 					item2 = item;
 				}
-				var zzz = SetGlamourPlateSlot(item2, ref usedStain, slot);
+				var zzz = SetItem(item2, ref usedStain, slot);
 				if (zzz == SetGlamourPlateSlotReturn.success) changedCount++;
 				if (zzz == SetGlamourPlateSlotReturn.success || zzz == SetGlamourPlateSlotReturn.same) {
 					successfullyApplied.Add(slot);
@@ -138,7 +138,7 @@ namespace Dresser.Interop.Agents {
 
 
 
-		internal unsafe void ClearGlamourPlateSlot(GlamourPlateSlot slot) {
+		internal unsafe void ClearSlot(SlotEx slot) {
 			//this._clearGlamourPlateSlot((IntPtr)MiragePrismMiragePlateAgent, slot);
 		}
 		internal unsafe bool IsInArmoire(uint itemId) {
@@ -169,7 +169,7 @@ namespace Dresser.Interop.Agents {
 			success,
 			same
 		}
-		internal SetGlamourPlateSlotReturn SetGlamourPlateSlot(InventoryItemDr applyItem, ref UsedStains usedStains, GlamourPlateSlot? applyItemSlot = null)
+		internal SetGlamourPlateSlotReturn SetItem(InventoryItemDr applyItem, ref UsedStains usedStains, SlotEx? applyItemSlot = null)
 		{
 			var vvv = usedStains;
 			Task<SetGlamourPlateSlotReturn> task = _glamourDresserApplyThrottler.Throttle(() =>
@@ -183,7 +183,7 @@ namespace Dresser.Interop.Agents {
 			usedStains = vvv;
 			return task.Result;
 		}
-		private unsafe SetGlamourPlateSlotReturn SetGlamourPlateSlotFramework(InventoryItemDr applyItem, ref UsedStains usedStains, GlamourPlateSlot? applyItemSlot = null) {
+		private unsafe SetGlamourPlateSlotReturn SetGlamourPlateSlotFramework(InventoryItemDr applyItem, ref UsedStains usedStains, SlotEx? applyItemSlot = null) {
 			var agent = PlateAgent;
 			if (agent == null) {
 				return SetGlamourPlateSlotReturn.failed;
@@ -197,7 +197,7 @@ namespace Dresser.Interop.Agents {
 
 
 			// use the provided slot in priority, for the ring, try get glamour plate from item if none provided
-			applyItemSlot ??= applyItem.Item.GlamourPlateSlot();
+			applyItemSlot ??= applyItem.Item.ToSlotEx();
 			if (applyItemSlot == null || (uint)applyItemSlot >= CountSlots) {
 				PluginLog.Error($"Invalid slot {applyItemSlot}");
 				return SetGlamourPlateSlotReturn.failed;
@@ -352,11 +352,11 @@ namespace Dresser.Interop.Agents {
 		}
 
 
-		private unsafe void ApplyStains(GlamourPlateSlot slot, InventoryItemDr item, ref UsedStains usedStains) {
+		private unsafe void ApplyStains(SlotEx slot, InventoryItemDr item, ref UsedStains usedStains) {
 			var stain1Item = SelectStainItem(item.Stain,  ref usedStains, out var stain1ItemId);
 			var stain2Item = SelectStainItem(item.Stain2, ref usedStains, out var stain2ItemId);
 
-			PluginLog.Verbose($"SetGlamourPlateSlotStains({(stain1Item != null ? stain1Item->Slot : 0)}, {item.Stain}, {stain1ItemId}, {(stain2Item != null ? stain2Item->Slot : 0)}, {item.Stain2}, {stain2ItemId})");
+			PluginLog.Verbose($"ApplyStains ({(stain1Item != null ? stain1Item->Slot : 0)}, {item.Stain}, {stain1ItemId}, {(stain2Item != null ? stain2Item->Slot : 0)}, {item.Stain2}, {stain2ItemId})");
 		    AgentMiragePrismMiragePlate.Instance()->SetSelectedItemStains(stain1Item, item.Stain, stain1ItemId,
                                                                           stain2Item, item.Stain2, stain2ItemId);
 
@@ -426,15 +426,15 @@ namespace Dresser.Interop.Agents {
 			return item;
 		}
 
-		public static int CountSlots => Enum.GetValues(typeof(GlamourPlateSlot)).Length;
+		public static int CountSlots => Enum.GetValues(typeof(SlotEx)).Length;
 		internal static InventoryItemSet CurrentSet() {
 			return new InventoryItemSet(CurrentSetItems());
 		}
-		private static Dictionary<GlamourPlateSlot, InventoryItemDr?> CurrentSetItems() {
+		private static Dictionary<SlotEx, InventoryItemDr?> CurrentSetItems() {
 			return CurrentPlate?.ToDictionary(kvp => kvp.Key, kvp => (InventoryItemDr?)InventoryItemDr.FromSavedGlamourItem(kvp.Value))
-					?? Enum.GetValues<GlamourPlateSlot>().ToDictionary(s=>s, s => (InventoryItemDr?)null);
+					?? Enum.GetValues<SlotEx>().ToDictionary(s=>s, s => (InventoryItemDr?)null);
 		}
-		private static unsafe Dictionary<GlamourPlateSlot, SavedGlamourItem>? CurrentPlate {
+		private static unsafe Dictionary<SlotEx, SavedGlamourItem>? CurrentPlate {
 			get {
 
 				var agent = PlateAgent;
@@ -442,8 +442,8 @@ namespace Dresser.Interop.Agents {
 					return null;
 				}
 
-				var plate = new Dictionary<GlamourPlateSlot, SavedGlamourItem>();
-				foreach (var slot in Enum.GetValues<GlamourPlateSlot>()) {
+				var plate = new Dictionary<SlotEx, SavedGlamourItem>();
+				foreach (var slot in Enum.GetValues<SlotEx>()) {
 					ref var item = ref agent->Data->CurrentItems[(int)slot];
 
 					if (item.ItemId == 0)
@@ -557,7 +557,7 @@ namespace Dresser.Interop.Agents {
 			=> InventoryItemDr.New(item.ItemId, item.Stain1, item.Stain2);
 
 	}
-	public enum GlamourPlateSlot : uint {
+	public enum SlotEx : uint {
 		MainHand = 0,
 		OffHand = 1,
 		Head = 2,
@@ -609,12 +609,12 @@ namespace Dresser.Interop.Agents {
 
 		public uint SelectedItemIndex {
 			get => _SelectedItemIndex;
-			set => _SelectedItemIndex = Math.Clamp(value, 0, (uint)GlamourPlateSlot.LeftRing);
+			set => _SelectedItemIndex = Math.Clamp(value, 0, (uint)SlotEx.LeftRing);
 		}
 
 		public uint ContextMenuItemIndex {
 			get => _ContextMenuItemIndex;
-			set => _ContextMenuItemIndex = Math.Clamp(value, 0, (uint)GlamourPlateSlot.LeftRing);
+			set => _ContextMenuItemIndex = Math.Clamp(value, 0, (uint)SlotEx.LeftRing);
 		}
 
 		public unsafe Span<MiragePlate> Plates =>

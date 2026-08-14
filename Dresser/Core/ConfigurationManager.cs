@@ -144,8 +144,8 @@ namespace Dresser.Core {
 				{typeof(Vector4).FullName!, "t-v4"},
 				{typeof(InventoryItem).FullName!, "t-ii"},
 				{typeof(InventoryItemSet).FullName!, "t-iis"},
-				{typeof(GlamourPlateSlot).FullName!, "t-gps"},
-				{typeof(Dictionary<GlamourPlateSlot, InventoryItem?>).FullName!, "t-d-gps-iin"},
+				{typeof(SlotEx).FullName!, "t-gps"},
+				{typeof(Dictionary<SlotEx, InventoryItem?>).FullName!, "t-d-gps-iin"},
 				{typeof((InventoryItemOrder.OrderMethod, InventoryItemOrder.OrderDirection)).FullName!, "t-t-ordm-ordd"},
 
 			};

@@ -144,8 +144,8 @@ namespace Dresser.Services {
 		/// Applies an InventoryItemSet to the actual glamour plate via GlamourPlates service
 		/// and records which slots succeeded/failed.
 		/// </summary>
-		private IEnumerable<GlamourPlateSlot> ApplyToDresserPlateAndRecord(InventoryItemSet set, ushort plateIndex) {
-			var successfullyApplied = PluginServices.MiragePlateAgent.SetGlamourPlateSlot(set);
+		private IEnumerable<SlotEx> ApplyToDresserPlateAndRecord(InventoryItemSet set, ushort plateIndex) {
+			var successfullyApplied = PluginServices.MiragePlateAgent.SetSet(set);
 
 			if (successfullyApplied.Any()) {
 				AppliedPending[plateIndex] = set.Copy();

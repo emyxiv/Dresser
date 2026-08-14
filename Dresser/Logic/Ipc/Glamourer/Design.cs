@@ -42,14 +42,14 @@ public static class Design {
 
 		bool overwritesOffhand = false;
 
-		//var mainhandOfSet = set.GetSlot(GlamourPlateSlot.MainHand);
+		//var mainhandOfSet = set.GetSlot(SlotEx.MainHand);
 		//if (mainhandOfSet == null || !mainhandOfSet.Item.CanBeEquipedByPlayedJob()) {
-		//	set.SetSlot(GlamourPlateSlot.MainHand,new(CriticalCommonLib.Enums.InventoryType.Bag0,Service.ExcelCache.AllItems.First(i => i.Value.CanBeEquipedByPlayedJob()).Value.RowId));
+		//	set.SetSlot(SlotEx.MainHand,new(CriticalCommonLib.Enums.InventoryType.Bag0,Service.ExcelCache.AllItems.First(i => i.Value.CanBeEquipedByPlayedJob()).Value.RowId));
 		//}
 
 		foreach ((var slot, var item) in set.Items) {
 			if (item == null) continue; // if null, leave empty to let it be filled with empty + not apply
-			if (slot == GlamourPlateSlot.OffHand && overwritesOffhand) continue;
+			if (slot == SlotEx.OffHand && overwritesOffhand) continue;
 
 			// if item id == 0, make it empty and apply
 			// else display the item
@@ -65,7 +65,7 @@ public static class Design {
 					// var ddsq = designCustomIdPair.Value;
 					// var dddd = ddsq.Item.Id;
 					mainItem = designCustomIdPair.Value.Id;
-					
+
 				} else mainItem = NothingId(slot.ToPenumbraEquipSlot()).Id;
 			}
 
@@ -78,7 +78,7 @@ public static class Design {
 
 			if (mainItem != null) {
 				ret[slot.ToPenumbraEquipSlot().ToString()] = SerializeItem(mainItem.Value, item.Stain, false, true, true, false);
-				if (slot == GlamourPlateSlot.MainHand) {
+				if (slot == SlotEx.MainHand) {
 					//&& !item.Item.IsMainModelOnOffhand()
 					var sameItemOnOffhand = item.Item.ToFullEquipType(false).IsOffhandType();
 
@@ -100,10 +100,10 @@ public static class Design {
 
 	}
 
-	public static Dictionary<EquipSlot,CustomItemId> FromInventoryItem(Item item, GlamourPlateSlot slot, JObject? equipmentDesign = null) {
+	public static Dictionary<EquipSlot,CustomItemId> FromInventoryItem(Item item, SlotEx slot, JObject? equipmentDesign = null) {
 		var equipItem = slot switch {
-			GlamourPlateSlot.MainHand  => EquipItem.FromMainhand(item),
-			GlamourPlateSlot.OffHand => EquipItem.FromOffhand(item),
+			SlotEx.MainHand  => EquipItem.FromMainhand(item),
+			SlotEx.OffHand => EquipItem.FromOffhand(item),
 			_ => EquipItem.FromArmor(item),
 		};
 		var penumbraEquipSlot = slot.ToPenumbraEquipSlot();
@@ -112,7 +112,7 @@ public static class Design {
 
 		// if (equipItem.Type.AllowsNothing()) return null;
 
-		if (slot == GlamourPlateSlot.OffHand && item.RowId == 0)
+		if (slot == SlotEx.OffHand && item.RowId == 0)
 		{
 			// prevent inserting an item in offhand if it is not allowed
 			var mainhandItem = PluginServices.Glamourer.GetMainHandItem();
@@ -125,7 +125,7 @@ public static class Design {
 		}
 
 		CustomItemId? possibleOffhand = null;
-		if (slot == GlamourPlateSlot.MainHand && item.RowId != 0)
+		if (slot == SlotEx.MainHand && item.RowId != 0)
 		{
 			var mainHandEquipItem = EquipItem.FromMainhand(item);
 			PluginLog.Debug($"Check if MainHand is equippable {mainHandEquipItem.Type}");
@@ -144,14 +144,14 @@ public static class Design {
 			}
 		}
 
-		// if (slot == GlamourPlateSlot.OffHand || slot == GlamourPlateSlot.MainHand)
+		// if (slot == SlotEx.OffHand || slot == SlotEx.MainHand)
 		// {
 		//
 		// 	PluginLog.Debug($"tried to equip {equipItem.Type.ToName()} on {slot} with {item.RowId}");
 		// 	return new ();
 		// }
 
-		//if (slot == GlamourPlateSlot.MainHand) {
+		//if (slot == SlotEx.MainHand) {
 		//	PluginLog.Debug($"mainhand => {equipItem.ModelId}, {equipItem.WeaponType}, {equipItem.Variant}, {equipItem.Type}");
 		//}
 
@@ -167,7 +167,7 @@ public static class Design {
 		return returningItemIds;
 		//mainItem = new CustomItemId(manualUlong);
 
-		//if (slot == GlamourPlateSlot.MainHand) {
+		//if (slot == SlotEx.MainHand) {
 		//	PluginLog.Debug($"mainhand ({slot})>({penumbraEquipSlot}) => {mainItem.Id} > {mainItem.Item.Id}, {(mainItem.IsItem ? "is": "not")} an item");
 		//}
 		//PluginLog.Debug($"new  = > jr:{equipItem.JobRestrictions}");
@@ -281,7 +281,7 @@ public static class Design {
 		=> uint.MaxValue - 384 - (uint)type;
 
 
-	public static uint DesignIdToItemId(ulong key, GlamourPlateSlot slot) {
+	public static uint DesignIdToItemId(ulong key, SlotEx slot) {
 		EquipSlot? equipSlot;
 		try {
 			equipSlot = slot.ToPenumbraEquipSlot();
@@ -293,7 +293,7 @@ public static class Design {
 	public static uint DesignIdToItemId(ulong key, EquipSlot? slot = null) {
 
 		// kinda known to be empty, for offhands?
-		
+
 		var customId = (CustomItemId) key;
 		var itemId = customId.Item.StripModifiers.Id;
 
@@ -317,13 +317,13 @@ public static class Design {
 
 
 		if(ConfigurationManager.Config.EnableVerboseGlamourerIpc && (uint)key != itemId) {
-			PluginLog.Debug($"[Design Item ID Debug] Converted {key} => {itemId} (split: {customId.Split})");			
+			PluginLog.Debug($"[Design Item ID Debug] Converted {key} => {itemId} (split: {customId.Split})");
 		}
 		return itemId;
 	}
-	public static ulong ItemIdToDesignId(Item item, GlamourPlateSlot slot) {
-		if(slot == GlamourPlateSlot.MainHand) return IdentificationListWeapons.ToKey(EquipItem.FromMainhand(item));
-		if(slot == GlamourPlateSlot.OffHand) return IdentificationListWeapons.ToKey(EquipItem.FromOffhand(item));
+	public static ulong ItemIdToDesignId(Item item, SlotEx slot) {
+		if(slot == SlotEx.MainHand) return IdentificationListWeapons.ToKey(EquipItem.FromMainhand(item));
+		if(slot == SlotEx.OffHand) return IdentificationListWeapons.ToKey(EquipItem.FromOffhand(item));
 		return IdentificationListEquipment.ToKey(EquipItem.FromArmor(item));
 	}
 

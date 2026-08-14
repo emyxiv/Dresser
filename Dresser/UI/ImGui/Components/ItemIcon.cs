@@ -45,8 +45,8 @@ namespace Dresser.Gui.Components {
 		public static Vector4 ModdedItemColor => ConfigurationManager.Config.ModdedItemColor;
 
 		public static InventoryItem? ContexMenuItem = null;
-		public static Action<InventoryItem, GlamourPlateSlot?>? ContexMenuAction = null;
-		public static GlamourPlateSlot? ContexMenuItemSlot = null;
+		public static Action<InventoryItem, SlotEx?>? ContexMenuAction = null;
+		public static SlotEx? ContexMenuItemSlot = null;
 		public static bool IsHidingTooltip => PluginServices.KeyState[VirtualKey.MENU] || PluginServices.KeyState[VirtualKey.LMENU] || PluginServices.KeyState[VirtualKey.RMENU];
 
 		public static void DrawIcon(InventoryItem? item) {
@@ -54,7 +54,7 @@ namespace Dresser.Gui.Components {
 			bool ___ = false;
 			DrawIcon(item, ref ___, ref __, out var _, out var _);
 		}
-		public static bool DrawIcon(InventoryItem? item, ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, GlamourPlateSlot? emptySlot = null, Action<InventoryItem, GlamourPlateSlot?>? contextAction = null, float sizeMod = 1) {
+		public static bool DrawIcon(InventoryItem? item, ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<InventoryItem, SlotEx?>? contextAction = null, float sizeMod = 1) {
 			clickedMiddle = false;
 			clickedStain = false;
 
@@ -68,7 +68,7 @@ namespace Dresser.Gui.Components {
 
 			// item variables
 			var image = ConfigurationManager.Config.ShowImagesInBrowser ? IconWrapper.Get(item) : null;
-			if (image == null && emptySlot == null) emptySlot = item.Item.GlamourPlateSlot();
+			if (image == null && emptySlot == null) emptySlot = item.Item.ToSlotEx();
 			var isEquippableByCurrentClass = true;
 			var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
 			var DyeCount = item.Item.Base.DyeCount;
@@ -387,7 +387,7 @@ namespace Dresser.Gui.Components {
 			bool __ = false;
 			return DrawImage(image, ref __, out var _, out var _, iconImageFlag, item);
 		}
-		private static bool DrawImage(ISharedImmediateTexture image, ref bool hovering, out bool clickedMiddle, out bool clickedStain, IconImageFlag iconImageFlag, InventoryItem item,Action<InventoryItem, GlamourPlateSlot?>? contextAction = null, GlamourPlateSlot? emptySlot = null, float sizeMod = 1) {
+		private static bool DrawImage(ISharedImmediateTexture image, ref bool hovering, out bool clickedMiddle, out bool clickedStain, IconImageFlag iconImageFlag, InventoryItem item,Action<InventoryItem, SlotEx?>? contextAction = null, SlotEx? emptySlot = null, float sizeMod = 1) {
 			ImGui.BeginGroup();
 			clickedMiddle = false;
 			clickedStain = false;
@@ -412,7 +412,7 @@ namespace Dresser.Gui.Components {
 					ImGui.GetWindowDrawList().AddImageRounded(image.GetWrapOrEmpty().Handle,pos,pos +  iconSize, Vector2.Zero, Vector2.One, ImGui.ColorConvertFloat4ToU32(colorize),iconSize.X * 0.13f);
 					ImGui.InvisibleButton($"##invisibleItemIcon##", iconSize);
 				} else if (emptySlot != null) {
-					var emptySlotInfo = PluginServices.ImageGuiCrop.GetPart((GlamourPlateSlot)emptySlot);
+					var emptySlotInfo = PluginServices.ImageGuiCrop.GetPart((SlotEx)emptySlot);
 
 					// TODO: smaller icons in their slot
 					// draw.AddImage(emptySlotInfo.Item1, slotPos, slotPos + slotSize, emptySlotInfo.Item2, emptySlotInfo.Item3);
@@ -536,7 +536,7 @@ namespace Dresser.Gui.Components {
 				var y = cursorScreenPos.Y + (rowOffset * radius);
 				pos = new Vector2(x, y);
 			} else {
-				pos += new Vector2(radius, -radius - (ImGui.GetFontSize() * 0.075f)); // set anchor to bottom left corner 
+				pos += new Vector2(radius, -radius - (ImGui.GetFontSize() * 0.075f)); // set anchor to bottom left corner
 			}
 			var color = stain.ColorVector4();
 

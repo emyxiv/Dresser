@@ -574,7 +574,7 @@ public class DyePicker {
 
 			// insert the -1 entry if required
 			if (indexRangeStart == -1) {
-				var entryZero = new Entry(GlamourPlateSlot.Body, 1, 0, 0);
+				var entryZero = new Entry(SlotEx.Body, 1, 0, 0);
 				var zzz = entries.FirstOrDefault();
 				if (zzz != null) {
 					entryZero.Slot = zzz.Slot;

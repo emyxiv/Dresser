@@ -40,7 +40,7 @@ namespace Dresser {
 		public bool DebugLogForTroubleshooting = false;
 		public bool EnableVerboseGlamourerIpc = false;
 
-		public bool GlamourerChangesReflectedOnDresser = false; 
+		public bool GlamourerChangesReflectedOnDresser = false;
 
 		public InventoryItemSet DisplayPlateItems { get; set; } = new();
 		[Obsolete]
@@ -86,7 +86,7 @@ namespace Dresser {
 		public bool CurrentGearPortablePlateJobIcons = true;
 		public bool SelectCurrentGearsetOnOpenCurrentGearWindow = false;
 		public bool CurrentGearPortablePlateJobBgColors = false;
-		public GlamourPlateSlot CurrentGearSelectedSlot = GlamourPlateSlot.Body;
+		public SlotEx CurrentGearSelectedSlot = SlotEx.Body;
 
 		public bool OfferApplyAllPlatesOnDresserOpen = false;
 		public bool OfferOverwritePendingPlatesAfterApplyAll = false;

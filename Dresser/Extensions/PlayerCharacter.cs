@@ -9,7 +9,7 @@ namespace Dresser.Extensions {
 
 
 		// apply appearance of single item
-		public unsafe static void Equip(this SubKindsPlayerCharacter playerCharacter, InventoryItem item, GlamourPlateSlot slot) {
+		public unsafe static void Equip(this SubKindsPlayerCharacter playerCharacter, InventoryItem item, SlotEx slot) {
 			if (PluginServices.Context.MustGlamourerApply()) {
 				//PluginLog.Debug($"Apply Item set with EquipGlamourer through Equip {slot}, {item.FormattedName}");
 				//playerCharacter.EquipGlamourer(new Structs.Dresser.InventoryItemSet(slot, item));

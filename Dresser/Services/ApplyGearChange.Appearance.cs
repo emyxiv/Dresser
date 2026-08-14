@@ -71,10 +71,10 @@ namespace Dresser.Services {
 
 			var slot = ConfigurationManager.Config.CurrentGearSelectedSlot;
 			if(isGlamourSet) {
-				var slot2 = clonedItem.Item.GlamourPlateSlot();
+				var slot2 = clonedItem.Item.ToSlotEx();
 				if(slot2 != null) {
-					slot = slot2.Value;	
-				} 
+					slot = slot2.Value;
+				}
 			}
 
 			if (!ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out InventoryItemSet plate)) {
@@ -91,18 +91,18 @@ namespace Dresser.Services {
 		/// <summary>
 		/// Applies a single item's appearance on the player via Glamourer, handling mods first if needed.
 		/// </summary>
-		public void ApplyItemAppearanceOnPlayerWithMods(InventoryItem item, GlamourPlateSlot slot)
+		public void ApplyItemAppearanceOnPlayerWithMods(InventoryItem item, SlotEx slot)
 			=> PrepareModsAndDo(item, slot, ApplyItemAppearanceOnPlayer);
 
 		/// <summary>
 		/// Applies a single item's appearance on the local player character via Glamourer.
 		/// Also ensures head visibility is toggled on when equipping a head piece.
 		/// </summary>
-		public void ApplyItemAppearanceOnPlayer(InventoryItem item, GlamourPlateSlot slot) {
+		public void ApplyItemAppearanceOnPlayer(InventoryItem item, SlotEx slot) {
 			var character = PluginServices.Context.LocalPlayer;
 			if (character == null) return;
 			PluginServices.Glamourer.SetItem(character, item, slot);
-			if (slot == GlamourPlateSlot.Head && !ConfigurationManager.Config.CurrentGearDisplayHat) {
+			if (slot == SlotEx.Head && !ConfigurationManager.Config.CurrentGearDisplayHat) {
 				ConfigurationManager.Config.CurrentGearDisplayHat = true;
 				PluginServices.Context.LocalPlayer?.SetHatVisibility();
 			}
@@ -126,7 +126,7 @@ namespace Dresser.Services {
 		/// Selects a glamour plate slot: switches browser to clothes mode, updates the selected slot,
 		/// refreshes the dye picker, and recomputes browser items for the slot's category.
 		/// </summary>
-		public void SelectCurrentSlot(GlamourPlateSlot slot) {
+		public void SelectCurrentSlot(SlotEx slot) {
 			Plugin.GetInstance().GearBrowser.SwitchToClothesMode();
 			GearBrowser.SelectedSlot = slot;
 			ConfigurationManager.Config.CurrentGearSelectedSlot = slot;
@@ -144,7 +144,7 @@ namespace Dresser.Services {
 		/// Called when the user clicks an existing item slot in CurrentGear.
 		/// Selects the slot, refreshes dye picker, and opens the browser.
 		/// </summary>
-		public void ExecuteCurrentItem(GlamourPlateSlot slot) {
+		public void ExecuteCurrentItem(SlotEx slot) {
 			SelectCurrentSlot(slot);
 			DyePickerRefreshNewItem(GetCurrentPlateItem(slot));
 			OpenBrowserAndUncollapse();
@@ -153,7 +153,7 @@ namespace Dresser.Services {
 		/// <summary>
 		/// Removes an item from the current plate slot and shows an empty appearance on the player.
 		/// </summary>
-		public void ExecuteCurrentContextRemoveItem(InventoryItem item, GlamourPlateSlot? slot) {
+		public void ExecuteCurrentContextRemoveItem(InventoryItem item, SlotEx? slot) {
 			if (slot == null) return;
 			if (item.ItemId == 0) return;
 			CurrentPreviousModdedItem = GetCurrentPlateItem(slot.Value);
@@ -173,7 +173,7 @@ namespace Dresser.Services {
 		}
 
 		/// <summary>Gets the player's current appearance from Glamourer.</summary>
-		public InventoryItemSet GetCurrentAppearance(GlamourPlateSlot? slot = null)
+		public InventoryItemSet GetCurrentAppearance(SlotEx? slot = null)
 			=> PluginServices.Glamourer.GetSet();
 
 		/// <summary>
@@ -249,8 +249,8 @@ namespace Dresser.Services {
 			var currentPlate = GetCurrentPlate();
 
 			if (currentPlate.HasValue) {
-				var glamourPlateSlots = Enum.GetValues<GlamourPlateSlot>().Cast<GlamourPlateSlot>();
-				foreach (var g in glamourPlateSlots) {
+				var SlotsEx = Enum.GetValues<SlotEx>().Cast<SlotEx>();
+				foreach (var g in SlotsEx) {
 					if (currentPlate.Value.Items.TryGetValue(g, out var i) && (i?.ItemId ?? 0) != 0) {
 						// slot is equipped, no change needed
 					} else {

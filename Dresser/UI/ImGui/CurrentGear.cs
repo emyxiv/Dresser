@@ -290,14 +290,14 @@ public partial class CurrentGear : Window, IDisposable {
 		}
 	}
 
-	private static GlamourPlateSlot? HoveredSlot = null;
-	public static List<GlamourPlateSlot> SlotOrder = new() {
-			GlamourPlateSlot.MainHand, GlamourPlateSlot.OffHand,
-			GlamourPlateSlot.Head, GlamourPlateSlot.Ears,
-			GlamourPlateSlot.Body, GlamourPlateSlot.Neck,
-			GlamourPlateSlot.Hands, GlamourPlateSlot.Wrists,
-			GlamourPlateSlot.Legs, GlamourPlateSlot.RightRing,
-			GlamourPlateSlot.Feet, GlamourPlateSlot.LeftRing,
+	private static SlotEx? HoveredSlot = null;
+	public static List<SlotEx> SlotOrder = new() {
+			SlotEx.MainHand, SlotEx.OffHand,
+			SlotEx.Head, SlotEx.Ears,
+			SlotEx.Body, SlotEx.Neck,
+			SlotEx.Hands, SlotEx.Wrists,
+			SlotEx.Legs, SlotEx.RightRing,
+			SlotEx.Feet, SlotEx.LeftRing,
 		};
 
 	private void DrawSlots() {
@@ -357,7 +357,7 @@ public partial class CurrentGear : Window, IDisposable {
 		}
 	}
 	private Vector2? PostSlotPosition;
-	private static void ContextMenuCurrent(InventoryItem item, GlamourPlateSlot? slot) {
+	private static void ContextMenuCurrent(InventoryItem item, SlotEx? slot) {
 		if (ImGui.Selectable("Remove Item Image from Plate"))
 			PluginServices.ApplyGearChange.ExecuteCurrentContextRemoveItem(item,slot);
 
@@ -380,7 +380,7 @@ public partial class CurrentGear : Window, IDisposable {
 	private static string FormattedPlateName(ushort plateNumber) {
 		if(plateNumber == ushort.MaxValue)
 			return $"Plate Sandbox";
-		
+
 		string prefix;
 		int number;
 
@@ -460,7 +460,7 @@ public partial class CurrentGear : Window, IDisposable {
 			PluginLog.Debug($"Created design {createdGuid}");
 			return false; // close
 		}
-		return null;	
+		return null;
 	}
 
 	private static void CheckPendingPlateItems() {
@@ -473,7 +473,7 @@ public partial class CurrentGear : Window, IDisposable {
 	}
 	public static InventoryItem? SelectedInventoryItem() {
 		if(GearBrowser.SelectedSlot != null && ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var set)) {
-			return set.GetSlot((GlamourPlateSlot)GearBrowser.SelectedSlot);
+			return set.GetSlot((SlotEx)GearBrowser.SelectedSlot);
 		}
 		return null;
 	}

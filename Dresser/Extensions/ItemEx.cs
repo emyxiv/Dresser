@@ -29,51 +29,51 @@ using Penumbra.GameData.Structs;
 
 using CriticalInventoryItem = Dresser.Models.InventoryItem;
 using EquipSlot = Penumbra.GameData.Enums.EquipSlot;
-using InteropGlamourPlateSlot = Dresser.Interop.Agents.GlamourPlateSlot;
+using SlotEx = Dresser.Interop.Agents.SlotEx;
 
 namespace Dresser.Extensions {
 	internal static class ItemExExtention {
 		public static bool IsDye(this ItemRow item) {
 			return PluginServices.DataManager.Excel.GetSheet<Lumina.Excel.Sheets.Stain>().Any(t => t.Item.Any(i => i.Value.RowId == item.RowId));
 		}
-			
-		public static InteropGlamourPlateSlot? GlamourPlateSlot(this ItemRow item)
+
+		public static SlotEx? ToSlotEx(this ItemRow item)
 		{
 			var slot = item.EquipSlotCategory?.Base;
 			if(slot == null) return null;
 
-			if (slot.Value.MainHand == 1) return InteropGlamourPlateSlot.MainHand;
-			if (slot.Value.OffHand == 1) return InteropGlamourPlateSlot.OffHand;
-			if (slot.Value.Head == 1) return InteropGlamourPlateSlot.Head;
-			if (slot.Value.Body == 1) return InteropGlamourPlateSlot.Body;
-			if (slot.Value.Gloves == 1) return InteropGlamourPlateSlot.Hands;
-			if (slot.Value.Legs == 1) return InteropGlamourPlateSlot.Legs;
-			if (slot.Value.Feet == 1) return InteropGlamourPlateSlot.Feet;
-			if (slot.Value.Ears == 1) return InteropGlamourPlateSlot.Ears;
-			if (slot.Value.Neck == 1) return InteropGlamourPlateSlot.Neck;
-			if (slot.Value.Wrists == 1) return InteropGlamourPlateSlot.Wrists;
-			if (slot.Value.FingerR == 1) return InteropGlamourPlateSlot.RightRing;
-			if (slot.Value.FingerL == 1) return InteropGlamourPlateSlot.LeftRing;
+			if (slot.Value.MainHand == 1) return SlotEx.MainHand;
+			if (slot.Value.OffHand == 1) return SlotEx.OffHand;
+			if (slot.Value.Head == 1) return SlotEx.Head;
+			if (slot.Value.Body == 1) return SlotEx.Body;
+			if (slot.Value.Gloves == 1) return SlotEx.Hands;
+			if (slot.Value.Legs == 1) return SlotEx.Legs;
+			if (slot.Value.Feet == 1) return SlotEx.Feet;
+			if (slot.Value.Ears == 1) return SlotEx.Ears;
+			if (slot.Value.Neck == 1) return SlotEx.Neck;
+			if (slot.Value.Wrists == 1) return SlotEx.Wrists;
+			if (slot.Value.FingerR == 1) return SlotEx.RightRing;
+			if (slot.Value.FingerL == 1) return SlotEx.LeftRing;
 			return null;
 			//throw new ArgumentOutOfRangeException(nameof(slot), slot, null);
 		}
-		public static byte ToEquipSlotCategoryByte(this InteropGlamourPlateSlot slot) {
+		public static byte ToEquipSlotCategoryByte(this SlotEx slot) {
 			return slot switch {
-				InteropGlamourPlateSlot.MainHand => 0 + 1,
-				InteropGlamourPlateSlot.OffHand => 1 + 1,
-				InteropGlamourPlateSlot.Head => 2 + 1,
-				InteropGlamourPlateSlot.Body => 3 + 1,
-				InteropGlamourPlateSlot.Hands => 4 + 1,
-				//InteropGlamourPlateSlot.Waist => 5 + 1,
-				InteropGlamourPlateSlot.Legs => 6 + 1,
-				InteropGlamourPlateSlot.Feet => 7 + 1,
-				InteropGlamourPlateSlot.Ears => 8 + 1,
-				InteropGlamourPlateSlot.Neck => 9 + 1,
-				InteropGlamourPlateSlot.Wrists => 10 + 1,
-				InteropGlamourPlateSlot.LeftRing => 11 + 1,
-				InteropGlamourPlateSlot.RightRing => 12 + 1,
-				//InteropGlamourPlateSlot.SoulCrystal => 13 + 1,
-				_ => throw new Exception($"Unidentified GlamourPlateSlot: {slot}")
+				SlotEx.MainHand => 0 + 1,
+				SlotEx.OffHand => 1 + 1,
+				SlotEx.Head => 2 + 1,
+				SlotEx.Body => 3 + 1,
+				SlotEx.Hands => 4 + 1,
+				//SlotEx.Waist => 5 + 1,
+				SlotEx.Legs => 6 + 1,
+				SlotEx.Feet => 7 + 1,
+				SlotEx.Ears => 8 + 1,
+				SlotEx.Neck => 9 + 1,
+				SlotEx.Wrists => 10 + 1,
+				SlotEx.LeftRing => 11 + 1,
+				SlotEx.RightRing => 12 + 1,
+				//SlotEx.SoulCrystal => 13 + 1,
+				_ => throw new Exception($"Unidentified SlotEx: {slot}")
 			};
 		}
 
@@ -82,10 +82,10 @@ namespace Dresser.Extensions {
 			var weapon = (WeaponCategory)item.Base.ItemUICategory.RowId;
 			return slot.ToEquipType(weapon, isMainHand);
 		}
-		public static InteropGlamourPlateSlot? ToWeaponSlot(this ItemRow item) {
+		public static SlotEx? ToWeaponSlot(this ItemRow item) {
 			return item.ToFullEquipType(true).ToSlot() switch {
-				EquipSlot.MainHand => InteropGlamourPlateSlot.MainHand,
-				EquipSlot.OffHand => InteropGlamourPlateSlot.OffHand,
+				EquipSlot.MainHand => SlotEx.MainHand,
+				EquipSlot.OffHand => SlotEx.OffHand,
 				_ => null
 			};
 		}
@@ -269,7 +269,7 @@ namespace Dresser.Extensions {
 				// Service.ExcelCache.GetGilShopItemSheet()
 				// .ShopCollection?.GetShops(item.RowId).Any(s => s.ENpcs.Any(n => vendorNames.Any(av => av == n.Resident!.Singular))) ?? false;
 
-		public static Dictionary<EquipSlot,CustomItemId> ToCustomItemId(this ItemRow item, InteropGlamourPlateSlot slot)
+		public static Dictionary<EquipSlot,CustomItemId> ToCustomItemId(this ItemRow item, SlotEx slot)
 			=> Design.FromInventoryItem(item.Base, slot);
 
 		public static bool IsDyeable1(this ItemRow item) {

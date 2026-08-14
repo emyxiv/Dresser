@@ -22,7 +22,7 @@ namespace Dresser.Services {
 		/// thread before invoking the callback. For non-modded items, cleans up any previous mod in the
 		/// slot and invokes the callback directly.
 		/// </summary>
-		private void PrepareModsAndDo(InventoryItem item, GlamourPlateSlot slot, Action<InventoryItem, GlamourPlateSlot>? callback = null) {
+		private void PrepareModsAndDo(InventoryItem item, SlotEx slot, Action<InventoryItem, SlotEx>? callback = null) {
 			if (item.Container == (InventoryType)Storage.InventoryTypeExtra.ModdedItems && item.IsModded() && PluginServices.Penumbra.GetEnabledState()) {
 				PluginLog.Verbose($"applying modded item: {item.FormattedName} => {item.ModName}");
 
@@ -55,7 +55,7 @@ namespace Dresser.Services {
 		/// Configures temporary mod settings in Penumbra for a single modded item.
 		/// Cleans up the previous mod in the slot first, then enables the new mod.
 		/// </summary>
-		private void ConfigureModInPenumbra(InventoryItem item, GlamourPlateSlot slot, Action<InventoryItem, GlamourPlateSlot>? callback = null) {
+		private void ConfigureModInPenumbra(InventoryItem item, SlotEx slot, Action<InventoryItem, SlotEx>? callback = null) {
 			CleanupMod(slot, CurrentPreviousModdedItem);
 			if (PluginServices.Context.PenumbraState) {
 				var result = PluginServices.Penumbra.SetTemporaryModSettings(item);
@@ -70,7 +70,7 @@ namespace Dresser.Services {
 		/// Removes the previous mod from Penumbra if it is no longer used by any item in the current plate.
 		/// This avoids removing a mod that is still needed by another slot.
 		/// </summary>
-		private void CleanupMod(GlamourPlateSlot slot, InventoryItem? item) {
+		private void CleanupMod(SlotEx slot, InventoryItem? item) {
 			if (!PluginServices.Context.PenumbraState) return;
 			if (item == null) return;
 
