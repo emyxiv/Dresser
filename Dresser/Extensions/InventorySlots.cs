@@ -178,5 +178,12 @@ namespace Dresser.Extensions {
 				_                     => throw new Exception($"Unidentified GlamourPlateSlot: {slot}")
 			};
 		}
+		public static bool IsGlamourPlateSlotAble(this SlotEx slot) {
+			return slot != SlotEx.Glasses && slot != SlotEx.HairStyle;
+		}
+		public static bool IsNotGlamourPlateSlotAble(this SlotEx slot) {
+			return slot == SlotEx.Glasses || slot == SlotEx.HairStyle;
+		}
+
 	}
 }
