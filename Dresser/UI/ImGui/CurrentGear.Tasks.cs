@@ -33,7 +33,7 @@ public partial class CurrentGear
 			GuiHelpers.TextWithFontDrawlist(
 				tasksText,
 				GuiHelpers.Font.Task,
-				ConfigurationManager.Config.PlateSelectorColorRadio,
+				ConfigurationManager.Config.PlateSelectorColorTitle,
 				SizeGameCircleIcons.Y);
 
 		} catch (Exception e) {
