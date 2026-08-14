@@ -34,9 +34,11 @@ public class ImageToggleNode : SimpleComponentNode {
     /// nameof(Configuration.SomePropName)
     /// </example>
     public string? ConfigProperty = null;
+    private UldBundle PartBundle {get; set;}
 
-    public unsafe ImageToggleNode(UldBundle partBundle) {
+    public unsafe ImageToggleNode(UldBundle partBundle, string? configProperty = null) {
         PartBundle = partBundle;
+        ConfigProperty = configProperty;
 
         imageNode = new ImageNode {
             TextureResolveTheme = false,
@@ -99,15 +101,23 @@ public class ImageToggleNode : SimpleComponentNode {
         OnToggle.Invoke(IsToggled);
     }
 
-    public UldBundle PartBundle {get; set;}
 
     public bool IsToggled {
         get;
-        set {
+        private set {
             field = value;
             highlightNode.IsVisible = value;
             // lowlightNode.IsVisible = !value;
         }
+    }
+    protected unsafe override void OnUpdate(AtkComponentBase* thisPtr, float delta) {
+
+        // on update, check the state of the config if it exsits
+        if(Configuration.TryGetConfig<bool>(ConfigProperty, out var state)) {
+            IsToggled = state;
+        }
+
+        base.OnUpdate(thisPtr, delta);
     }
 
     protected override void OnSizeChanged() {

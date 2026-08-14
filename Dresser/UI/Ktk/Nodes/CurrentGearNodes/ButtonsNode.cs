@@ -29,8 +29,8 @@ public unsafe class ButtonsNode : HorizontalFlexNode {
         RecalculateLayout();
     }
 
-    private void Toggle(UldBundle uldBundle, string? configProperty, Action<bool> onToggle, string tooltip) {
-        var toggleNode = new ImageToggleNode(uldBundle) {
+    private ImageToggleNode Toggle(UldBundle uldBundle, string? configProperty, Action<bool> onToggle, string tooltip) {
+        var toggleNode = new ImageToggleNode(uldBundle, configProperty) {
             Size = new Vector2(28.0f, 28.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             TextTooltip = tooltip,
@@ -38,9 +38,7 @@ public unsafe class ButtonsNode : HorizontalFlexNode {
             OnToggle = onToggle,
         };
 
-        if(configProperty != null)
-            toggleNode.ConfigProperty = configProperty;
-
         this.AddNode(toggleNode);
+        return toggleNode;
     }
 }
