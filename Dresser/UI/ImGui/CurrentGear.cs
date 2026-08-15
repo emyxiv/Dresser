@@ -29,8 +29,6 @@ namespace Dresser.Gui;
 
 public partial class CurrentGear : Window, IDisposable {
 	private Plugin Plugin;
-	private readonly ItemIcon ItemIcon;
-
 	public CurrentGear(Plugin plugin) : base(
 		"Current Gear",
 		ImGuiWindowFlags.AlwaysAutoResize
@@ -42,7 +40,6 @@ public partial class CurrentGear : Window, IDisposable {
 			MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
 		};
 		this.Plugin = plugin;
-		this.ItemIcon = new();
 	}
 
 	public override void PreDraw()
@@ -331,7 +328,12 @@ public partial class CurrentGear : Window, IDisposable {
 				bool isHovered = slot == HoveredSlot;
 				bool wasHovered = isHovered;
 				isHovered |= GearBrowser.SelectedSlot == slot;
-				var iconClicked = ItemIcon.DrawIcon(item, ref isHovered, ref isTooltipActive, out bool clickedMiddle, out bool clickedStain, slot, ContextMenuCurrent);
+				bool iconClicked = false;
+				bool clickedMiddle = false;
+				bool clickedStain = false;
+				if (item != null)
+					iconClicked = item.DrawIcon(ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, slot, ContextMenuCurrent);
+
 				if (isHovered)
 					HoveredSlot = slot;
 				else if (!isHovered && wasHovered)

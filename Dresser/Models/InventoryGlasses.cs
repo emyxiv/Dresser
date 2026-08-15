@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 
 using Dresser.Enums;
@@ -40,12 +41,14 @@ namespace Dresser.Models {
             // Icon = (uint)baseGlasses.Icon;
         }
 
+
+
+        // IIconable methods
         public uint IndexUint()
             => Id;
 
         public string? IndexString()
             => null;
-
         public uint IconId() {
             return (uint)Base!.Value.Icon;
         }
@@ -62,6 +65,16 @@ namespace Dresser.Models {
             return Base != null && Id > 0;
         }
 
+        public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
+            throw new NotImplementedException();
+        }
+
+        public void DrawIcon() {
+            throw new NotImplementedException();
+        }
+
+
+        // other methods
         public static InventoryGlasses[] GetData() {
             var glassesSheet = PluginServices.DataManager.GetExcelSheet<Glasses>(PluginServices.DataManager.Language);
         return [.. glassesSheet.Where(s => s.Name.ByteLength > 0).Select(s => new InventoryGlasses(s))];

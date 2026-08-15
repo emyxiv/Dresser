@@ -22,11 +22,9 @@ using InventoryItem = Dresser.Models.InventoryItem;
 namespace Dresser.Services {
 	public partial class ApplyGearChange : IDisposable {
 		private Plugin Plugin;
-		private readonly ItemIcon ItemIcon;
 
 		public ApplyGearChange(Plugin plugin) {
 			Plugin = plugin;
-			ItemIcon = new();
 		}
 
 		public void Dispose() { }

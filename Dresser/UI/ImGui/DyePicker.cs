@@ -21,9 +21,7 @@ using Lumina.Excel.Sheets;
 
 namespace Dresser.Gui;
 
-public class DyePicker(ItemIcon itemIcon) {
-    private readonly ItemIcon ItemIcon = itemIcon;
-
+public class DyePicker() {
 	const float _multiplicatorDyeSpacing = 0.00001f;
 
 
@@ -364,7 +362,7 @@ public class DyePicker(ItemIcon itemIcon) {
 		var buttonsHeight = ItemIcon.IconSize.Y * 0.75f;
 		ImGui.SetCursorPos(ImGui.GetCursorPos() + (ItemIcon.IconSize *_headerPaddingIconSizeMult));
 
-		ItemIcon.DrawIcon(CurrentItem);
+		CurrentItem?.DrawIcon();
 
 
 		ImGui.SameLine();

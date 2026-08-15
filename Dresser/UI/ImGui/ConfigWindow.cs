@@ -26,15 +26,11 @@ using Dresser.Interop.Addons;
 namespace Dresser.Gui;
 
 public class ConfigWindow : Window, IDisposable {
-	private readonly ItemIcon ItemIcon;
-
 	public ConfigWindow(Plugin plugin) : base(
 		"Dresser Settings",
 		ImGuiWindowFlags.None) {
 		this.Size = new Vector2(232, 75);
 		this.SizeCondition = ImGuiCond.FirstUseEver;
-
-		ItemIcon = new();
 
 		Tabs = new Dictionary<string, Dictionary<string, Action>>() {
 			{"Dependencies",new () {
@@ -781,7 +777,7 @@ public class ConfigWindow : Window, IDisposable {
 			DrawTestItemSetsDebug();
 		}
 		if (ImGui.CollapsingHeader("Glamour Plate Interop")) {
-			GlamourPlateDebug.Draw(ItemIcon);
+			GlamourPlateDebug.Draw();
 		}
 		if (ImGui.CollapsingHeader("Glamourer IPC")) {
 			DrawGlamourerIpcDebug();

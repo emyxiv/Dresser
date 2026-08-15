@@ -39,7 +39,7 @@ namespace Dresser.Services {
 					ImGui.AlignTextToFramePadding();
 
 					bool isHovering = iconKey == HoveredIcon;
-					ItemIcon.DrawIcon(replacementItem, ref isHovering, ref isAnotherTooltipActive, out var _, out var _, slot, null, sizeMod);
+					replacementItem?.DrawIcon(ref isHovering, ref isAnotherTooltipActive, out var _, out var _, slot, null, sizeMod);
 					if (isHovering) HoveredIcon = iconKey;
 					iconKey++;
 
@@ -48,7 +48,7 @@ namespace Dresser.Services {
 					ImGui.EndDisabled();
 
 					isHovering = iconKey == HoveredIcon;
-					ItemIcon.DrawIcon(diffToReplacePlate.GetSlot(slot), ref isHovering, ref isAnotherTooltipActive, out var _, out var _, slot, null, sizeMod);
+					diffToReplacePlate.GetSlot(slot)?.DrawIcon(ref isHovering, ref isAnotherTooltipActive, out var _, out var _, slot, null, sizeMod);
 					if (isHovering) HoveredIcon = iconKey;
 					iconKey++;
 				}

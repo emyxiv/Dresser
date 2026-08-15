@@ -26,9 +26,10 @@ using static Dresser.Services.Storage;
 
 using CriticalInventoryItem = CriticalCommonLib.Models.InventoryItem;
 using InventoryCategory = CriticalCommonLib.Models.InventoryCategory;
+using Dresser.Gui.Components;
 
 namespace Dresser.Models {
-	public partial class InventoryItem : CriticalInventoryItem, IIconable, IColorable {
+	public partial class InventoryItem : CriticalInventoryItem, IIconable, IColorable, ITaggable {
 
 		public string? ModName = null;
 		public string? ModDirectory = null;
@@ -361,5 +362,22 @@ namespace Dresser.Models {
 		public bool IsValidId() {
 			return ItemId != 0;
 		}
-	}
+
+		public HashSet<Tag> Tags()
+			=> this.Item.Tags();
+		public bool DrawTags(bool leadLineBreak, bool interactive, out Tag? clickedTag, string extraLabel)
+			=> TagList.DrawTags(this, leadLineBreak, interactive, out clickedTag, extraLabel);
+		public void DrawTags()
+			=> TagList.DrawTags(this);
+
+		private static ItemIcon? _itemIcon = null;
+        public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
+			_itemIcon ??= new();
+            return _itemIcon.DrawIcon(this, ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, emptySlot, contextAction, sizeMod);
+        }
+        public void DrawIcon() {
+			_itemIcon ??= new();
+            _itemIcon.DrawIcon(this);
+        }
+    }
 }

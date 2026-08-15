@@ -42,14 +42,8 @@ namespace Dresser.Models {
         //     // Base = baseHair;
         // }
 
-        public uint IndexUint() {
-            return Id;
-        }
 
-        public string? IndexString() {
-            return null;
-        }
-
+        // IColorable methods
         IColor? IColorable.ColorSlot0() {
             throw new System.NotImplementedException();
         }
@@ -58,13 +52,18 @@ namespace Dresser.Models {
             throw new System.NotImplementedException();
         }
 
-        public bool IsColorableSlot0() {
-            return true;
-        }
+        public bool IsColorableSlot0()
+            => true;
 
-        public bool IsColorableSlot1() {
-            return true;
-        }
+        public bool IsColorableSlot1()
+            => true;
+
+        // IIconable methods
+        public uint IndexUint()
+            => Id;
+
+        public string? IndexString()
+            => null;
 
         public uint IconId() {
             throw new System.NotImplementedException();
@@ -81,9 +80,16 @@ namespace Dresser.Models {
         public bool IsValidId() {
             throw new System.NotImplementedException();
         }
+        public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
+            throw new NotImplementedException();
+        }
+
+        public void DrawIcon() {
+            throw new NotImplementedException();
+        }
 
 
-        /// <summary> Obtain available hairstyles via reflection from the Hair sheet for the given subrace and gender. </summary>
+        // other methods
         public static InventoryHairStyle[] GetData(byte tribe, byte gender)
         {
 

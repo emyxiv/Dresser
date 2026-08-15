@@ -1,4 +1,5 @@
 
+using System;
 using System.Numerics;
 
 using Dresser.Enums;
@@ -15,6 +16,10 @@ namespace Dresser.Interfaces {
         abstract SlotEx? ToSlotEx();
         abstract bool IsFaddingInBrowser();
         abstract bool IsValidId();
+
+        // Draw Slot
+        abstract bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1);
+        abstract void DrawIcon();
 
     }
 

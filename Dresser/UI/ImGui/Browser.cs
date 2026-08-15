@@ -13,7 +13,6 @@ using Dalamud.Bindings.ImGui;
 namespace Dresser.Gui {
 	public partial class GearBrowser : Window, IWindowWithHotkey, IDisposable {
 		private Plugin Plugin;
-		private readonly ItemIcon ItemIcon;
 
 		public GearBrowser(Plugin plugin) : base(
 			"Gear Browser", ImGuiWindowFlags.NoScrollbar) {
@@ -22,8 +21,7 @@ namespace Dresser.Gui {
 				MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
 			};
 			this.Plugin = plugin;
-			this.ItemIcon = new();
-			this._dyePicker = new DyePicker(this.ItemIcon);
+			this._dyePicker = new DyePicker();
 
 		}
 		public void Dispose() { }

@@ -652,7 +652,7 @@ namespace Dresser.Gui
 						var selectedInCurrentGear = itemHash == selectedItemHash;
 						if (selectedInCurrentGear) HoveredIncrement = i;
 						isHovered |= selectedInCurrentGear;
-						var iconClicked = ItemIcon.DrawIcon(item, ref isHovered, ref isTooltipActive, out bool clickedMiddle, out bool clickedStain, null, ContextMenuBrowser);
+						var iconClicked = item.DrawIcon(ref isHovered, ref isTooltipActive, out bool clickedMiddle, out bool clickedStain, null, ContextMenuBrowser);
 						var hoverDown = !selectedInCurrentGear && isHovered && (ImGui.GetIO().KeyCtrl || ImGui.GetIO().MouseDown[(int)ImGuiMouseButton.Left]);
 
 						if (JustRecomputed && selectedInCurrentGear) ImGui.SetScrollHereY();
@@ -787,7 +787,7 @@ namespace Dresser.Gui
 
 			Tag? tagToDetach = null;
 			var isCtrlShiftHeld = ImGui.GetIO().KeyCtrl && ImGui.GetIO().KeyShift;
-			ItemIcon.DrawTags(itemInv, false, isCtrlShiftHeld, out tagToDetach, $"##{itemInv.Item.RowId}");
+			itemInv.DrawTags(false, isCtrlShiftHeld, out tagToDetach, $"##{itemInv.Item.RowId}");
 			if(tagToDetach != null) {
 				itemInv.Item.RemoveTag(tagToDetach);
 				tagToDetach = null;
@@ -840,7 +840,7 @@ namespace Dresser.Gui
 				} else {
 
 					Tag? tagClicked = null;
-					if (ItemIcon.DrawTags(tags, true, true, out tagClicked, $"ListOfTags##addTags", NewTagInput) && tagClicked != null) {
+					if (TagList.DrawTags(tags, true, true, out tagClicked, $"ListOfTags##addTags", NewTagInput) && tagClicked != null) {
 						// Placeholder logic when clicking an existing tag
 
 
@@ -904,7 +904,7 @@ namespace Dresser.Gui
 			var slot = items.First().Item.ToSlotEx();
 			foreach (var item in items) {
 				bool isHovering = DrawListOfItemIconsHoveredIcon.TryGetValue(listKey, out int savedHoveringIconKey) && savedHoveringIconKey == iconKey;
-				if (ItemIcon.DrawIcon(item, ref isHovering, ref isAnotherTooltipActive, out bool clickedMiddle, out bool clickedStain, slot, null, sizeMod)) {
+				if (item.DrawIcon(ref isHovering, ref isAnotherTooltipActive, out bool clickedMiddle, out bool clickedStain, slot, null, sizeMod)) {
 					PluginServices.ApplyGearChange.ExecuteBrowserItem(item);
 				}
 				if (isHovering) DrawListOfItemIconsHoveredIcon[listKey] = iconKey;

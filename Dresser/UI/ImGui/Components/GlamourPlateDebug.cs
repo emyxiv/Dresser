@@ -26,7 +26,7 @@ namespace Dresser.Gui.Components {
 		private static int SlotSize = 60;
 		private static int HeadSize = 40;
 		private static int HeadOffset = 36;
-		public static void Draw(ItemIcon itemIcon) {
+		public static void Draw() {
 			ImGui.SetNextItemWidth(ImGui.GetFontSize() * 10); ImGui.InputInt("head size##GlamourPlate#Debug", ref HeadSize);
 			ImGui.SetNextItemWidth(ImGui.GetFontSize() * 10); ImGui.InputInt("head offset##GlamourPlate#Debug", ref HeadOffset);
 			ImGui.SetNextItemWidth(ImGui.GetFontSize() * 10); ImGui.InputInt("slot size##GlamourPlate#Debug", ref SlotSize);
@@ -34,7 +34,7 @@ namespace Dresser.Gui.Components {
 			CheckAgent();
 
 			if (ImGui.CollapsingHeader("One Slot")) {
-				DrawSlotData(itemIcon);
+				DrawSlotData();
 			}
 			if (ImGui.CollapsingHeader("Show All")) {
 				DrawAllDataHex();
@@ -97,7 +97,7 @@ namespace Dresser.Gui.Components {
 
 		private static int SlotData_PlateIndex = 0;
 		private static int SlotData_SlotIndex = 0;
-		private unsafe static void DrawSlotData(ItemIcon itemIcon) {
+		private unsafe static void DrawSlotData() {
 			if (GlamourPlates.PlateAgent == null) {
 				return;
 			}
@@ -175,7 +175,7 @@ namespace Dresser.Gui.Components {
 					var invItem = item.ToInventoryItem(InventoryType.Bag0);
 					invItem.Stain = stainId;
 					invItem.Stain2 = stainId2;
-					itemIcon.DrawIcon(invItem);
+					invItem.DrawIcon();
 				}
 			}
 
