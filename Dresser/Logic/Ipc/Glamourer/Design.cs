@@ -50,6 +50,7 @@ public static class Design {
 		foreach ((var slot, var item) in set.Items) {
 			if (item == null) continue; // if null, leave empty to let it be filled with empty + not apply
 			if (slot == SlotEx.OffHand && overwritesOffhand) continue;
+			if (slot.IsNotGlamourPlateSlotAble()) continue;
 
 			// if item id == 0, make it empty and apply
 			// else display the item
