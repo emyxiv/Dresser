@@ -29,6 +29,7 @@ namespace Dresser.Gui;
 
 public partial class CurrentGear : Window, IDisposable {
 	private Plugin Plugin;
+	private readonly ItemIcon ItemIcon;
 
 	public CurrentGear(Plugin plugin) : base(
 		"Current Gear",
@@ -41,6 +42,7 @@ public partial class CurrentGear : Window, IDisposable {
 			MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
 		};
 		this.Plugin = plugin;
+		this.ItemIcon = new();
 	}
 
 	public override void PreDraw()

@@ -12,7 +12,7 @@ using Dresser.Models;
 using Dresser.Services;
 
 namespace Dresser.Gui.Components {
-	abstract internal class SlotIcon {
+	abstract public class SlotIcon {
 
         // some styles
 		public static Vector2 IconSize => new Vector2(120) * Styler.IconSizeMultiplier2D;
@@ -25,13 +25,13 @@ namespace Dresser.Gui.Components {
         // logic
 		private static bool IsHidingTooltip => PluginServices.KeyState[VirtualKey.MENU] || PluginServices.KeyState[VirtualKey.LMENU] || PluginServices.KeyState[VirtualKey.RMENU];
 
-        protected static void DrawHoverTooltip(IIconable item, ISharedImmediateTexture? image, float sizeMod = 1) {}
-		public static void DrawIcon(IIconable? item) {
+        abstract protected void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1);
+		public void DrawIcon(IIconable? item) {
 			bool __ = false;
 			bool ___ = false;
 			DrawIcon(item, ref ___, ref __, out var _, out var _);
 		}
-		public static bool DrawIcon(IIconable? item, ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
+		public bool DrawIcon(IIconable? item, ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
 			clickedMiddle = false;
 			clickedStain = false;
 
@@ -77,12 +77,12 @@ namespace Dresser.Gui.Components {
 
 			return clicked;
 		}
-		protected static bool DrawImage(ISharedImmediateTexture image, IIconable item, IconImageFlag iconImageFlag = 0)
+		protected bool DrawImage(ISharedImmediateTexture image, IIconable item, IconImageFlag iconImageFlag = 0)
 		{
 			bool __ = false;
 			return DrawImage(image, ref __, out var _, out var _, iconImageFlag, item);
 		}
-		protected static bool DrawImage(ISharedImmediateTexture image, ref bool hovering, out bool clickedMiddle, out bool clickedStain, IconImageFlag iconImageFlag, IIconable item,Action<IIconable, SlotEx?>? contextAction = null, SlotEx? emptySlot = null, float sizeMod = 1) {
+		protected bool DrawImage(ISharedImmediateTexture image, ref bool hovering, out bool clickedMiddle, out bool clickedStain, IconImageFlag iconImageFlag, IIconable item,Action<IIconable, SlotEx?>? contextAction = null, SlotEx? emptySlot = null, float sizeMod = 1) {
 			ImGui.BeginGroup();
 			clickedMiddle = false;
 			clickedStain = false;
@@ -179,7 +179,7 @@ namespace Dresser.Gui.Components {
 			return clicked;
 		}
 
-		public static bool DrawStains(IColorable item, float sizeMod = 1)
+		public bool DrawStains(IColorable item, float sizeMod = 1)
 		{
 
 			bool wasClicked = false;
@@ -194,9 +194,9 @@ namespace Dresser.Gui.Components {
 			wasClicked |= DrawStain(stain2, 2, sizeMod);
 			return wasClicked;
 		}
-		public static bool DrawStain(IColor stain, ushort dyeIndex, float sizeMod = 1)
+		public bool DrawStain(IColor stain, ushort dyeIndex, float sizeMod = 1)
 			=> DrawStain(stain, dyeIndex, sizeMod, out var _, 0xff000000, null, true);
-		public static bool DrawStain(IColor stain, ushort dyeIndex, float sizeMod, out float radius, uint borderColor, Vector2? pos = null, bool forceSameLineBefore = true) {
+		public bool DrawStain(IColor stain, ushort dyeIndex, float sizeMod, out float radius, uint borderColor, Vector2? pos = null, bool forceSameLineBefore = true) {
 			if(forceSameLineBefore) ImGui.SameLine();
 
 			var rowOffset = dyeIndex > 1 ? dyeIndex * 1.75f : 1;
@@ -225,7 +225,7 @@ namespace Dresser.Gui.Components {
 
     }
 	[Flags]
-	enum IconImageFlag {
+	public enum IconImageFlag {
 		None = 0,
 		NotAppliable = 1,
 	}

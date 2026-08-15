@@ -730,7 +730,7 @@ namespace Dresser.Gui
 			Styler.PopStyleCollection();
 		}
 
-		public static void ContextMenuBrowser(IIconable iconable, SlotEx? slot) {
+		public void ContextMenuBrowser(IIconable iconable, SlotEx? slot) {
 			if(iconable is not InventoryItem itemInv) return;
 
 			var item = itemInv.Item;
@@ -782,7 +782,7 @@ namespace Dresser.Gui
 		private static string NewTagInput = string.Empty;
 		private static bool NewTagSlot = true;
 
-		private static void DrawTags(InventoryItem itemInv) {
+		private void DrawTags(InventoryItem itemInv) {
 			if (GuiHelpers.IconButtonNoBg(FontAwesomeIcon.PlusCircle, "Add tag")) ImGui.OpenPopup($"AddTagPopup##{itemInv.Item.RowId}");
 
 			Tag? tagToDetach = null;
@@ -863,7 +863,7 @@ namespace Dresser.Gui
 			}
 		}
 
-		public static void DrawSameModels(InventoryItem item) {
+		public void DrawSameModels(InventoryItem item) {
 
 			var sharedModels = item.Item.GetSharedModels();
 			if (sharedModels != null && sharedModels.Count != 0) {
@@ -872,7 +872,7 @@ namespace Dresser.Gui
 				DrawListOfItemIcons(sharedModels);
 			}
 		}
-		public static void DrawSets(InventoryItem item) {
+		public void DrawSets(InventoryItem item) {
 
 			var setUses = item.Item.GetUsesByType<ItemGlamourReadySetItemSource>(ItemInfoType.GlamourReadySetItem);
 			if (setUses.Count == 0) return;
@@ -892,10 +892,10 @@ namespace Dresser.Gui
 			}
 		}
 
-		private static Dictionary<int,int> DrawListOfItemIconsHoveredIcon = [];
-		public static void DrawListOfItemIcons(List<ItemRow> items, int key = 0)
+		private Dictionary<int,int> DrawListOfItemIconsHoveredIcon = [];
+		public void DrawListOfItemIcons(List<ItemRow> items, int key = 0)
 			=> DrawListOfItemIcons(items.Select(i => InventoryItem.New(i.RowId, 0, 0)).ToList(), key);
-		public static void DrawListOfItemIcons(List<InventoryItem> items, int listKey = 0) {
+		public void DrawListOfItemIcons(List<InventoryItem> items, int listKey = 0) {
 			if (items.Count == 0) return;
 			bool isAnotherTooltipActive = false;
 			int iconKey = 0;

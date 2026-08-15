@@ -30,9 +30,9 @@ using InventoryItem = Dresser.Models.InventoryItem;
 
 
 namespace Dresser.Gui.Components {
-	internal class ItemIcon : SlotIcon {
+	public class ItemIcon : SlotIcon {
 
-		protected static new void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1) {
+		protected override void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1) {
 						if(iconable is not InventoryItem item) return;
 						var isEquippableByCurrentClass = true;
 						var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
@@ -206,14 +206,14 @@ namespace Dresser.Gui.Components {
 						//ImGui.Text($"Sell for {item.SellToVendorPrice:n0} gil");
 
 		}
-		public static void DrawTags(InventoryItem inventoryItem) {
+		public void DrawTags(InventoryItem inventoryItem) {
 			DrawTags(inventoryItem, true, false, out var _, "iconItem");
 		}
-		public static bool DrawTags(InventoryItem inventoryItem, bool leadLineBreak, bool interactive, out Tag? clickedTag, string extraLabel) {
+		public bool DrawTags(InventoryItem inventoryItem, bool leadLineBreak, bool interactive, out Tag? clickedTag, string extraLabel) {
 			var tags = inventoryItem.Item.Tags();
 			return DrawTags(tags, leadLineBreak, interactive, out clickedTag, extraLabel, null);
 		}
-		public static bool DrawTags(HashSet<Tag> tags, bool leadLineBreak, bool interactive, out Tag? clickedTag, string extraLabel, string? searchTerm) {
+		public bool DrawTags(HashSet<Tag> tags, bool leadLineBreak, bool interactive, out Tag? clickedTag, string extraLabel, string? searchTerm) {
 			clickedTag = null;
 			if (tags == null || tags.Count == 0) return false;
 			var isSearchable = searchTerm != null && !searchTerm.IsNullOrWhitespace();
@@ -270,7 +270,7 @@ namespace Dresser.Gui.Components {
 			return clickedTag != null;
 
 		}
-		public static void DrawItemSource(InventoryItem inventoryItem) {
+		public void DrawItemSource(InventoryItem inventoryItem) {
 			// Quick config checks
 			if (!ConfigurationManager.Config.ShowItemTooltipsSources) return;
 			if (ConfigurationManager.Config.ShowItemTooltipsSourcesNotObtained && inventoryItem.IsObtained()) return;
@@ -321,7 +321,7 @@ namespace Dresser.Gui.Components {
 			}
 		}
 
-		public static void DrawStainsTooltip(InventoryItem item, float sizeMod = 1) {
+		public void DrawStainsTooltip(InventoryItem item, float sizeMod = 1) {
 
 			if (!item.Item.IsDyeable1()) return;
 			var stain1 = item.StainEntry;

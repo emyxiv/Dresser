@@ -2,7 +2,7 @@
 using System.Numerics;
 
 namespace Dresser.Interfaces {
-    internal interface IColorable {
+    public interface IColorable {
 
         // SlotIcon Methods
         abstract IColor? ColorSlot0();
