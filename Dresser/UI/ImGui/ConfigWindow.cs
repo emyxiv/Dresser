@@ -305,18 +305,18 @@ public class ConfigWindow : Window, IDisposable {
 */
 		if (PluginServices.Context.PenumbraState) {
 			var penumbraVersions = PluginServices.Penumbra.ApiVersions();
-			GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, ItemIcon.ColorGood);
+			GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, Styler.ColorGood);
 			ImGui.SameLine();
-			ImGui.TextColored(ItemIcon.ColorGood, $"Penumbra API connected (Version: Breaking {penumbraVersions.Breaking}, Feature {penumbraVersions.Features})");
+			ImGui.TextColored(Styler.ColorGood, $"Penumbra API connected (Version: Breaking {penumbraVersions.Breaking}, Feature {penumbraVersions.Features})");
 
 			ImGui.Checkbox($"Enable mod browsing with penumbra (experimental)##OptionalPlugins##ConfigWindow", ref ConfigurationManager.Config.EnablePenumbraModding);
 		}
 
 		var isItemVendorLocationEnabled = PluginServices.ItemVendorLocation.IsInitialized();
-		if(isItemVendorLocationEnabled) GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, ItemIcon.ColorGood);
-		else                            GuiHelpers.Icon(FontAwesomeIcon.TimesCircle, true, ItemIcon.ColorBad);
+		if(isItemVendorLocationEnabled) GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, Styler.ColorGood);
+		else                            GuiHelpers.Icon(FontAwesomeIcon.TimesCircle, true, Styler.ColorBad);
 		ImGui.SameLine();
-		ImGui.TextColored(isItemVendorLocationEnabled ? ItemIcon.ColorGood : ItemIcon.ColorBad, "Item Vendor Location");
+		ImGui.TextColored(isItemVendorLocationEnabled ? Styler.ColorGood : Styler.ColorBad, "Item Vendor Location");
 		ImGui.TextWrapped("Open vendor location from items context menu.");
 	}
 
