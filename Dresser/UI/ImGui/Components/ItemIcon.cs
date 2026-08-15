@@ -10,6 +10,7 @@ using Dalamud.Utility;
 using Dresser.Core;
 using Dresser.Enums;
 using Dresser.Extensions;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Services;
 using Dresser.Models;
@@ -29,59 +30,14 @@ using InventoryItem = Dresser.Models.InventoryItem;
 
 
 namespace Dresser.Gui.Components {
-	internal class ItemIcon {
-		public static Vector2 IconSize => new Vector2(120) * Styler.IconSizeMultiplier2D;
-		public static Vector2 TooltipFramePadding => new Vector2(ImGui.GetFontSize() * 0.2f);
-		public static Vector2 TooltipItemSpacing => TooltipFramePadding;
-		public static float DyeBorder => 3 * ConfigurationManager.Config.IconSizeMult;
+	internal class ItemIcon : SlotIcon {
 
+		protected static new void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1) {
+						if(iconable is not InventoryItem item) return;
+						var isEquippableByCurrentClass = true;
+						var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
+						var DyeCount = item.Item.Base.DyeCount;
 
-
-		public static InventoryItem? ContexMenuItem = null;
-		public static Action<InventoryItem, SlotEx?>? ContexMenuAction = null;
-		public static SlotEx? ContexMenuItemSlot = null;
-		public static bool IsHidingTooltip => PluginServices.KeyState[VirtualKey.MENU] || PluginServices.KeyState[VirtualKey.LMENU] || PluginServices.KeyState[VirtualKey.RMENU];
-
-		public static void DrawIcon(InventoryItem? item) {
-			bool __ = false;
-			bool ___ = false;
-			DrawIcon(item, ref ___, ref __, out var _, out var _);
-		}
-		public static bool DrawIcon(InventoryItem? item, ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<InventoryItem, SlotEx?>? contextAction = null, float sizeMod = 1) {
-			clickedMiddle = false;
-			clickedStain = false;
-
-			if (PluginServices.Context.LocalPlayer == null
-				|| PluginServices.Context.LocalPlayerRace == null
-				|| PluginServices.Context.LocalPlayerGender == null
-				|| PluginServices.Context.LocalPlayerClass == null
-				) return false;
-
-			item ??= Gathering.EmptyItemSlot();
-
-			// item variables
-			var image = ConfigurationManager.Config.ShowImagesInBrowser ? IconWrapper.Get(item) : null;
-			if (image == null && emptySlot == null) emptySlot = item.Item.ToSlotEx();
-			var isEquippableByCurrentClass = true;
-			var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
-			var DyeCount = item.Item.Base.DyeCount;
-			var isApplicable = !item.IsFadedInBrowser();
-			var iconImageFlag = isApplicable ? IconImageFlag.None : IconImageFlag.NotAppliable;
-
-			if (item.ItemId == 0)
-				image = null;
-			var clicked = DrawImage(image, ref isHovered, out clickedMiddle, out clickedStain, iconImageFlag, item,contextAction, emptySlot, sizeMod);
-			var isTooltipActive2 = isTooltipActive;
-
-			if (item != null && item.ItemId != 0 && !IsHidingTooltip)
-				GuiHelpers.Tooltip(() => {
-					if (isTooltipActive2) return;
-
-					ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, TooltipFramePadding);
-					ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, TooltipItemSpacing);
-
-					isTooltipActive2 = true;
-					try {
 						var isModdedItem = item.IsModded();
 						//if(isModdedItem) GuiHelpers.TextWithFontDrawlist("MODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM", GuiHelpers.Font.Title, ModdedItemWatermarkColor, 7f * ImGui.GetFontSize());
 
@@ -183,7 +139,7 @@ namespace Dresser.Gui.Components {
 							ImGui.TextColored(Styler.ColorBad, "Locks: " + string.Join(", ", item.Item.EquipSlotCategory?.BlockedSlots.Select(s => s.Humanize()) ?? []));
 						}
 						// inventory where the item is if owned (only new line if there is a "Locks")
-						ImGui.TextColored(isApplicable ? Styler.ColorBronze : Styler.ColorBad, item.FormattedInventoryCategoryType());
+						ImGui.TextColored(item.IsObtained() ? Styler.ColorBronze : Styler.ColorBad, item.FormattedInventoryCategoryType());
 
 						// job/class allowed
 						ImGui.TextColored(isEquippableByCurrentClass ? Styler.ColorGood : Styler.ColorBad, $"{item.Item.Base.ClassJobCategory.Value.Name}");
@@ -248,18 +204,7 @@ namespace Dresser.Gui.Components {
 						// TODO: market price
 
 						//ImGui.Text($"Sell for {item.SellToVendorPrice:n0} gil");
-					} catch (Exception ex) {
-						PluginLog.Warning($"Error when displaying item ToolTip\n{ex}");
-					} finally {
-						ImGui.PopStyleVar(2);
-					}
 
-				});
-			isTooltipActive = isTooltipActive2;
-
-
-
-			return clicked;
 		}
 		public static void DrawTags(InventoryItem inventoryItem) {
 			DrawTags(inventoryItem, true, false, out var _, "iconItem");
@@ -375,105 +320,6 @@ namespace Dresser.Gui.Components {
 				}
 			}
 		}
-		private static bool DrawImage(ISharedImmediateTexture image, InventoryItem item, IconImageFlag iconImageFlag = 0)
-		{
-			bool __ = false;
-			return DrawImage(image, ref __, out var _, out var _, iconImageFlag, item);
-		}
-		private static bool DrawImage(ISharedImmediateTexture image, ref bool hovering, out bool clickedMiddle, out bool clickedStain, IconImageFlag iconImageFlag, InventoryItem item,Action<InventoryItem, SlotEx?>? contextAction = null, SlotEx? emptySlot = null, float sizeMod = 1) {
-			ImGui.BeginGroup();
-			clickedMiddle = false;
-			clickedStain = false;
-			var iconSize = IconSize * sizeMod;
-
-			bool wasHovered = hovering;
-			var clicked = false;
-			ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0);
-			try {
-
-				var initialPosition = ImGui.GetCursorPos();
-				var draw = ImGui.GetWindowDrawList();
-				var capSize = iconSize * new Vector2(1.17f, 1.16f);
-				var difference = capSize - iconSize;
-				initialPosition += (new Vector2(0, 3f) * ConfigurationManager.Config.IconSizeMult * sizeMod);
-
-
-				if (image != null) {
-					var colorize = !IsHidingTooltip && iconImageFlag.HasFlag(IconImageFlag.NotAppliable) ? Styler.CollectionColorBackground + new Vector4(0, 0, 0, 0.3f) : Vector4.One;
-					// ImGui.Image(image.GetWrapOrEmpty().Handle, iconSize, Vector2.Zero, Vector2.One, colorize);
-					var pos = ImGui.GetCursorScreenPos();
-					ImGui.GetWindowDrawList().AddImageRounded(image.GetWrapOrEmpty().Handle,pos,pos +  iconSize, Vector2.Zero, Vector2.One, ImGui.ColorConvertFloat4ToU32(colorize),iconSize.X * 0.13f);
-					ImGui.InvisibleButton($"##invisibleItemIcon##", iconSize);
-				} else if (emptySlot != null) {
-					var emptySlotInfo = PluginServices.ImageGuiCrop.GetPart((SlotEx)emptySlot);
-
-					// TODO: smaller icons in their slot
-					// draw.AddImage(emptySlotInfo.Item1, slotPos, slotPos + slotSize, emptySlotInfo.Item2, emptySlotInfo.Item3);
-					if(emptySlotInfo != null) {
-						var ddddddddd = ImGui.GetCursorScreenPos();
-						ImGui.InvisibleButton("qsdddddsqsdqsd", iconSize);
-
-						var placeholderIconSize = iconSize * 0.75f;
-						var placeholderIconOffset = (iconSize - placeholderIconSize) / 2;
-						//+(placeholderIconSize / 2)
-						draw.AddImage(emptySlotInfo.Handle, ddddddddd + placeholderIconOffset, ddddddddd + placeholderIconOffset + placeholderIconSize);
-						//ImGui.Image(emptySlotInfo.Handle, iconSize * 0.5f);
-					}
-				}
-
-				clicked = ImGui.IsItemClicked();
-				clickedMiddle = ImGui.IsItemClicked(ImGuiMouseButton.Middle);
-				hovering = ImGui.IsItemHovered();
-				if (ImGui.BeginPopupContextItem($"ContextMenuItemIcon##{((BrowserIndex)item)}##{emptySlot.GetHashCode()}")) {
-					contextAction?.Invoke(item, emptySlot);
-					ImGui.EndPopup();
-				}
-
-				clickedStain = DrawStains(item, sizeMod);
-
-				ImGui.SetCursorPos(initialPosition);
-				ImGui.SetCursorPos(ImGui.GetCursorPos() - (difference / 2));
-
-				// item slot
-				var itemSlotInfo = PluginServices.ImageGuiCrop.GetPart(UldBundle.MirageSlotNormal);
-				if(itemSlotInfo != null) {
-					var slotSize = capSize;
-					//difference = slotSize - iconSize;
-					var slotPos = ImGui.GetCursorScreenPos();
-					//var slotPos = ImGui.GetCursorScreenPos() - (difference / 2);
-					draw.AddImage(itemSlotInfo.Handle, slotPos, slotPos + slotSize);
-				}
-
-
-				// item cap (but no item cap in glam dresser)
-				//ImGui.Image(itemCapInfo.Item1, capSize, itemCapInfo.Item2, itemCapInfo.Item3);
-				//var capPos = ImGui.GetCursorScreenPos();
-				//draw.AddImage(itemCapInfo.Item1, capPos, capPos + capSize, itemCapInfo.Item2, itemCapInfo.Item3);
-
-				// Hover visual
-				if (wasHovered) {
-					var itemHoveredInfo = PluginServices.ImageGuiCrop.GetPart(UldBundle.SlotHighlight);
-					ImGui.SetCursorPos(initialPosition);
-					if(itemHoveredInfo != null && itemSlotInfo != null) {
-
-						var hoverSize = capSize * (itemHoveredInfo.Size.X / itemSlotInfo.Size.X);
-						difference = hoverSize - iconSize;
-
-						var hoverPos = ImGui.GetCursorScreenPos() - (difference / 2);
-						draw.AddImage(itemHoveredInfo.Handle, hoverPos, hoverPos + hoverSize);
-					}
-				}
-			} catch (Exception ex) {
-				PluginLog.Warning($"Error when Drawing item Icon\n{ex}");
-			}
-
-
-			ImGui.PopStyleVar();
-
-			ImGui.EndGroup();
-			return clicked;
-		}
-
 
 		public static void DrawStainsTooltip(InventoryItem item, float sizeMod = 1) {
 
@@ -484,7 +330,7 @@ namespace Dresser.Gui.Components {
 			var color1 = item.Stain != 0 ? Styler.ColorGoodLight : Styler.ColorGrey;
 			ImGui.TextColored(color1, $"{stain1.Value.Name}");
 			pos1 += ImGui.GetItemRectSize() + new Vector2(ImGui.GetStyle().ItemSpacing.X * 0.5f, 0);
-			DrawStain(stain1.Value, 1, sizeMod * 0.75f,out var radius1, ImGui.ColorConvertFloat4ToU32(color1), pos1, false);
+			DrawStain(stain1.Value.ToItemColor(), 1, sizeMod * 0.75f,out var radius1, ImGui.ColorConvertFloat4ToU32(color1), pos1, false);
 
 			if (!item.Item.IsDyeable2()) return;
 			var stain2 = item.Stain2Entry;
@@ -496,57 +342,9 @@ namespace Dresser.Gui.Components {
 			ImGui.TextColored(color2, $"{stain2.Value.Name}");
 
 			pos2 += ImGui.GetItemRectSize() + new Vector2(ImGui.GetStyle().ItemSpacing.X * 0.5f, 0);
-			DrawStain(stain2.Value, 2, sizeMod * 0.75f, out var radius2, ImGui.ColorConvertFloat4ToU32(color2), pos2, false);
+			DrawStain(stain2.Value.ToItemColor(), 2, sizeMod * 0.75f, out var radius2, ImGui.ColorConvertFloat4ToU32(color2), pos2, false);
 			ImGui.SetCursorScreenPos(pos2);
 			ImGui.InvisibleButton("##spacelockerStain2##DrawStainsTooltip",new Vector2(radius2*2)); // lock space on the right
 		}
-		public static bool DrawStains(InventoryItem item, float sizeMod = 1)
-		{
-
-			bool wasClicked = false;
-			if (!item.Item.IsDyeable1()) return wasClicked;
-			var stain1 = item.StainEntry;
-			if(stain1 == null) return wasClicked;
-			wasClicked |= DrawStain(stain1.Value, 1, sizeMod);
-
-			if (!item.Item.IsDyeable2()) return wasClicked;
-			var stain2 = item.Stain2Entry;
-			if (stain2 == null) return wasClicked;
-			wasClicked |= DrawStain(stain2.Value, 2, sizeMod);
-			return wasClicked;
-		}
-		public static bool DrawStain(Stain stain, ushort dyeIndex, float sizeMod = 1)
-			=> DrawStain(stain, dyeIndex, sizeMod, out var _, 0xff000000, null, true);
-		public static bool DrawStain(Stain stain, ushort dyeIndex, float sizeMod, out float radius, uint borderColor, Vector2? pos = null, bool forceSameLineBefore = true) {
-			if(forceSameLineBefore) ImGui.SameLine();
-
-			var rowOffset = dyeIndex > 1 ? dyeIndex * 1.75f : 1;
-
-			radius = (ImGui.GetFontSize()) * 0.5f * ConfigurationManager.Config.IconSizeMult * sizeMod;
-			if (pos == null) {
-				Vector2 cursorScreenPos = ImGui.GetCursorScreenPos();
-				var x = cursorScreenPos.X - radius - ImGui.GetStyle().ItemSpacing.X;
-				var y = cursorScreenPos.Y + (rowOffset * radius);
-				pos = new Vector2(x, y);
-			} else {
-				pos += new Vector2(radius, -radius - (ImGui.GetFontSize() * 0.075f)); // set anchor to bottom left corner
-			}
-			var color = stain.ColorVector4();
-
-			var draw = ImGui.GetWindowDrawList();
-			draw.AddCircleFilled(pos.Value, radius, ImGui.ColorConvertFloat4ToU32(color));
-			draw.AddCircle(pos.Value, radius, borderColor, 0, DyeBorder * sizeMod);
-
-			var posSquare = pos.Value - new Vector2(radius);
-			var wasClicked = ImGui.IsMouseHoveringRect(posSquare, posSquare + new Vector2(radius * 2)) && ImGui.IsItemClicked();
-
-			if (wasClicked)DyePicker.CircleIndex(dyeIndex);
-			return wasClicked;
-		}
-	}
-	[Flags]
-	enum IconImageFlag {
-		None = 0,
-		NotAppliable = 1,
 	}
 }

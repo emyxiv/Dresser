@@ -2,6 +2,7 @@
 
 using Dalamud.Interface.Textures;
 
+using Dresser.Interfaces;
 using Dresser.Models;
 
 using Lumina.Data.Files;
@@ -25,6 +26,12 @@ namespace Dresser.Logic {
 		private TexFile? LoadIconHq(uint id) {
 			var path = $"ui/icon/{id / 1000 * 1000:000000}/{id:000000}_hr1.tex";
 			return PluginServices.DataManager.GetFile<TexFile>(path);
+		}
+		public static ISharedImmediateTexture Get(IIconable? iconable) {
+			if(iconable is InventoryItem inventoryItem) {
+				return PluginServices.ModdedIconStorage.Get(inventoryItem) ?? Get(inventoryItem?.Item);
+			}
+			return Get(iconable?.IconId());
 		}
 	}
 }

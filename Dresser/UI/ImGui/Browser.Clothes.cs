@@ -18,6 +18,7 @@ using Dalamud.Utility;
 using Dresser.Core;
 using Dresser.Enums;
 using Dresser.Extensions;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Services;
 using Dresser.Models;
@@ -729,7 +730,8 @@ namespace Dresser.Gui
 			Styler.PopStyleCollection();
 		}
 
-		public static void ContextMenuBrowser(InventoryItem itemInv, SlotEx? slot) {
+		public static void ContextMenuBrowser(IIconable iconable, SlotEx? slot) {
+			if(iconable is not InventoryItem itemInv) return;
 
 			var item = itemInv.Item;
 

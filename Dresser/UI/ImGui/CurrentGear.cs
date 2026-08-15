@@ -13,6 +13,7 @@ using Dalamud.Interface.Windowing;
 
 using Dresser.Extensions;
 using Dresser.Enums;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Services;
 using Dresser.Models;
@@ -357,7 +358,9 @@ public partial class CurrentGear : Window, IDisposable {
 		}
 	}
 	private Vector2? PostSlotPosition;
-	private static void ContextMenuCurrent(InventoryItem item, SlotEx? slot) {
+	private static void ContextMenuCurrent(IIconable iconable, SlotEx? slot) {
+		if(iconable is not InventoryItem item) return;
+
 		if (ImGui.Selectable("Remove Item Image from Plate"))
 			PluginServices.ApplyGearChange.ExecuteCurrentContextRemoveItem(item,slot);
 

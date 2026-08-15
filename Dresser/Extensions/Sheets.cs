@@ -1,5 +1,8 @@
 ﻿using Dalamud.Bindings.ImGui;
 
+using Dresser.Interfaces;
+using Dresser.Models.Colors;
+
 using Lumina.Excel.Sheets;
 
 using System.Collections.Generic;
@@ -19,6 +22,7 @@ namespace Dresser.Extensions {
 		public static List<Item> PossibleItems(this Stain stain) {
 			return [.. stain.Item.Select(i=>i.Value)];
 		}
+		public static ItemColor ToItemColor(this Stain stain) => new(stain);
 
 
 		public static bool IsTypeTank(this ClassJob classJob)

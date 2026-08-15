@@ -13,8 +13,10 @@ using Dalamud.Utility;
 
 using Dresser.Enums;
 using Dresser.Extensions;
+using Dresser.Interfaces;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
+using Dresser.Models.Colors;
 using Dresser.Services;
 using Dresser.Gui;
 
@@ -26,7 +28,7 @@ using CriticalInventoryItem = CriticalCommonLib.Models.InventoryItem;
 using InventoryCategory = CriticalCommonLib.Models.InventoryCategory;
 
 namespace Dresser.Models {
-	public partial class InventoryItem : CriticalInventoryItem {
+	public partial class InventoryItem : CriticalInventoryItem, IIconable, IColorable {
 
 		public string? ModName = null;
 		public string? ModDirectory = null;
@@ -316,5 +318,48 @@ namespace Dresser.Models {
 		public DateTime? ModImportTime()
 			=> this.ModDirectory == null ? null : PluginServices.Penumbra.GetModImportDateCached(this.ModDirectory);
 
+		public uint IndexUint() {
+			return ItemId;
+		}
+
+		public string? IndexString() {
+			return ModDirectory;
+		}
+
+		IColor? IColorable.ColorSlot0() {
+			var stainEntry = this.StainEntry;
+			if(stainEntry == null) return null;
+			return new ItemColor(stainEntry.Value);
+		}
+
+		IColor? IColorable.ColorSlot1() {
+			var stainEntry = this.Stain2Entry;
+			if(stainEntry == null) return null;
+			return new ItemColor(stainEntry.Value);
+		}
+
+		public bool IsColorableSlot0() {
+			return this.Item.IsDyeable1();
+		}
+
+		public bool IsColorableSlot1() {
+			return this.Item.IsDyeable2();
+		}
+
+		public uint IconId() {
+			return Item.Icon;
+		}
+
+		public SlotEx? ToSlotEx() {
+			return Item.ToSlotEx();
+		}
+
+		public bool IsFaddingInBrowser() {
+			return IsFadedInBrowser();
+		}
+
+		public bool IsValidId() {
+			return ItemId != 0;
+		}
 	}
 }

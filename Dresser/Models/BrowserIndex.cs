@@ -1,5 +1,6 @@
 using CsvHelper.Configuration.Attributes;
 
+using Dresser.Interfaces;
 using Dresser.Logic;
 
 using System;
@@ -18,6 +19,9 @@ namespace Dresser.Models {
 
 		public static explicit operator BrowserIndex(InventoryItem item) {
 			return new BrowserIndex(item.ItemId, item.ModDirectory ?? "");
+		}
+		public static BrowserIndex FromIIconable(IIconable item) {
+			return new BrowserIndex(item.IndexUint(), item.IndexString() ?? "");
 		}
 
 		public static bool operator ==(BrowserIndex? left, BrowserIndex? right) {
