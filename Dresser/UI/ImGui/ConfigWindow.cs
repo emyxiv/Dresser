@@ -11,6 +11,7 @@ using Dresser.Extensions;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Services;
+using Dresser.Models;
 using Dresser.Services.Ipc;
 using Dresser.Gui.Components;
 
@@ -767,6 +768,12 @@ public class ConfigWindow : Window, IDisposable {
 		if (ImGui.CollapsingHeader("TestUld")) {
 			ImageGuiCrop.TestParts();
 		}
+		if (ImGui.CollapsingHeader("HairStyles")) {
+			DrawHairStylesDebug();
+		}
+		if (ImGui.CollapsingHeader("Glasses")) {
+			DrawGlassesDebug();
+		}
 		if (ImGui.CollapsingHeader("Test Item Sets")) {
 			DrawTestItemSetsDebug();
 		}
@@ -837,6 +844,85 @@ public class ConfigWindow : Window, IDisposable {
 			DrawKtkOverlayDebug();
 		}
 	}
+
+	private IEnumerable<InventoryHairStyle>?  HairList = null;
+    private void DrawHairStylesDebug() {
+		if(ImGui.Button("Reload List##List##HairStyles##Debug##ConfigWindow")) {
+			HairList = null;
+		}
+
+		var player = PluginServices.Context.LocalPlayer;
+		if(player == null) return;
+		var tribe = player.CustomizeData.Tribe;
+		var sex = player.CustomizeData.Sex;
+		HairList ??= InventoryHairStyle.GetData(tribe, sex);
+
+		ImGui.BeginTable("##List##HairStyles##Debug##ConfigWindow", 4, ImGuiTableFlags.BordersH);
+		ImGui.TableSetupColumn("Index");
+		ImGui.TableSetupColumn("Id");
+		ImGui.TableSetupColumn("IconId");
+		ImGui.TableSetupColumn("Icon");
+		ImGui.TableHeadersRow();
+
+		foreach (var hair in HairList) {
+			ImGui.TableNextColumn();
+			ImGui.TextUnformatted($"{hair.Index}");
+			ImGui.TableNextColumn();
+			ImGui.TextUnformatted($"{hair.Id}");
+			ImGui.TableNextColumn();
+			ImGui.TextUnformatted($"{hair.Icon}");
+			ImGui.TableNextColumn();
+			GuiHelpers.GameIcon(hair.Icon);
+			var texture = IconWrapper.Get(hair.Icon);
+			if (texture == null) {
+				ImGui.TextColored(Styler.ColorBad, "Error");
+			} else {
+				ImGui.Image(texture.GetWrapOrEmpty().Handle, texture.GetWrapOrEmpty().Size);
+			}
+		}
+
+		ImGui.EndTable();
+
+    }
+	private IEnumerable<InventoryGlasses>?  GlassList = null;
+    private void DrawGlassesDebug() {
+		if(ImGui.Button("Reload List##List##Glasses##Debug##ConfigWindow")) {
+			GlassList = null;
+		}
+
+		var player = PluginServices.Context.LocalPlayer;
+		if(player == null) return;
+		var tribe = player.CustomizeData.Tribe;
+		var sex = player.CustomizeData.Sex;
+		GlassList ??= InventoryGlasses.GetData();
+
+		ImGui.BeginTable("##List##Glasses##Debug##ConfigWindow", 4, ImGuiTableFlags.BordersH);
+		ImGui.TableSetupColumn("Id");
+		ImGui.TableSetupColumn("Model");
+		ImGui.TableSetupColumn("IconId");
+		ImGui.TableSetupColumn("Icon");
+		ImGui.TableHeadersRow();
+
+		foreach (var glasses in GlassList) {
+			ImGui.TableNextColumn();
+			ImGui.TextUnformatted($"{glasses.Id}");
+			ImGui.TableNextColumn();
+			ImGui.TextUnformatted($"{glasses.Model}");
+			ImGui.TableNextColumn();
+			ImGui.TextUnformatted($"{glasses.Icon}");
+			ImGui.TableNextColumn();
+			GuiHelpers.GameIcon(glasses.Icon);
+			var texture = IconWrapper.Get(glasses.Icon);
+			if (texture == null) {
+				ImGui.TextColored(Styler.ColorBad, "Error");
+			} else {
+				ImGui.Image(texture.GetWrapOrEmpty().Handle, texture.GetWrapOrEmpty().Size);
+			}
+		}
+
+		ImGui.EndTable();
+
+    }
 
     private void DrawTestItemSetsDebug() {
 		if (ImGui.Button("Current plate Set ##DebugItemSets##Debug##ConfigWindow")) {

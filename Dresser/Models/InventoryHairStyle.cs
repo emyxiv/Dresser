@@ -81,5 +81,32 @@ namespace Dresser.Models {
         public bool IsValidId() {
             throw new System.NotImplementedException();
         }
+
+
+        /// <summary> Obtain available hairstyles via reflection from the Hair sheet for the given subrace and gender. </summary>
+        public static InventoryHairStyle[] GetData(byte tribe, byte gender)
+        {
+
+            var row = PluginServices.DataManager.GetExcelSheet<RawRow>(ClientLanguage.English, "HairMakeType").GetRow(((uint)tribe - 1) * 2 - 2 + (uint)gender);
+            // Unknown30 is the number of available hairstyles.
+            var numHairs = row.ReadUInt8Column(30);
+            var hairList = new List<InventoryHairStyle>(numHairs);
+            // Hairstyles can be found starting at Unknown66.
+            for (var i = 0; i < numHairs; ++i)
+            {
+                // Hairs start at Unknown66.
+                var customizeIdx = row.ReadUInt32Column(66 + i * 9);
+                if (customizeIdx == uint.MaxValue)
+                    continue;
+
+                // Hair Row from CustomizeSheet might not be set in case of unlockable hair.
+                if (!PluginServices.DataManager.GetExcelSheet<CharaMakeCustomize>(ClientLanguage.English).TryGetRow(customizeIdx, out var hairRow))
+                    hairList.Add(new InventoryHairStyle((uint)i, customizeIdx, 0));
+                else if (IconWrapper.IconExists(hairRow.Icon))
+                    hairList.Add(new InventoryHairStyle(hairRow.FeatureID, hairRow.Icon, (ushort)hairRow.RowId));
+            }
+
+            return [.. hairList.OrderBy(h => h.Index)];
+        }
     }
 }

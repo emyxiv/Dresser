@@ -33,5 +33,8 @@ namespace Dresser.Logic {
 			}
 			return Get(iconable?.IconId());
 		}
+		public static bool IconExists(uint iconId)
+			=> PluginServices.TextureProvider.TryGetIconPath(new GameIconLookup(iconId),               out _)
+			|| PluginServices.TextureProvider.TryGetIconPath(new GameIconLookup(iconId, false, false), out _);
 	}
 }

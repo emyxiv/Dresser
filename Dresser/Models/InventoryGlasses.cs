@@ -61,5 +61,10 @@ namespace Dresser.Models {
         public bool IsValidId() {
             return Base != null && Id > 0;
         }
+
+        public static InventoryGlasses[] GetData() {
+            var glassesSheet = PluginServices.DataManager.GetExcelSheet<Glasses>(PluginServices.DataManager.Language);
+        return [.. glassesSheet.Where(s => s.Name.ByteLength > 0).Select(s => new InventoryGlasses(s))];
+        }
     }
 }
