@@ -114,7 +114,7 @@ namespace Dresser.Services.Ipc {
 			var equipJson = state?["Equipment"];
 			if (equipJson == null) return set;
 
-			foreach (var slot in Enum.GetValues<SlotEx>())
+			foreach (var slot in SlotsEnumExtensions.SlotsExGlamourPlateSlotAble())
 			{
 				var itemJson = equipJson?[slot.ToPenumbraEquipSlot().ToString()];
 				InventoryItem item;
@@ -225,8 +225,8 @@ namespace Dresser.Services.Ipc {
 
 				var backedUpItems = PluginServices.ApplyGearChange.GetBackedUpAppearance();
 				Dictionary<EquipSlot, CustomItemId> customItems = new Dictionary<EquipSlot, CustomItemId>();
-				var zffff = Enum.GetValues<SlotEx>();
-				foreach (var slot in Enum.GetValues<SlotEx>())
+
+				foreach (var slot in SlotsEnumExtensions.SlotsExGlamourPlateSlotAble())
 				{
 					if(!EnableWeaponsApply) if(slot is SlotEx.MainHand or SlotEx.OffHand) continue;
 					var item = set.GetSlot(slot);
@@ -283,6 +283,8 @@ namespace Dresser.Services.Ipc {
 
 		public void SetItem(ICharacter character, InventoryItem item, SlotEx slot)
 		{
+			if(slot.IsNotGlamourPlateSlotAble()) return;
+
 			// var ss = FullEquipType.AllowsNothing();
 			// var equipItems = item.Item.ToCustomItemId(slot);
 			// if(equipItem.Value) return false;

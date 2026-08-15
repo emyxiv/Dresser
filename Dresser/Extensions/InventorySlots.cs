@@ -6,6 +6,8 @@ using Dresser.Logic;
 using Dresser.Models;
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 using static Dresser.Services.Storage;
 
@@ -178,6 +180,8 @@ namespace Dresser.Extensions {
 				_                     => throw new Exception($"Unidentified GlamourPlateSlot: {slot}")
 			};
 		}
+		public static List<SlotEx> SlotsExGlamourPlateSlotAble()
+			=> [.. Enum.GetValues<SlotEx>().Where(s=>s.IsGlamourPlateSlotAble())];
 		public static bool IsGlamourPlateSlotAble(this SlotEx slot) {
 			return slot != SlotEx.Glasses && slot != SlotEx.HairStyle;
 		}
