@@ -9,9 +9,7 @@ namespace Dresser.Interfaces {
     public interface IIconable {
 
         // BrowserIndex Methods
-        abstract uint IndexUint();
-        abstract string? IndexString();
-        public BrowserIndex ToBrowserIndex() =>  BrowserIndex.FromIIconable(this);
+        abstract public BrowserIndex ToBrowserIndex();
 
         // SlotIcon Methods
         abstract uint IconId();

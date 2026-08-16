@@ -352,8 +352,7 @@ namespace Dresser.Models {
         string? IModdable.ModAuthor() => ModAuthor;
 
         // IIconable methods
-		public uint IndexUint() => ItemId;
-		public string? IndexString() => ModDirectory;
+        public BrowserIndex ToBrowserIndex() => new(ItemId, ModDirectory ?? "", IconType.InventoryItem);
 		public uint IconId() => Item.Icon;
 		public SlotEx? ToSlotEx() => Item.ToSlotEx();
 		public bool IsFaddingInBrowser() => IsFadedInBrowser();

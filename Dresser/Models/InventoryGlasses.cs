@@ -60,8 +60,7 @@ namespace Dresser.Models {
         public string? FormattedName() => Base!.Value.Name.ToString();
 
         // IIconable methods
-        public uint IndexUint() => Id;
-        public string? IndexString() => null;
+        public BrowserIndex ToBrowserIndex() => new(Id, "", IconType.InventoryGlasses);
         public uint IconId() => (uint)Base!.Value.Icon;
         public SlotEx? ToSlotEx() => SlotEx.Glasses;
         public bool IsFaddingInBrowser() => false;

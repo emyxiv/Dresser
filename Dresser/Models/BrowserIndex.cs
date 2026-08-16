@@ -9,19 +9,12 @@ namespace Dresser.Models {
 	public class BrowserIndex {
 		public uint ItemId;
 		public string ModPath;
+		public IconType IconType;
 
-		public BrowserIndex(uint itemId, string modPath) {
+		public BrowserIndex(uint itemId, string modPath, IconType iconType) {
 			ItemId = itemId;
 			ModPath = modPath;
-		}
-
-		public static BrowserIndex Zero => new(0, "");
-
-		public static explicit operator BrowserIndex(InventoryItem item) {
-			return new BrowserIndex(item.ItemId, item.ModDirectory ?? "");
-		}
-		public static BrowserIndex FromIIconable(IIconable item) {
-			return new BrowserIndex(item.IndexUint(), item.IndexString() ?? "");
+			IconType = iconType;
 		}
 
 		public static bool operator ==(BrowserIndex? left, BrowserIndex? right) {
@@ -42,10 +35,11 @@ namespace Dresser.Models {
 				return false;
 			if (ReferenceEquals(this, obj))
 				return true;
-			if(obj is IIconable iconable) {
-				var obj2 = iconable.ToBrowserIndex();
+
+			if(obj is BrowserIndex obj2) {
 				return ItemId.Equals(obj2.ItemId)
-					&& ModPath.Equals(obj2.ModPath);
+					&& ModPath.Equals(obj2.ModPath)
+					&& IconType.Equals(obj2.IconType);
 			}
 			return false;
 		}
@@ -55,5 +49,11 @@ namespace Dresser.Models {
 		}
 		public override int GetHashCode()
 			=> HashCode.Combine(ItemId, ModPath);
+	}
+
+    public enum IconType {
+		InventoryItem = 1,
+		InventoryGlasses = 2,
+		InventoryHairStyle = 3,
 	}
 }

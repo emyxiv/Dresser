@@ -130,7 +130,7 @@ namespace Dresser.Gui.Components {
 				clickedMiddle = ImGui.IsItemClicked(ImGuiMouseButton.Middle);
 				hovering = ImGui.IsItemHovered();
 
-				if (ImGui.BeginPopupContextItem($"ContextMenuItemIcon##{BrowserIndex.FromIIconable(item)}##{emptySlot.GetHashCode()}")) {
+				if (ImGui.BeginPopupContextItem($"ContextMenuItemIcon##{item.ToBrowserIndex()}##{emptySlot.GetHashCode()}")) {
 					contextAction?.Invoke(item, emptySlot);
 					ImGui.EndPopup();
 				}
