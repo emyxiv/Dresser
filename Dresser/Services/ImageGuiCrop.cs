@@ -30,6 +30,8 @@ namespace Dresser.Services {
 				{ SlotEx.Wrists, UldBundle.Wrists }, // bracer: 27
 				{ SlotEx.RightRing, UldBundle.RightRing }, // ring: 28
 				{ SlotEx.LeftRing, UldBundle.LeftRing }, // ring: 28
+				{ SlotEx.Glasses, UldBundle.Glasses }, // ring: 55
+				{ SlotEx.HairStyle, UldBundle.Head }, // placeholder...
 			};
 
 		public IDalamudTextureWrap GetPartOrEmpty(UldBundle uldBundle) => GetPart(uldBundle);
@@ -241,6 +243,7 @@ namespace Dresser.Services {
 		public static UldBundle Wrists    => new(BuildTexPath("Character"), "ui/uld/Character.uld", 27, "Wrists");
 		public static UldBundle RightRing => new(BuildTexPath("Character"), "ui/uld/Character.uld", 28, "RightRing");
 		public static UldBundle LeftRing  => new(BuildTexPath("Character"), "ui/uld/Character.uld", 28, "LeftRing");
+		public static UldBundle Glasses  => new(BuildTexPath("Character"), "ui/uld/Character.uld", 55, "Glasses");
 		public static UldBundle Character_Person  => new(BuildTexPath("Character"), "ui/uld/Character.uld", 7, "Character_Person");
 		public static UldBundle ArmouryBoard_MainHand  => new(BuildTexPath("ArmouryBoard"), "ui/uld/ArmouryBoard.uld", 0, "ArmouryBoard_MainHand");
 		public static UldBundle ArmouryBoard_Head  => new(BuildTexPath("ArmouryBoard"), "ui/uld/ArmouryBoard.uld", 1, "ArmouryBoard_Head");

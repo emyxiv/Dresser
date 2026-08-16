@@ -189,6 +189,9 @@ namespace Dresser.Extensions {
 		public static bool IsNotGlamourPlateSlotAble(this SlotEx slot) {
 			return slot == SlotEx.Glasses || slot == SlotEx.HairStyle;
 		}
+		public static bool IsColorable(this SlotEx slot) {
+			return slot != SlotEx.Glasses;
+		}
 		public static ISlotable ToZeroItem(this SlotEx slot) {
 			return slot switch {
 				SlotEx.Glasses => InventoryGlasses.Zero,

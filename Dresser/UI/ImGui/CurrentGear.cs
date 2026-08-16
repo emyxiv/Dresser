@@ -291,14 +291,16 @@ public partial class CurrentGear : Window, IDisposable {
 	}
 
 	private static SlotEx? HoveredSlot = null;
-	public static List<SlotEx> SlotOrder = new() {
+	private static readonly List<SlotEx> SlotOrder = [
 			SlotEx.MainHand, SlotEx.OffHand,
 			SlotEx.Head, SlotEx.Ears,
 			SlotEx.Body, SlotEx.Neck,
 			SlotEx.Hands, SlotEx.Wrists,
 			SlotEx.Legs, SlotEx.RightRing,
 			SlotEx.Feet, SlotEx.LeftRing,
-		};
+			SlotEx.Glasses,
+			SlotEx.HairStyle,
+		];
 
 	private void DrawSlots() {
 		PostSlotPosition = null;

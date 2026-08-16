@@ -4,6 +4,8 @@ using System.Numerics;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
 
+using Dresser.Extensions;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Services;
 using Dresser.Gui.Components;
@@ -75,11 +77,22 @@ namespace Dresser.Gui {
 			ImGui.BeginGroup();
 			switch (CurrentVerticalTab)
 			{
-				case VerticalTab.Clothes: DrawClothes(); break;
-				case VerticalTab.Dyes: DrawDyes(); break;
+				case VerticalTab.Clothes: DrawItemSelection(); break;
+				case VerticalTab.Dyes: DrawColorSelection(); break;
 			}
 			ImGui.EndGroup();
 
+		}
+		private void DrawItemSelection() {
+            switch (ConfigurationManager.Config.CurrentGearSelectedSlot) {
+				case Enums.SlotEx.Glasses: DrawGlasses(); break;
+				case Enums.SlotEx.HairStyle: DrawHairStyles(); break;
+
+                default: DrawClothes(); break;
+            }
+        }
+		private void DrawColorSelection() {
+			DrawDyes();
 		}
 
 		private void DrawVerticalTab() {
@@ -96,6 +109,8 @@ namespace Dresser.Gui {
 			var rounding = ItemIcon.IconSize.X * 0.1f;
 
 			foreach (var vB in Enum.GetValues<VerticalTab>()) {
+				if(vB == VerticalTab.Dyes && !ConfigurationManager.Config.CurrentGearSelectedSlot.IsColorable()) continue;
+
 				var label = $"##{vB}##VerticalTab#Browser";
 				var isHovered = GuiHelpers.IsHovered(label);
 				var isActive = vB == CurrentVerticalTab;
