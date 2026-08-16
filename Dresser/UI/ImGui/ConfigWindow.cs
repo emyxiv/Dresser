@@ -875,13 +875,7 @@ public class ConfigWindow : Window, IDisposable {
 			ImGui.TableNextColumn();
 			hair.DrawIcon();
 			ImGui.TableNextColumn();
-
-			var texture = IconWrapper.Get(hair.Icon);
-			if (texture == null) {
-				ImGui.TextColored(Styler.ColorBad, "Error");
-			} else {
-				ImGui.Image(texture.GetWrapOrEmpty().Handle, texture.GetWrapOrEmpty().Size);
-			}
+			GuiHelpers.GameIcon(hair.Icon);
 		}
 
 		ImGui.EndTable();
@@ -940,12 +934,6 @@ public class ConfigWindow : Window, IDisposable {
 			ImGui.TextUnformatted($"{glasses.Icon}");
 			ImGui.TableNextColumn();
 			GuiHelpers.GameIcon(glasses.Icon);
-			var texture = IconWrapper.Get(glasses.Icon);
-			if (texture == null) {
-				ImGui.TextColored(Styler.ColorBad, "Error");
-			} else {
-				ImGui.Image(texture.GetWrapOrEmpty().Handle, texture.GetWrapOrEmpty().Size);
-			}
 		}
 
 		ImGui.EndTable();
