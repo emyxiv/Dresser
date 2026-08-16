@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Serialization;
 
 using AllaganLib.GameSheets.Sheets;
 using AllaganLib.GameSheets.Sheets.Rows;
@@ -27,6 +26,7 @@ using static Dresser.Services.Storage;
 using CriticalInventoryItem = CriticalCommonLib.Models.InventoryItem;
 using InventoryCategory = CriticalCommonLib.Models.InventoryCategory;
 using Dresser.Gui.Components;
+using Newtonsoft.Json;
 
 namespace Dresser.Models {
 	public partial class InventoryItem : CriticalInventoryItem, IModdable, IColorable, ITaggable {
@@ -228,7 +228,9 @@ namespace Dresser.Models {
 
 
 
+        [JsonIgnore]
 		private IEnumerable<Dresser.Services.Ipc.ItemProviderInfo>? _providerInfo = null;
+        [JsonIgnore]
 		private bool _providerInfoSet = false;
 		public IEnumerable<Dresser.Services.Ipc.ItemProviderInfo>? GetItemProvider() {
 			if (_providerInfoSet) return _providerInfo;
@@ -358,6 +360,8 @@ namespace Dresser.Models {
 		public SlotEx? ToSlotEx() => Item.ToSlotEx();
 		public bool IsFaddingInBrowser() => IsFadedInBrowser();
 		public bool IsValidId() => ItemId != 0;
+
+		[JsonIgnore]
 		private static ItemIcon? _itemIcon = null;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
 			_itemIcon ??= new();

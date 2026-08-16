@@ -82,13 +82,16 @@ namespace Dresser.Core {
 					ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
 					DefaultValueHandling = DefaultValueHandling.IgnoreAndPopulate,
 					SerializationBinder = MinifyBinder,
+				    Error = (sender, args) => {
+						PluginLog.Error($"Serialization error at path '{args.ErrorContext.Path}': {args.ErrorContext.Error}");
+					},
 					ContractResolver = MinifyResolver
 				}));
 
 				loadConfigStopwatch.Stop();
 				PluginLog.Verbose("Took " + loadConfigStopwatch.Elapsed.TotalSeconds + " to save configuration.");
 			} catch (Exception e) {
-				PluginLog.Error($"Failed to save dresser configuration due to {e.Message}");
+				PluginLog.Error(e, $"Failed to save dresser configuration due to {e.Message}");
 			}
 		}
 

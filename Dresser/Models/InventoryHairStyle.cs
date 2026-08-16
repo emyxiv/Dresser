@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Serialization;
 
 using Dalamud.Game;
 
@@ -14,6 +13,8 @@ using Dresser.Models.Colors;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using Lumina.Extensions;
+
+using Newtonsoft.Json;
 
 namespace Dresser.Models {
 	public partial class InventoryHairStyle : ISlotable, IColorable {

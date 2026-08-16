@@ -15,10 +15,10 @@ using System.Numerics;
 
 using InventoryItem = Dresser.Models.InventoryItem;
 using static Dresser.Gui.GearBrowser;
-using System.Text.Json.Serialization;
 
 using Dresser.Enums;
 using Dresser.Interop.Agents;
+using Newtonsoft.Json;
 
 namespace Dresser {
 	[Serializable]
