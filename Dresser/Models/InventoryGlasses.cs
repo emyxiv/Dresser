@@ -57,9 +57,9 @@ namespace Dresser.Models {
         }
 
         // IApplicable
-        public string? FormattedName() => Base!.Value.Name.ToString();
 
         // IIconable methods
+        public string? FormattedName() => Base!.Value.Name.ToString();
         public BrowserIndex ToBrowserIndex() => new(Id, "", IconType.InventoryGlasses);
         public uint IconId() => (uint)Base!.Value.Icon;
         public SlotEx? ToSlotEx() => SlotEx.Glasses;

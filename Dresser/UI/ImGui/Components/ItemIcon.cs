@@ -1,85 +1,38 @@
-using AllaganLib.GameSheets.Caches;
 using AllaganLib.GameSheets.Model;
 
 using Dalamud.Bindings.ImGui;
-using Dalamud.Game.ClientState.Keys;
 using Dalamud.Interface;
-using Dalamud.Interface.Textures;
-using Dalamud.Utility;
 
-using Dresser.Core;
-using Dresser.Enums;
+
 using Dresser.Extensions;
 using Dresser.Interfaces;
-using Dresser.Logic;
-using Dresser.Services;
 using Dresser.Models;
+using Dresser.Services;
 
 using Humanizer;
 
-using Lumina.Excel.Sheets;
-
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
 using static Dresser.Services.Storage;
 
-using InventoryItem = Dresser.Models.InventoryItem;
 
 
 namespace Dresser.Gui.Components {
 	public class ItemIcon : SlotIcon {
 
-		protected override void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1) {
+
+        protected override void TooltipPartPostTitle(IIconable iconable, float sizeMod) {
 			if(iconable is not InventoryItem item) return;
-			var isEquippableByCurrentClass = true;
-			var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
-			var DyeCount = item.Item.Base.DyeCount;
 
-			var isModdedItem = item.IsModded();
-			//if(isModdedItem) GuiHelpers.TextWithFontDrawlist("MODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM", GuiHelpers.Font.Title, ModdedItemWatermarkColor, 7f * ImGui.GetFontSize());
-
-			if (image == null && !ConfigurationManager.Config.ShowImagesInBrowser) image = IconWrapper.Get(item);
-			DrawImage(image!, item);
-
-			var rarityColor = RarityColor(item.Item);
-
-			// START ICON SIDE
-			//
-			ImGui.SameLine();
-			ImGui.BeginGroup();
-			Vector2 textInitPos = ImGui.GetCursorScreenPos();
-			ImGui.TextColored(rarityColor, $"{item.FormattedName}");
-			var nameSize = ImGui.GetItemRectSize();
-			// Glamour Set Outfit indicator
-			if (item.Item.IsPartOfGlamourSet()) {
+  			if (item.Item.IsPartOfGlamourSet()) {
 				ImGui.SameLine();
 				GuiHelpers.GameImage(UldBundle.ItemDetail_GlamourSetItem, new Vector2(ImGui.GetFontSize()));
 			}
 
-			// Modded
-			if (isModdedItem) {
-				var verticalNameMid = nameSize.Y * 0.55f;
-
-				var draw = ImGui.GetWindowDrawList();
-				// strike through the item name
-				draw.AddLine(textInitPos + new Vector2(0, verticalNameMid), textInitPos + new Vector2(nameSize.X, verticalNameMid), ImGui.ColorConvertFloat4ToU32(Styler.ModdedItemColor * new Vector4(1, 1, 1, 0.75f)), ImGui.GetFontSize() * 0.15f);
-
-				// add the mod name and version instead of the item name
-				ImGui.TextColored(Styler.ModdedItemColor, $"{item.ModName}");
-				ImGui.SameLine();
-				ImGui.TextColored(Styler.ColorGreyDark, $"{item.ModVersion}");
-
-				// this says if there is a website for the mod, usually for heliosphere mods
-				if (!item.ModWebsite.IsNullOrWhitespace()) {
-					ImGui.SameLine();
-					GuiHelpers.Icon(FontAwesomeIcon.Globe, true, Styler.ColorGood);
-				}
-			}
-
-			// LINE BREAK
+        }
+        protected override void TooltipPartIconSide(IIconable iconable, float sizeMod) {
+			if(iconable is not InventoryItem item) return;
 
 			// level
 			ImGui.TextColored(PluginServices.Context.LocalPlayerLevel < item.Item.Base.LevelEquip ? Styler.ColorBad : Styler.ColorGrey, $"\uE06A{item.Item.Base.LevelEquip}");
@@ -94,16 +47,15 @@ namespace Dresser.Gui.Components {
 			// dyes stains
 			DrawStainsTooltip(item, sizeMod);
 
-			// END ICON SIDE
-			//
-			ImGui.EndGroup();
-
+        }
+        protected override void TooltipPartBelowIcon(IIconable iconable, float sizeMod) {
+			if(iconable is not InventoryItem item) return;
 			// LINE BREAK
 			// various debug and id info
 			if (ConfigurationManager.Config.IconTooltipShowDev) {
 				ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ItemId} - 0x{item.ItemId:X0}] ({item.FormattedType}) [");
 				ImGui.SameLine();
-				ImGui.TextColored(rarityColor, $"{item.Item.Base.Rarity}");
+				ImGui.TextColored(RarityColor(iconable), $"{item.Item.Base.Rarity}");
 				ImGui.SameLine();
 				ImGui.TextColored(Styler.ColorGreyDark, $"]");
 
@@ -112,26 +64,6 @@ namespace Dresser.Gui.Components {
 				ImGui.SameLine();
 				ImGui.TextColored(Styler.ColorGreyDark, $"MS: [{item.Item.Base.ModelSub}] {item.Item.ModelSubItemModel()}");
 			}
-
-			// LINE BREAK
-			// mod author
-			if (isModdedItem) {
-
-				ImGui.TextColored(Styler.ModdedItemColor, $"by {item.ModAuthor}");
-				var modImportTime = item.ModImportTime();
-				if(modImportTime != null) {
-					ImGui.SameLine();
-					ImGui.Text($" imported on [{modImportTime.Value.ToString("dd MMM yyyy")}]");
-				}
-				if (ConfigurationManager.Config.IconTooltipShowDev) {
-					// LINE BREAK
-					ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ModModelPath}]");
-				}
-			}
-
-			// LINE BREAK
-
-
 			// type of item (body, legs, etc) under the icon
 			ImGui.TextColored(Styler.ColorGrey, string.Join(", ",item.Item.EquipSlotCategory?.PossibleSlots.Select(s=>s.Humanize()) ?? []));
 			ImGui.SameLine();
@@ -142,6 +74,7 @@ namespace Dresser.Gui.Components {
 			ImGui.TextColored(item.IsObtained() ? Styler.ColorBronze : Styler.ColorBad, item.FormattedInventoryCategoryType());
 
 			// job/class allowed
+			var isEquippableByCurrentClass = true;
 			ImGui.TextColored(isEquippableByCurrentClass ? Styler.ColorGood : Styler.ColorBad, $"{item.Item.Base.ClassJobCategory.Value.Name}");
 
 			// gender/race/gc
@@ -151,6 +84,7 @@ namespace Dresser.Gui.Components {
 			bool requiresSpecificRace = fitRace != CharacterRace.Any;
 			bool requiresSpecificGc = item.Item.Base.GrandCompany.RowId != 0;
 			if(requiresSpecificGender || requiresSpecificRace || requiresSpecificGc) {
+				var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
 				ImGui.TextColored(isEquippableByGenderRaceGc ? Styler.ColorBronze : Styler.ColorBad, "Fits: ");
 			}
 			if (requiresSpecificRace) {

@@ -105,13 +105,13 @@ namespace Dresser.Gui
 
 			if (DrawFilters()) RecomputeItems();
 
-			DrawItems(Items, ItemsCount);
+			DrawItems();
 
 		}
 		private void DrawWithMode_SidebarOnRight() {
 
 			ImGui.BeginGroup();
-			DrawItems(Items, ItemsCount);
+			DrawItems();
 			ImGui.EndGroup();
 			if (!ConfigurationManager.Config.GearBrowserSideBarHide) {
 				ImGui.SameLine();
@@ -495,13 +495,41 @@ namespace Dresser.Gui
 				return true;
 			}
 
-		public static IEnumerable<InventoryItem>? Items = null;
+		public static IEnumerable<ISlotable>? Items = null;
 		private static int ItemsCount = 0;
 		private static int ItemCountModded = 0;
 		private static bool JustRecomputed = false;
 		public static void RecomputeItems() {
 
 			PluginLog.Verbose($"RecomputeItems for slot {SelectedSlot}");
+			IEnumerable<ISlotable> items = GetAndFilterItems();
+
+
+			if (!items.Any()) { Items = []; FinishRecomputeItems(); return; }
+
+			// remove duplicates
+			IEnumerable<ISlotable> uniqueItems;
+			if (items.Any(i => i.IsModdableAndModded())){
+				uniqueItems = items;
+			} else {
+				uniqueItems = items.GroupBy(i => i.GetHashCode()).Select(i => i.Last());
+			}
+
+
+			Items = InventoryItemOrder.OrderItems(uniqueItems);
+
+			FinishRecomputeItems();
+
+		}
+
+        private static IEnumerable<ISlotable> GetAndFilterItems() {
+            return ConfigurationManager.Config.CurrentGearSelectedSlot switch {
+				SlotEx.HairStyle => GetAndFilterInventoryHairStyles(),
+				SlotEx.Glasses => GetAndFilterInventoryGlasses(),
+				_ => GetAndFilterInventoryItems(),
+			};
+        }
+        private static IEnumerable<InventoryItem> GetAndFilterInventoryItems() {
 			IEnumerable<InventoryItem> items = new HashSet<InventoryItem>();
 
 			foreach ((var inventoryType, var itemsToAdd) in PluginServices.Storage.AdditionalItems) {
@@ -545,26 +573,14 @@ namespace Dresser.Gui
 					|| (i.ModAuthor?.Contains(Search, StringComparison.OrdinalIgnoreCase)??false) // search for mod author
 					|| (i.HasTagContains(Search))
 					);
+			return items;
+        }
 
-			if (!items.Any()) { Items = new List<InventoryItem>(); FinishRecomputeItems(); return; }
 
-			// remove duplicates
-			IEnumerable< InventoryItem> uniqueItems;
-			if (items.Any(i => i.IsModded())){
-				uniqueItems = items;
-			} else {
-				uniqueItems = items.GroupBy(i => i.GetHashCode()).Select(i => i.Last());
-			}
-
-			Items = InventoryItemOrder.OrderItems(uniqueItems);
-
-			FinishRecomputeItems();
-
-		}
-		private static void FinishRecomputeItems() {
+        private static void FinishRecomputeItems() {
 
 			ItemsCount = Items?.Count() ?? 0;
-			ItemCountModded = Items?.Count(i => i.IsModded()) ?? 0;
+			ItemCountModded = Items?.Count(i => i.IsModdableAndModded()) ?? 0;
 			JustRecomputed = true;
 		}
 

@@ -3,19 +3,20 @@ using System.Collections.Generic;
 using System.Linq;
 
 using Dresser.Core;
+using Dresser.Interfaces;
+using Dresser.Models;
 using Dresser.Services;
 
-using InventoryItem = Dresser.Models.InventoryItem;
 
 namespace Dresser.Logic {
 	public class InventoryItemOrder {
 
-		public static IEnumerable<InventoryItem> OrderItems(IEnumerable<InventoryItem> items) {
-			IOrderedEnumerable<InventoryItem>? orderedItems = null;
+		public static IEnumerable<ISlotable> OrderItems(IEnumerable<ISlotable> items) {
+			IOrderedEnumerable<ISlotable>? orderedItems = null;
 
 			foreach((var kind, var direction) in ConfigurationManager.Config.SortOrder!) {
 
-				Func<InventoryItem, uint>? sortMethod = kind switch {
+				Func<ISlotable, uint>? sortMethod = kind switch {
 					OrderMethod.Level => Level,
 					OrderMethod.ItemLevel => ItemLevel,
 					OrderMethod.ItemId => ItemId,
@@ -76,16 +77,19 @@ namespace Dresser.Logic {
 			ModImportDate,
 		}
 
-		private static uint Level(InventoryItem i)
-			=> i.Item.Base.LevelEquip;
-		private static uint ItemLevel(InventoryItem i)
-			=> i.Item.Base.LevelItem.RowId;
-		private static uint ItemId(InventoryItem i)
-			=> i.ItemId;
-		private static uint ItemPatch(InventoryItem i)
-			=> (uint)(i.Item.Patch * 100);
-		private static uint ModImportDate(InventoryItem i) {
-			var importTime = i.ModImportTime();
+		private static uint Level(ISlotable s)
+			=> s is InventoryItem i ? i.Item.Base.LevelEquip : 0u;
+		private static uint ItemLevel(ISlotable s)
+			=> s is InventoryItem i ? i.Item.Base.LevelItem.RowId : 0u;
+		private static uint ItemId(ISlotable s)
+			=> s.Id();
+		private static uint ItemPatch(ISlotable s)
+			=>  s is InventoryItem i ? (uint)(i.Item.Patch * 100) : 0u;
+		private static uint ModImportDate(ISlotable s) {
+			DateTime? importTime = null;
+			if(s is InventoryItem i) {
+				importTime = i.ModImportTime();
+			}
 			if(importTime == null) return 0;
 			var unix = new DateTimeOffset(importTime.Value).ToUnixTimeSeconds();
 			return (uint)unix;

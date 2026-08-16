@@ -5,6 +5,9 @@ using AllaganLib.GameSheets.Sheets.Rows;
 
 using Dalamud.Interface.ManagedFontAtlas;
 
+using Dresser.Interfaces;
+using Dresser.Models;
+
 using Lumina.Data.Files;
 
 using static Dresser.Gui.Components.GuiHelpers;
@@ -29,6 +32,14 @@ namespace Dresser.Services {
 			return PluginServices.DataManager.GetFile<TexFile>(path)!;
 		}
 
+		public static Vector4 RarityColor(IIconable slotable) {
+			if(slotable is InventoryItem item)
+				return RarityColor(item.Item);
+
+			if (!PluginServices.Storage.RarityColors.TryGetValue(1, out var rarityColor))
+				rarityColor = Vector4.One;
+			return rarityColor;
+		}
 		public static Vector4 RarityColor(ItemRow itemEx) {
 			if (!PluginServices.Storage.RarityColors.TryGetValue(itemEx.Base.Rarity, out var rarityColor))
 				rarityColor = Vector4.One;

@@ -319,15 +319,12 @@ namespace Dresser.Models {
 			return stainEntry.Name.ToDalamudString().ToString() ?? "";
 		}
 
-		public DateTime? ModImportTime()
-			=> this.ModDirectory == null ? null : PluginServices.Penumbra.GetModImportDateCached(this.ModDirectory);
-
 
 		// ISlotable methods
         public uint Id() => this.ItemId;
         // IApplicable
-        string? IApplicable.FormattedName() => FormattedName;
         // IColorable methods
+        string? IIconable.FormattedName() => FormattedName;
         public byte Color0Id() => Stain;
         public byte Color1Id() => Stain2;
         public void Color0Id(byte value) => Stain = value;
@@ -350,6 +347,10 @@ namespace Dresser.Models {
 		string? IModdable.ModIconPath() => ModIconPath;
         string? IModdable.ModModelPath() => ModModelPath;
         string? IModdable.ModAuthor() => ModAuthor;
+        string? IModdable.ModVersion() => ModVersion;
+        string? IModdable.ModWebsite() => ModWebsite;
+		public DateTime? ModImportTime()
+			=> this.ModDirectory == null ? null : PluginServices.Penumbra.GetModImportDateCached(this.ModDirectory);
 
         // IIconable methods
         public BrowserIndex ToBrowserIndex() => new(ItemId, ModDirectory ?? "", IconType.InventoryItem);

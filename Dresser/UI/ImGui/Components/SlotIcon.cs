@@ -3,7 +3,9 @@ using System.Numerics;
 
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Keys;
+using Dalamud.Interface;
 using Dalamud.Interface.Textures;
+using Dalamud.Utility;
 
 using Dresser.Enums;
 using Dresser.Extensions;
@@ -11,6 +13,8 @@ using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Models;
 using Dresser.Services;
+
+using static Dresser.Services.Storage;
 
 namespace Dresser.Gui.Components {
 	abstract public class SlotIcon {
@@ -26,7 +30,6 @@ namespace Dresser.Gui.Components {
         // logic
 		private static bool IsHidingTooltip => PluginServices.KeyState[VirtualKey.MENU] || PluginServices.KeyState[VirtualKey.LMENU] || PluginServices.KeyState[VirtualKey.RMENU];
 
-        abstract protected void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1);
 		public void DrawIcon(IIconable? item) {
 			bool __ = false;
 			bool ___ = false;
@@ -226,6 +229,83 @@ namespace Dresser.Gui.Components {
 			return wasClicked;
 		}
 
+
+
+		virtual protected void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1) {
+            // put the icon first
+            if (image == null && !ConfigurationManager.Config.ShowImagesInBrowser) image = IconWrapper.Get(iconable);
+            DrawImage(image!, iconable);
+
+			var rarityColor = RarityColor(iconable);
+
+			// START ICON SIDE
+			//
+			ImGui.SameLine();
+			ImGui.BeginGroup();
+			Vector2 textInitPos = ImGui.GetCursorScreenPos();
+			ImGui.TextColored(rarityColor, $"{iconable.FormattedName()}");
+			var nameSize = ImGui.GetItemRectSize();
+			// Glamour Set Outfit indicator
+			TooltipPartPostTitle(iconable, sizeMod);
+			// if(iconable is not InventoryItem item) return;
+
+
+
+
+			// Modded
+			var isModdedItem = iconable.IsModdableAndModded();
+
+			//if(isModdedItem) GuiHelpers.TextWithFontDrawlist("MODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM", GuiHelpers.Font.Title, ModdedItemWatermarkColor, 7f * ImGui.GetFontSize());
+			if (iconable is IModdable moddable && isModdedItem) {
+				var verticalNameMid = nameSize.Y * 0.55f;
+
+				var draw = ImGui.GetWindowDrawList();
+				// strike through the item name
+				draw.AddLine(textInitPos + new Vector2(0, verticalNameMid), textInitPos + new Vector2(nameSize.X, verticalNameMid), ImGui.ColorConvertFloat4ToU32(Styler.ModdedItemColor * new Vector4(1, 1, 1, 0.75f)), ImGui.GetFontSize() * 0.15f);
+
+				// add the mod name and version instead of the item name
+				ImGui.TextColored(Styler.ModdedItemColor, $"{moddable.ModName()}");
+				ImGui.SameLine();
+				ImGui.TextColored(Styler.ColorGreyDark, $"{moddable.ModVersion()}");
+
+				// this says if there is a website for the mod, usually for heliosphere mods
+				if (!moddable.ModWebsite().IsNullOrWhitespace()) {
+					ImGui.SameLine();
+					GuiHelpers.Icon(FontAwesomeIcon.Globe, true, Styler.ColorGood);
+				}
+			}
+
+			// LINE BREAK
+			TooltipPartIconSide(iconable, sizeMod);
+			// END ICON SIDE
+			//
+			ImGui.EndGroup();
+
+
+
+			// LINE BREAK
+			// mod author
+			if (iconable is IModdable moddable2 && isModdedItem) {
+
+				ImGui.TextColored(Styler.ModdedItemColor, $"by {moddable2.ModAuthor()}");
+				var modImportTime = moddable2.ModImportTime();
+				if(modImportTime != null) {
+					ImGui.SameLine();
+					ImGui.Text($" imported on [{modImportTime.Value.ToString("dd MMM yyyy")}]");
+				}
+				if (ConfigurationManager.Config.IconTooltipShowDev) {
+					// LINE BREAK
+					ImGui.TextColored(Styler.ColorGreyDark, $"[{moddable2.ModModelPath()}]");
+				}
+			}
+
+			// LINE BREAK
+			TooltipPartBelowIcon(iconable, sizeMod);
+		}
+
+        virtual protected void TooltipPartPostTitle(IIconable iconable, float sizeMod){}
+        virtual protected void TooltipPartIconSide(IIconable iconable, float sizeMod){}
+        virtual protected void TooltipPartBelowIcon(IIconable iconable, float sizeMod){}
     }
 	[Flags]
 	public enum IconImageFlag {

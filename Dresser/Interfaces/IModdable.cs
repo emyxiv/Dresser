@@ -1,4 +1,5 @@
 
+using System;
 using System.Numerics;
 
 namespace Dresser.Interfaces {
@@ -13,6 +14,9 @@ namespace Dresser.Interfaces {
         abstract public string? ModIconPath();
         abstract public string? ModModelPath();
         abstract public string? ModAuthor();
+        abstract public string? ModVersion();
+        abstract public string? ModWebsite();
+        abstract public DateTime? ModImportTime();
 
     }
 }

@@ -25,7 +25,7 @@ namespace Dresser.Gui
 		public int RowSize = 1;
 		public int? HoveredIncrement = null;
 		public int? HotkeyNextSelect = null;
-		public void DrawItems(IEnumerable<ISlotable>? slotables, int slotablesCount) {
+		public void DrawItems() {
 			Styler.PushStyleCollection();
 			Vector2 available = ImGui.GetContentRegionAvail();
 			var isSidebarFitting = available.X > (ImGui.GetFontSize() * 25);
@@ -78,7 +78,7 @@ namespace Dresser.Gui
 
 
 			BrowserIndex? selectedItemHash = SelectedInventoryItem?.ToBrowserIndex();
-			if (slotables != null && slotablesCount > 0)
+			if (Items != null && ItemsCount > 0)
 				try {
 
 					bool isTooltipActive = false;
@@ -87,7 +87,7 @@ namespace Dresser.Gui
 					bool rowSizeChecked = false;
 					bool hotkeySelected = false;
 
-					foreach (var item in slotables) {
+					foreach (var item in Items) {
 
 						// icon
 						var itemHash = item.ToBrowserIndex();

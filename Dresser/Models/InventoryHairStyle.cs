@@ -62,9 +62,9 @@ namespace Dresser.Models {
         }
 
         // IApplicable
-        public string? FormattedName() => $"Hair {Index}";
 
         // IColorable methods
+        public string? FormattedName() => $"Hair {Index}";
         public byte Color0Id() => Color0;
         public byte Color1Id() => Color1;
         public void Color0Id(byte value) => Color0 = value;

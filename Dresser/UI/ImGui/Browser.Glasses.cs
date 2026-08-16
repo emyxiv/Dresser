@@ -1,4 +1,8 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
+
+using Dalamud.Utility;
 
 using Dresser.Models;
 
@@ -6,10 +10,19 @@ namespace Dresser.Gui
 {
 	public partial class GearBrowser
 	{
+        private static IEnumerable<InventoryGlasses> GetAndFilterInventoryGlasses() {
+			var items = InventoryGlasses.GetData();
+
+			// handles search
+			if (!Search.IsNullOrWhitespace())
+				items = [.. items.Where(i =>
+					(i.FormattedName() ?? "").Contains(Search, StringComparison.OrdinalIgnoreCase) // search for item name
+					)];
+            return items;
+        }
 
 		private void DrawGlasses() {
-			var glassesList = InventoryGlasses.GetData().ToList();
-			DrawItems(glassesList, glassesList.Count);
+			DrawItems();
 		}
 	}
 }
