@@ -75,6 +75,7 @@ namespace Dresser.Gui.Components {
 			var z = PluginServices.TextureProvider.GetFromGameIcon(new Dalamud.Interface.Textures.GameIconLookup(icon));
 			if (z == null) return;
 			var pos = ImGui.GetCursorScreenPos();
+			if(size == default) size = z.GetWrapOrEmpty().Size;
 			ImGui.GetWindowDrawList().AddImage(z.GetWrapOrEmpty().Handle, pos, pos + size);
 			ImGui.InvisibleButton($"{pos.GetHashCode()}##spacerButtonGameIcon", size);
 		}
