@@ -855,15 +855,14 @@ public class ConfigWindow : Window, IDisposable {
 
 		var player = PluginServices.Context.LocalPlayer;
 		if(player == null) return;
-		var tribe = player.CustomizeData.Tribe;
-		var sex = player.CustomizeData.Sex;
-		var hairList = InventoryHairStyle.GetData(tribe, sex);
+		var hairList = InventoryHairStyle.GetDataCurrent();
 
-		ImGui.BeginTable("##List##HairStyles##Debug##ConfigWindow", 4, ImGuiTableFlags.BordersH);
+		ImGui.BeginTable("##List##HairStyles##Debug##ConfigWindow", 5, ImGuiTableFlags.BordersH);
 		ImGui.TableSetupColumn("Index");
 		ImGui.TableSetupColumn("Id");
 		ImGui.TableSetupColumn("IconId");
 		ImGui.TableSetupColumn("Icon");
+		ImGui.TableSetupColumn("Image");
 		ImGui.TableHeadersRow();
 
 		foreach (var hair in hairList) {
@@ -873,6 +872,8 @@ public class ConfigWindow : Window, IDisposable {
 			ImGui.TextUnformatted($"{hair.Id}");
 			ImGui.TableNextColumn();
 			ImGui.TextUnformatted($"{hair.Icon}");
+			ImGui.TableNextColumn();
+			hair.DrawIcon();
 			ImGui.TableNextColumn();
 
 			var texture = IconWrapper.Get(hair.Icon);

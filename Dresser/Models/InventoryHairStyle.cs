@@ -28,9 +28,9 @@ namespace Dresser.Models {
 
 
         [JsonIgnore]
-        public HairMakeType? Base {
+        public CharaMakeCustomize? Base {
             get {
-                field ??= PluginServices.DataManager.GetExcelSheet<HairMakeType>().FirstOrNull(h=>h.RowId == this.Id);
+                field ??= PluginServices.DataManager.GetExcelSheet<CharaMakeCustomize>().FirstOrNull(h=>h.RowId == this.Id);
                 return field;
             }
             private set;
@@ -80,7 +80,7 @@ namespace Dresser.Models {
         public uint IconId() => this.Icon;
         public SlotEx? ToSlotEx() => SlotEx.HairStyle;
         public bool IsFaddingInBrowser() => false;
-        public bool IsValidId() => Base != null && Id > 0;
+        public bool IsValidId() => Id > 0;
 		private static HairIcon? _hairIcon = null;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
 			_hairIcon ??= new();
@@ -93,6 +93,14 @@ namespace Dresser.Models {
         }
 
 
+        public static InventoryHairStyle[] GetDataCurrent() {
+            var player = PluginServices.Context.LocalPlayer;
+            if(player == null) return [];
+            var tribe = player.CustomizeData.Tribe;
+            var sex = player.CustomizeData.Sex;
+            return GetData(tribe, sex);
+
+        }
         // other methods
         public static InventoryHairStyle[] GetData(byte tribe, byte gender) {
             // return existing cache if same as request
@@ -101,7 +109,7 @@ namespace Dresser.Models {
                 && PluginServices.Storage.HairListGender == gender
                 ) return PluginServices.Storage.HairList;
 
-            var row = PluginServices.DataManager.GetExcelSheet<RawRow>(ClientLanguage.English, "HairMakeType").GetRow(((uint)tribe) * 2 - 1 + (uint)gender);
+            var row = PluginServices.DataManager.GetExcelSheet<RawRow>(ClientLanguage.English, "HairMakeType").GetRow(((uint)tribe - 1) * 2 - 2 + (uint)gender);
             // Unknown30 is the number of available hairstyles.
             var numHairs = row.ReadUInt8Column(30);
             var hairList = new List<InventoryHairStyle>(numHairs);
