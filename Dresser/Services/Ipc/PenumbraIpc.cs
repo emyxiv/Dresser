@@ -4,6 +4,7 @@ using CriticalCommonLib.Extensions;
 using Dalamud.Utility;
 
 using Dresser.Core;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Models;
 
@@ -413,7 +414,7 @@ internal class PenumbraIpc : IDisposable {
 		return false;
 	}
 
-	internal bool SetTemporaryModSettings(InventoryItem item) {
+	internal bool SetTemporaryModSettings(IModdable item) {
 		if (item.ModDirectory == null || item.ModName == null) return false;
 		var player = PluginServices.Context.LocalPlayer?.ObjectIndex;
 		if (player == null) return false;
@@ -440,27 +441,27 @@ internal class PenumbraIpc : IDisposable {
 			PluginLog.Debug($"Setting temporary mod settings for player {player.Value} and mod {item.ModDirectory},{item.ModName}");
 			var returned = SetTemporaryModSettingsPlayerSubscriber.Invoke(
 				player.Value,
-				item.ModDirectory,
+				item.ModDirectory() ?? "",
 				false,
 				true,
 				priority ?? 0,
 				optionsSafe,
 				"Dresser",
 				0,
-				item.ModName);
+				item.ModName() ?? "");
 			return returned == PenumbraApiEc.Success;
 		} catch (Exception) {
 			return false;
 		}
 	}
-	internal (bool Enabled, int Priority, Dictionary<string, List<string>> Options, bool Inherited, bool Unk1)? GetCurrentSettingsForMod(InventoryItem item) {
+	internal (bool Enabled, int Priority, Dictionary<string, List<string>> Options, bool Inherited, bool Unk1)? GetCurrentSettingsForMod(IModdable item) {
 		if(item.ModDirectory == null) return null;
 		var colGuid = GetCollectionGuidForLocalPlayerCharacter();
 		if(colGuid == null) return null;
 		var getSettingsRes = GetCurrentModSettingsWithTempSubscriber.Invoke(
 			colGuid.Value,
-			item.ModDirectory,
-			item.ModName ?? "",
+			item.ModDirectory() ?? "",
+			item.ModName() ?? "",
 			false,
 			false,
 			0);
@@ -468,7 +469,7 @@ internal class PenumbraIpc : IDisposable {
 		return getSettingsRes.Item2;
 
 	}
-	internal bool RemoveTemporaryModSettings(InventoryItem item) {
+	internal bool RemoveTemporaryModSettings(IModdable item) {
 		if(item.ModDirectory == null || item.ModName == null) return false;
 		var player = PluginServices.Context.LocalPlayer?.ObjectIndex;
 		if (player == null) return false;
@@ -476,9 +477,9 @@ internal class PenumbraIpc : IDisposable {
 		try {
 			var returned = RemoveTemporaryModSettingsPlayerSubscriber.Invoke(
 				player.Value,
-				item.ModDirectory,
+				item.ModDirectory() ?? "",
 				0,
-				item.ModName);
+				item.ModName() ?? "");
 			return returned == PenumbraApiEc.Success;
 		} catch (Exception) {
 			return false;
@@ -555,8 +556,8 @@ internal class PenumbraIpc : IDisposable {
 		return -1;
 	}
 
-	internal void CleanDresserApplyMod(InventoryItem item) {
-		PluginLog.Debug($"reset apply state of mod {item.ModDirectory},{item.ModName}");
+	internal void CleanDresserApplyMod(IModdable item) {
+		PluginLog.Debug($"reset apply state of mod {item.ModDirectory()},{item.ModName()}");
 		RemoveTemporaryModSettings(item);
 	}
 	internal Guid CollectionNameToGuid(string collectionName) {

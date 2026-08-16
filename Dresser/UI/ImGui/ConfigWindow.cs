@@ -928,7 +928,7 @@ public class ConfigWindow : Window, IDisposable {
 			var set = PluginServices.ApplyGearChange.GetCurrentPlate();
 			if (set != null) {
 				foreach((var slot, var item) in set.Value.Items) {
-					PluginLog.Debug($"{slot} : {item?.ItemId ?? 0} : {item?.FormattedName ?? "null"}");
+					PluginLog.Debug($"{slot} : {item?.Id() ?? 0} : {item?.FormattedName() ?? "null"}");
 				}
 			} else {
 				PluginLog.Debug("current plate is null");
@@ -938,7 +938,7 @@ public class ConfigWindow : Window, IDisposable {
 			var set = PluginServices.ApplyGearChange.GetBackedUpAppearance();
 			if (set != null) {
 				foreach((var slot, var item) in set.Value.Items) {
-					PluginLog.Debug($"{slot} : {item?.ItemId ?? 0} : {item?.FormattedName ?? "null"}");
+					PluginLog.Debug($"{slot} : {item?.Id() ?? 0} : {item?.FormattedName() ?? "null"}");
 				}
 			} else {
 				PluginLog.Debug("backed up appearance is null");
@@ -1006,7 +1006,7 @@ public class ConfigWindow : Window, IDisposable {
 		if (ImGui.Button("GetSet##GlamourerIPC##Debug##ConfigWindow")) {
 			var set = PluginServices.Glamourer.GetSet();
 			foreach((var slot, var item) in set.Items) {
-				PluginLog.Debug($"{slot} : {item?.ItemId ?? 0} : {item?.FormattedName ?? "null"}");
+				PluginLog.Debug($"{slot} : {item?.Id() ?? 0} : {item?.FormattedName() ?? "null"}");
 			}
 
 		}
@@ -1051,13 +1051,14 @@ public class ConfigWindow : Window, IDisposable {
 
 		var slot = ConfigurationManager.Config.CurrentGearSelectedSlot;
 		var item = PluginServices.ApplyGearChange.GetCurrentPlateItem(slot);
-		var isItemModded = item != null && item.IsModded();
+		var isItemModded = item != null && item.IsModdableAndModded();
+		var moddable = isItemModded ? item as IModdable : null;
 
 		ImGui.Text($"Current item ({slot}):");
-		ImGui.Bullet(); ImGui.TextWrapped($"Name: {(item != null ? item.FormattedName : "null")}");
+		ImGui.Bullet(); ImGui.TextWrapped($"Name: {(item != null ? item.FormattedName() : "null")}");
 		ImGui.Bullet(); ImGui.TextWrapped($"Is Modded: {isItemModded}");
 		if (isItemModded && item != null) {
-			ImGui.Bullet(); ImGui.TextWrapped($"Mod Directory: {item.ModDirectory}");
+			ImGui.Bullet(); ImGui.TextWrapped($"Mod Directory: {(item as IModdable)?.ModDirectory()}");
 		}
 		ImGui.Spacing();
 
@@ -1070,34 +1071,34 @@ public class ConfigWindow : Window, IDisposable {
 		}
 
 		if(!isItemModded) ImGui.BeginDisabled();
-		if (ImGui.Button("Penumbra.SetTemporaryModSettings (Current item)##PenumbraIPC##Debug##ConfigWindow") && item != null && isItemModded) {
+		if (ImGui.Button("Penumbra.SetTemporaryModSettings (Current item)##PenumbraIPC##Debug##ConfigWindow") && moddable != null && isItemModded) {
 			PluginLog.Debug($" - Item for mod application -" +
-				$"\n name: {item.FormattedName}" +
-				$"\n modDirectory: {item.ModDirectory}" +
-				$"\n ModIconPath: {item.ModIconPath}" +
-				$"\n ModModelPath: {item.ModModelPath}" +
-				$"\n ModAuthor: {item.ModAuthor}" +
+				$"\n name: {moddable.FormattedName()}" +
+				$"\n modDirectory: {moddable.ModDirectory()}" +
+				$"\n ModIconPath: {moddable.ModIconPath()}" +
+				$"\n ModModelPath: {moddable.ModModelPath()}" +
+				$"\n ModAuthor: {moddable.ModAuthor()}" +
 				$"");
 
 
 			// load mod in penumbra if not loaded, and enable it
-			var res5 = PluginServices.Penumbra.SetTemporaryModSettings(item);
+			var res5 = PluginServices.Penumbra.SetTemporaryModSettings(moddable);
 			PluginLog.Debug($"SetTemporaryModSettings result: {res5}");
 		}
 
 		ImGui.SameLine();
-		if (ImGui.Button("Glamourer.SetItem (Current item)##PenumbraIPC##Debug##ConfigWindow") && item != null && isItemModded) {
+		if (ImGui.Button("Glamourer.SetItem (Current item)##PenumbraIPC##Debug##ConfigWindow") && moddable != null) {
 			PluginLog.Debug($" - Item for mod application -" +
-				$"\n name: {item.FormattedName}" +
-				$"\n modDirectory: {item.ModDirectory}" +
-				$"\n ModIconPath: {item.ModIconPath}" +
-				$"\n ModModelPath: {item.ModModelPath}" +
-				$"\n ModAuthor: {item.ModAuthor}" +
+				$"\n name: {moddable.FormattedName()}" +
+				$"\n modDirectory: {moddable.ModDirectory()}" +
+				$"\n ModIconPath: {moddable.ModIconPath()}" +
+				$"\n ModModelPath: {moddable.ModModelPath()}" +
+				$"\n ModAuthor: {moddable.ModAuthor()}" +
 				$"");
 
 			var character = PluginServices.Context.LocalPlayer;
-			if (character != null) {
-				PluginServices.Glamourer.SetItem(character, item, slot);
+			if (character != null && item is InventoryItem i) {
+				PluginServices.Glamourer.SetItem(character, i, slot);
 			}
 		}
 		if (!isItemModded) ImGui.EndDisabled();
@@ -1107,19 +1108,19 @@ public class ConfigWindow : Window, IDisposable {
 		}
 
 		if (!isItemModded) ImGui.BeginDisabled();
-		if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Rocket, "Print Meta To Log (Current item)##GetModMeta##PenumbraIPC##Debug##ConfigWindow") && item != null && isItemModded && item.ModDirectory != null) {
-			var meta = PluginServices.Penumbra.GetModMeta(item.ModDirectory);
-			PluginLog.Debug($"Meta for {item.ModDirectory}:\n  {meta}");	
+		if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Rocket, "Print Meta To Log (Current item)##GetModMeta##PenumbraIPC##Debug##ConfigWindow") && moddable != null && moddable.ModDirectory() != null) {
+			var meta = PluginServices.Penumbra.GetModMeta(moddable.ModDirectory());
+			PluginLog.Debug($"Meta for {moddable.ModDirectory()}:\n  {meta}");
 		}
-		if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Rocket, "Print ModPath To Log (Current item)##GetModPath##PenumbraIPC##Debug##ConfigWindow") && item != null && isItemModded && item.ModDirectory != null) {
-			var path = PluginServices.Penumbra.GetModPath(item.ModDirectory);
+		if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Rocket, "Print ModPath To Log (Current item)##GetModPath##PenumbraIPC##Debug##ConfigWindow") && moddable != null && moddable.ModDirectory() != null) {
+			var path = PluginServices.Penumbra.GetModPath(moddable.ModDirectory());
 			if (path != null) {
-				PluginLog.Debug($"Path for {item.ModDirectory}:" +
+				PluginLog.Debug($"Path for {moddable.ModDirectory()}:" +
 					$"\n   FullPath:    {path.Value.FullPath}" +
 					$"\n   FullDefault: {path.Value.FullDefault}" +
 					$"\n   NameDefault: {path.Value.NameDefault}");
 			} else {
-				PluginLog.Debug($"No path for mod {item.ModDirectory}");
+				PluginLog.Debug($"No path for mod {moddable.ModDirectory()}");
 			}
 		}
 

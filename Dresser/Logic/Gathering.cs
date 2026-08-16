@@ -29,11 +29,13 @@ namespace Dresser.Logic {
 			ConfigurationManager.Config.DisplayPlateItems = (InventoryItemSet)(FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData.GlamourPlate)PluginServices.Storage.DisplayPage;
 		}
 		public static InventoryItemSet EmptyGlamourPlate() {
-			return new() {
-				Items = PluginServices.Storage.SlotMirageItems.ToDictionary(p => p.Key, p =>
-				(InventoryItem?)EmptyItemSlot()
-			)
-			};
+			var set = new InventoryItemSet();
+			foreach((var z,var b) in set.Items) {
+				if (z.IsGlamourPlateSlotAble()) {
+					set.Items[z] = EmptyItemSlot();
+				}
+			}
+			return set;
 		}
 		public static InventoryItem EmptyItemSlot() => new InventoryItem(InventoryType.GlamourChest, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 		public static void DelayParseGlamPlates()
@@ -65,7 +67,8 @@ namespace Dresser.Logic {
 
 			var slot = item.Item.ToSlotEx();
 			if (slot == null) return false;
-			var storedItem = ConfigurationManager.Config.DisplayPlateItems.GetSlot((SlotEx)slot);
+
+			var storedItem = ConfigurationManager.Config.DisplayPlateItems.GetSlot(slot.Value) as InventoryItem;
 			//if ((storedItem?.ItemId ?? 0) == (item?.ItemId ?? 0) && (storedItem?.Stain ?? 0) == (item?.Stain ?? 0))
 			if ((storedItem?.ItemId ?? 0) == (item?.ItemId ?? 0) && (storedItem?.Stain ?? 0) == (item?.Stain ?? 0) && (storedItem?.Stain2 ?? 0) == (item?.Stain2 ?? 0))
 				return true;

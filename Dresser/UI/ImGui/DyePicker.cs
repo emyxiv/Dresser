@@ -9,6 +9,7 @@ using Dalamud.Interface.Windowing;
 
 using Dresser.Extensions;
 using Dresser.Enums;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Services;
 using Dresser.Models;
@@ -49,7 +50,7 @@ public class DyePicker() {
 	const ushort MaxDyeIndex = 2;
 	public static Dictionary<ushort, Stain?> CurrentDyesInEditor = new();
 	public static Dictionary<ushort,byte?> CurrentDyeList = new();
-	public static InventoryItem? CurrentItem = null;
+	public static IColorable? CurrentItem = null;
 	private string SearchBarLabel = $"##dye_search";
 	private string SearchBarHint = "Search...";
 	private string DyeNameSearch => GearBrowser.SearchText();
@@ -362,14 +363,16 @@ public class DyePicker() {
 		var buttonsHeight = ItemIcon.IconSize.Y * 0.75f;
 		ImGui.SetCursorPos(ImGui.GetCursorPos() + (ItemIcon.IconSize *_headerPaddingIconSizeMult));
 
-		CurrentItem?.DrawIcon();
+		if (CurrentItem is IIconable iconable) {
+			iconable?.DrawIcon();
+		}
 
 
 		ImGui.SameLine();
 		ImGui.SetCursorPosX(ImGui.GetCursorPosX() + (ItemIcon.IconSize.X *_headerPaddingIconSizeMult.X));
 		ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ((ItemIcon.IconSize.X - buttonsHeight) / 2));
 
-		var dyeCount = CurrentItem?.Item.Base.DyeCount ?? 1;
+		var dyeCount = CurrentItem?.ColorCount() ?? 1;
 		// var numberOfIconButtons = 2; // swapDye and keepDying
 
 		// var iwd = ConfigurationManager.Config.DyePickerDyeSize.X;
@@ -494,7 +497,7 @@ public class DyePicker() {
 	}
 	private static void DrawSideBar() {
 
-		var dyeCount = CurrentItem?.Item.Base.DyeCount ?? 1;
+		var dyeCount = CurrentItem?.ColorCount() ?? 1;
 		// var spacing = ImGui.GetContentRegionAvail().X - widthOfRightSide;
 		// ImGui.SetCursorPosX(ImGui.GetCursorPosX() + spacing);
 

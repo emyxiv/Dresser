@@ -573,7 +573,7 @@ namespace Dresser.Gui
 			get{
 				var selectedItemCurrentGear = CurrentGear.SelectedInventoryItem();
 				if (selectedItemCurrentGear == null) return null;
-				return Items?.Where(i => (BrowserIndex)i == (BrowserIndex)selectedItemCurrentGear).FirstOrDefault();
+				return Items?.Where(i => (i as IApplicable).ToBrowserIndex() == selectedItemCurrentGear.ToBrowserIndex()).FirstOrDefault();
 			}
 		}
 
@@ -632,7 +632,7 @@ namespace Dresser.Gui
 			var mustShowBotShadow = ImGui.GetScrollY() < ImGui.GetScrollMaxY();
 
 
-			BrowserIndex? selectedItemHash = SelectedInventoryItem == null ? null : (BrowserIndex)SelectedInventoryItem;
+			BrowserIndex? selectedItemHash = (SelectedInventoryItem as IApplicable)?.ToBrowserIndex();
 			if (Items != null && ItemsCount > 0)
 				try {
 
@@ -645,7 +645,7 @@ namespace Dresser.Gui
 					foreach (var item in Items) {
 
 						// icon
-						var itemHash = (BrowserIndex)item;
+						var itemHash = (item as IApplicable).ToBrowserIndex();
 						bool isHovered = itemHash == HoveredItem;
 						bool wasHovered = isHovered;
 

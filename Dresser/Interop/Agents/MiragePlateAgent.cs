@@ -13,6 +13,7 @@ using Dalamud.Utility.Signatures;
 using Dresser.Core;
 using Dresser.Enums;
 using Dresser.Extensions;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Models;
 
@@ -104,8 +105,9 @@ namespace Dresser.Interop.Agents {
 			var initialSlot = agent->Data->SelectedItemIndex;
 
 			int changedCount = 0;
-			foreach ( (var slot, var item) in set.Items) {
+			foreach ( (var slot, var slotable) in set.Items) {
 				if(slot.IsNotGlamourPlateSlotAble()) continue;
+				if(slotable is not Dresser.Models.InventoryItem item) continue;
 
 				InventoryItemDr item2;
 				if (item == null || item.ItemId == 0) {
@@ -217,7 +219,7 @@ namespace Dresser.Interop.Agents {
 
 			// skip if already correct
 			var currentPlate = CurrentPlate;
-			if (currentPlate != null && currentPlate.TryGetValue(applyItemSlot.Value.ToSlotEx(), out var currentItem)) {
+			if (currentPlate != null && currentPlate.TryGetValue(applyItemSlot.Value, out var currentItem)) {
 				if (currentItem.ItemId == applyItem.ItemId
 					&& currentItem.Stain1 == applyItem.Stain
 					&& currentItem.Stain2 == applyItem.Stain2) {
@@ -322,10 +324,10 @@ namespace Dresser.Interop.Agents {
 			if (applyItem.Stain != info.stain1 || applyItem.Stain2 != info.stain2) {
 
 
-				if (currentPlate?.TryGetValue(applyItemSlot.Value.ToSlotEx(), out var glamItem1) != null && glamItem1 != null) {
+				if (currentPlate?.TryGetValue(applyItemSlot.Value, out var glamItem1) != null && glamItem1 != null) {
 					glamItem1.Stain1 = applyItem.Stain;
 				}
-				if (currentPlate?.TryGetValue(applyItemSlot.Value.ToSlotEx(), out var glamItem2) != null && glamItem2 != null) {
+				if (currentPlate?.TryGetValue(applyItemSlot.Value, out var glamItem2) != null && glamItem2 != null) {
 					glamItem2.Stain1 = applyItem.Stain2;
 				}
 
@@ -442,11 +444,15 @@ namespace Dresser.Interop.Agents {
 		internal static InventoryItemSet CurrentSet() {
 			return new InventoryItemSet(CurrentSetItems());
 		}
-		private static Dictionary<SlotEx, InventoryItemDr?> CurrentSetItems() {
-			return CurrentPlate?.ToDictionary(kvp => kvp.Key, kvp => (InventoryItemDr?)InventoryItemDr.FromSavedGlamourItem(kvp.Value))
-					?? Enum.GetValues<SlotEx>().ToDictionary(s=>s, s => (InventoryItemDr?)null);
+		private static Dictionary<SlotEx, ISlotable?> CurrentSetItems() {
+
+			var items = Enum.GetValues<SlotEx>().ToDictionary(s=>s, s => s.ToZeroItem());
+			if(CurrentPlate != null) foreach((var s, var glam) in CurrentPlate) {
+				items[s.ToSlotEx()] = InventoryItemDr.FromSavedGlamourItem(glam);
+			}
+			return items!;
 		}
-		private static unsafe Dictionary<SlotEx, SavedGlamourItem>? CurrentPlate {
+		private static unsafe Dictionary<GlamourPlateSlot, SavedGlamourItem>? CurrentPlate {
 			get {
 
 				var agent = PlateAgent;
@@ -454,7 +460,7 @@ namespace Dresser.Interop.Agents {
 					return null;
 				}
 
-				var plate = new Dictionary<SlotEx, SavedGlamourItem>();
+				var plate = new Dictionary<GlamourPlateSlot, SavedGlamourItem>();
 				foreach (var slot in Enum.GetValues<GlamourPlateSlot>()) {
 					ref var item = ref agent->Data->CurrentItems[(int)slot];
 
@@ -471,7 +477,7 @@ namespace Dresser.Interop.Agents {
 							? item.PendingStainIds[1]
 							: item.StainIds[1];
 
-					plate[slot.ToSlotEx()] = new SavedGlamourItem {
+					plate[slot] = new SavedGlamourItem {
 						ItemId = item.ItemId,
 						Stain1 = stain1,
 						Stain2 = stain2,

@@ -3,6 +3,7 @@ using System;
 using System.Numerics;
 
 using Dresser.Enums;
+using Dresser.Models;
 
 namespace Dresser.Interfaces {
     public interface IIconable {
@@ -10,6 +11,7 @@ namespace Dresser.Interfaces {
         // BrowserIndex Methods
         abstract uint IndexUint();
         abstract string? IndexString();
+        public BrowserIndex ToBrowserIndex() =>  BrowserIndex.FromIIconable(this);
 
         // SlotIcon Methods
         abstract uint IconId();

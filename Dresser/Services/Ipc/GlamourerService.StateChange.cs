@@ -295,15 +295,16 @@ namespace Dresser.Services.Ipc {
 
 			PluginLog.Debug("External stain change detected:");
 			foreach (var (slot, oldStain, newStain, oldStain2, newStain2) in changedStains) {
+				var item = PluginServices.ApplyGearChange.GetCurrentPlate()?.GetSlot(slot) as InventoryItem;
 				if (oldStain != newStain) {
 					PluginLog.Debug($"  {slot}: Stain {oldStain} → {newStain}");
 					if (ConfigurationManager.Config.GlamourerChangesReflectedOnDresser)
-						PluginServices.ApplyGearChange.GetCurrentPlate()?.GetSlot(slot)?.Stain = newStain;
+						item?.Stain = newStain;
 				}
 				if (oldStain2 != newStain2) {
 					PluginLog.Debug($"  {slot}: Stain2 {oldStain2} → {newStain2}");
 					if (ConfigurationManager.Config.GlamourerChangesReflectedOnDresser)
-						PluginServices.ApplyGearChange.GetCurrentPlate()?.GetSlot(slot)?.Stain2 = newStain2;
+						item?.Stain2 = newStain2;
 				}
 			}
 		}

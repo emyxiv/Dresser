@@ -107,7 +107,7 @@ namespace Dresser.Gui.Components {
 					ImGui.GetWindowDrawList().AddImageRounded(image.GetWrapOrEmpty().Handle,pos,pos +  iconSize, Vector2.Zero, Vector2.One, ImGui.ColorConvertFloat4ToU32(colorize),iconSize.X * 0.13f);
 					ImGui.InvisibleButton($"##invisibleItemIcon##", iconSize);
 				} else if (emptySlot != null) {
-					var emptySlotInfo = PluginServices.ImageGuiCrop.GetPart((SlotEx)emptySlot);
+					var emptySlotInfo = PluginServices.ImageGuiCrop.GetPart(emptySlot.Value);
 
 					// TODO: smaller icons in their slot
 					// draw.AddImage(emptySlotInfo.Item1, slotPos, slotPos + slotSize, emptySlotInfo.Item2, emptySlotInfo.Item3);

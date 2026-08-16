@@ -1,16 +1,21 @@
 using Dispatch;
 
 using Dresser.Enums;
+using Dresser.Extensions;
+using Dresser.Interfaces;
+using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Models;
 
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 
 
@@ -137,41 +142,117 @@ namespace Dresser.Core {
 	}
 
 	public class MinifyBinder : DefaultSerializationBinder {
-		private readonly Dictionary<string, string> TypeMappings;
+		private readonly Dictionary<string, string> TypeToCode;
+    	private readonly Dictionary<string, Type> CodeToType;
 
 		public MinifyBinder() {
-			TypeMappings = new() {
+			TypeToCode = new() {
 				{typeof(Vector4).FullName!, "t-v4"},
 				{typeof(InventoryItem).FullName!, "t-ii"},
 				{typeof(InventoryItemSet).FullName!, "t-iis"},
-				{typeof(SlotEx).FullName!, "t-gps"},
-				{typeof(Dictionary<SlotEx, InventoryItem?>).FullName!, "t-d-gps-iin"},
+				{typeof(GlamourPlateSlot).FullName!, "t-gps"},
+				{typeof(SlotEx).FullName!, "t-sl"},
+				{typeof(Dictionary<GlamourPlateSlot, InventoryItem?>).FullName!, "t-d-gps-iin"},
+				{typeof(Dictionary<SlotEx, ISlotable?>).FullName!, "t-d-sl-isl"},
 				{typeof((InventoryItemOrder.OrderMethod, InventoryItemOrder.OrderDirection)).FullName!, "t-t-ordm-ordd"},
-
 			};
+			CodeToType = TypeToCode.ToDictionary(kv => kv.Value, kv => Type.GetType(kv.Key)!);
 		}
 
 		public override void BindToName(Type serializedType, out string? assemblyName, out string? typeName) {
-			if (TypeMappings.TryGetValue(serializedType.FullName!, out var customTypeName) && customTypeName != null) {
-				typeName = customTypeName;
-			} else {
-				base.BindToName(serializedType, out assemblyName, out typeName);
+			if (TypeToCode.TryGetValue(serializedType.FullName!, out var code)) {
+				typeName = code;
+				assemblyName = null;
+				return;
 			}
-
-			assemblyName = null;
+			base.BindToName(serializedType, out assemblyName, out typeName);
 		}
 
 
 		public override Type BindToType(string? assemblyName, string typeName) {
-			if (assemblyName != null && TypeMappings.TryGetValue(typeName, out var customTypeName) && customTypeName != null) {
-				var t = Type.GetType(customTypeName);
-				if (t != null)
-					return t;
-			}
-
-			return base.BindToType(assemblyName, typeName);
+			return CodeToType.TryGetValue(typeName, out var t) ? t : base.BindToType(assemblyName, typeName);
 		}
 	}
+	public class SlotableDictionaryConverter : JsonConverter<Dictionary<SlotEx, ISlotable?>> {
 
+		public override Dictionary<SlotEx, ISlotable?> ReadJson(JsonReader reader, Type objectType,
+				Dictionary<SlotEx, ISlotable?>? existingValue, bool hasExistingValue, JsonSerializer serializer) {
+			var jObject = JObject.Load(reader);
+
+			// The dictionary's own discriminator, e.g. "t-d-gps-iin" (legacy) or "t-d-sl-isl" (current)
+			var dictTypeAlias = jObject["$type"]?.Value<string>();
+			bool isLegacy = dictTypeAlias == "t-d-gps-iin";
+
+			var result = new Dictionary<SlotEx, ISlotable?>();
+
+			foreach (var prop in jObject.Properties()) {
+				if (prop.Name == "$type")
+					continue; // dictionary-level discriminator, not a slot entry
+
+				if (prop.Value.Type == JTokenType.Null) {
+					result[isLegacy ? MigrateSlot(prop.Name) : ParseSlotEx(prop.Name)] = null;
+					continue;
+				}
+
+				if (isLegacy) {
+					var legacyItem = prop.Value.ToObject<InventoryItem>(serializer);
+					result[MigrateSlot(prop.Name)] = legacyItem;
+				} else {
+					// current format: each value may itself carry $type if it's polymorphic
+					result[ParseSlotEx(prop.Name)] = ReadSlotable(prop.Value, serializer);
+				}
+			}
+			return result;
+		}
+
+		private static SlotEx MigrateOrParseSlot(string name) {
+			// try new-format parse first, fall back to legacy mapping
+			if (Enum.TryParse<SlotEx>(name, ignoreCase: true, out var result))
+				return result;
+			return MigrateSlot(name);
+		}
+		private static SlotEx ParseSlotEx(string name) {
+			// Try parsing the name
+			if (Enum.TryParse<SlotEx>(name, ignoreCase: true, out var result))
+				return result;
+
+			// and the uint as a fallback
+			if (uint.TryParse(name, out var numeric) && Enum.IsDefined(typeof(SlotEx), numeric))
+				return (SlotEx)numeric;
+
+			throw new JsonSerializationException($"Unable to parse '{name}' as {nameof(SlotEx)}.");
+		}
+		private static SlotEx MigrateSlot(string name) {
+			// Try parsing the name
+			if (Enum.TryParse<GlamourPlateSlot>(name, ignoreCase: true, out var result))
+				return result.ToSlotEx();
+
+			// and the uint as a fallback
+			if (uint.TryParse(name, out var numeric) && Enum.IsDefined(typeof(GlamourPlateSlot), numeric))
+				return ((GlamourPlateSlot)numeric).ToSlotEx();
+
+			throw new JsonSerializationException($"Unable to parse '{name}' as {nameof(SlotEx)}.");
+		}
+		private static ISlotable? ReadSlotable(JToken token, JsonSerializer serializer) {
+			if (token.Type == JTokenType.Null)
+				return null;
+
+			var typeAlias = token["$type"]?.Value<string>();
+			if (typeAlias == null)
+				throw new JsonSerializationException($"Missing $type for polymorphic ISlotable value: {token}");
+
+			// Reuse the same binder the serializer is configured with
+			var binder = serializer.SerializationBinder ?? new DefaultSerializationBinder();
+			var concreteType = binder.BindToType(null, typeAlias);
+
+			if (concreteType == null || !typeof(ISlotable).IsAssignableFrom(concreteType))
+				throw new JsonSerializationException($"Unresolvable or invalid ISlotable type alias '{typeAlias}'.");
+
+			return (ISlotable?)token.ToObject(concreteType, serializer);
+		}
+		public override void WriteJson(JsonWriter writer, Dictionary<SlotEx, ISlotable?>? value, JsonSerializer serializer) {
+			serializer.Serialize(writer, value, typeof(Dictionary<SlotEx, ISlotable?>)); // let default logic + binder handle it
+		}
+	}
 }
 

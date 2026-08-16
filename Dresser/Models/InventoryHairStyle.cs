@@ -14,9 +14,14 @@ using Lumina.Excel.Sheets;
 using Lumina.Extensions;
 
 namespace Dresser.Models {
-	public partial class InventoryHairStyle : IIconable, IColorable {
+	public partial class InventoryHairStyle : ISlotable, IColorable {
         public uint Index;
         public ushort Id;
+
+        public byte Color0;
+        public byte Color1;
+
+        [JsonIgnore]
         public uint Icon;
 
 
@@ -28,64 +33,62 @@ namespace Dresser.Models {
             }
             private set;
         }
+
+        public static InventoryHairStyle Zero => new(0, 0, 0);
+
 		[JsonConstructor]
         public InventoryHairStyle() {}
-        public InventoryHairStyle(uint index, uint icon, ushort customizeId) {
+
+
+        public InventoryHairStyle(uint index, uint icon, ushort customizeId, byte color1, byte color2) {
             Index = index;
             Id = customizeId;
             Icon = icon;
-
-
+            Color0 = color1;
+            Color1 = color2;
         }
-        // public InventoryHairStyle(HairMakeType baseHair) {
-        //     // Id = baseHair.RowId;
-        //     // Base = baseHair;
-        // }
+        public InventoryHairStyle(uint index, uint icon, ushort customizeId) : this(index, icon, customizeId, 0, 0) {}
 
+
+        // ISlotable methods
+        uint ISlotable.Id() => Id;
+        public ISlotable Clone() => new InventoryHairStyle(Index, Icon, Id);
+        public bool IsAppearanceDifferent(ISlotable? slotable2) {
+			if(slotable2 == null) return true;
+			if(slotable2 is not InventoryHairStyle item2) return true;
+			return (Id) != (item2?.Id ?? 0) || (Index) != (item2?.Index ?? 0) || (Icon) != (item2?.Icon ?? 0);
+        }
+
+        // IApplicable
+        public string? FormattedName() => $"Hair {Index}";
 
         // IColorable methods
-        IColor? IColorable.ColorSlot0() {
-            throw new System.NotImplementedException();
-        }
-
-        IColor? IColorable.ColorSlot1() {
-            throw new System.NotImplementedException();
-        }
-
-        public bool IsColorableSlot0()
-            => true;
-
-        public bool IsColorableSlot1()
-            => true;
+        public byte Color0Id() => Color0;
+        public byte Color1Id() => Color1;
+        public void Color0Id(byte value) => Color0 = value;
+        public void Color1Id(byte value) => Color1 = value;
+        IColor? IColorable.ColorSlot0() => throw new System.NotImplementedException();
+        IColor? IColorable.ColorSlot1() => throw new System.NotImplementedException();
+        public bool IsColorableSlot0() => true;
+        public bool IsColorableSlot1() => true;
 
         // IIconable methods
-        public uint IndexUint()
-            => Id;
-
-        public string? IndexString()
-            => null;
-
-        public uint IconId() {
-            throw new System.NotImplementedException();
-        }
-
-        public SlotEx? ToSlotEx() {
-            throw new System.NotImplementedException();
-        }
-
-        public bool IsFaddingInBrowser() {
-            throw new System.NotImplementedException();
-        }
-
-        public bool IsValidId() {
-            throw new System.NotImplementedException();
-        }
+        public uint IndexUint() => Id;
+        public string? IndexString() => null;
+        public uint IconId() => this.Icon;
+        public SlotEx? ToSlotEx() => SlotEx.HairStyle;
+        public bool IsFaddingInBrowser() => false;
+        public bool IsValidId() => Base != null && Id > 0;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
-            throw new NotImplementedException();
+            // TODO
+            isTooltipActive = false;
+            clickedMiddle = false;
+            clickedStain = false;
+            return false;
         }
 
         public void DrawIcon() {
-            throw new NotImplementedException();
+            // TODO
         }
 
 

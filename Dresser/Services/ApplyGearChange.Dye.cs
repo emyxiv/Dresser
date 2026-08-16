@@ -5,6 +5,7 @@ using Dresser.Logic;
 using Dresser.Models;
 using Dresser.Models.DyeHistory;
 using Dresser.Gui;
+using Dresser.Interfaces;
 
 namespace Dresser.Services {
 	public partial class ApplyGearChange {
@@ -46,14 +47,15 @@ namespace Dresser.Services {
 		/// <summary>Applies a dye to a specific slot/channel on a plate and refreshes the player appearance.</summary>
 		public void ApplyDye(ushort plateNumber, SlotEx slot, byte stain, ushort stainIndex, bool isUndoOrRedo = false) {
 			if (ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(plateNumber, out var plate)) {
-				var item = plate.GetSlot(slot);
-				if (item != null) {
-
-					switch (stainIndex) {
-						case 1: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain,  stain, isUndoOrRedo); item.Stain  = stain; break;
-						case 2: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain2, stain, isUndoOrRedo); item.Stain2 = stain; break;
+				var applicable = plate.GetSlot(slot);
+				if (applicable != null) {
+					if(applicable is InventoryItem item) {
+						switch (stainIndex) {
+							case 1: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain,  stain, isUndoOrRedo); item.Stain  = stain; break;
+							case 2: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain2, stain, isUndoOrRedo); item.Stain2 = stain; break;
+						}
 					}
-					ApplyItemAppearanceOnPlayerWithMods(item, slot);
+					ApplyItemAppearanceOnPlayerWithMods(applicable, slot);
 				}
 			}
 			CompileTodoTasks(ConfigurationManager.Config.SelectedCurrentPlate);
@@ -83,25 +85,27 @@ namespace Dresser.Services {
 			CompileTodoTasks(ConfigurationManager.Config.SelectedCurrentPlate);
 		}
 		/// <summary>Swaps dye channels on a single item and updates its appearance on the player.</summary>
-		private void SwapDyeCurrentPlateForItem(InventoryItem item, SlotEx slot) {
-			var s1 = item.Stain;
-			var s2 = item.Stain2;
-			if (s1 == s2) return;
-			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 1, item.Stain, s2);
-			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 2, item.Stain2, s1);
-			item.Stain = s2;
-			item.Stain2 = s1;
+		private void SwapDyeCurrentPlateForItem(ISlotable slotable, SlotEx slot) {
+			if(slotable is IColorable item) {
+				var s1 = item.Color0Id();
+				var s2 = item.Color1Id();
+				if (s1 == s2) return;
+				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 1, item.Color0Id(), s2);
+				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 2, item.Color1Id(), s1);
+				item.Color0Id(s2);
+				item.Color1Id(s1);
+			}
 
 			// change appearance for item
-			ApplyItemAppearanceOnPlayerWithMods(item, slot);
+			ApplyItemAppearanceOnPlayerWithMods(slotable, slot);
 		}
 
 		/// <summary>Applies the dyes of the currently selected slot to all items on the plate.</summary>
 		public void DyeAllWithCurrentSelectedSlot() {
 			if (!ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var plate)) return;
 			var itemModel = plate.GetSlot(ConfigurationManager.Config.CurrentGearSelectedSlot);
-			if (itemModel == null) return;
-			DyeAllWith(itemModel.Stain, itemModel.Stain2);
+			if (itemModel == null || itemModel is not InventoryItem item) return; //
+			DyeAllWith(item.Stain, item.Stain2);
 		}
 		/// <summary>Removes dyes from all items on the current plate.</summary>
 		public void DyeAllWithNone() {
@@ -113,8 +117,9 @@ namespace Dresser.Services {
 		/// <summary>Sets both dye channels on every dyeable item in the current plate and updates appearances.</summary>
 		private void DyeAllWith(byte stain1, byte stain2) {
 			if (!ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var plate)) return;
-			foreach ((var slot, var item) in plate.Items) {
-				if (item == null) continue;
+			foreach ((var slot, var slotable) in plate.Items) {
+				if (slotable == null) continue;
+				if (slotable is not InventoryItem item) continue;
 				if (!item.Item.IsDyeable1()) continue;
 				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 1, item.Stain, stain1);
 				item.Stain  = stain1;
@@ -131,29 +136,29 @@ namespace Dresser.Services {
 		public void DyeWithNone() {
 			if (!ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var plate)) return;
 			var item = plate.GetSlot(ConfigurationManager.Config.CurrentGearSelectedSlot);
-			if (item == null) return;
-			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, 1, item.Stain, 0);
-			item.Stain = 0;
-			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, 2, item.Stain2, 0);
-			item.Stain2 = 0;
+			if (item == null || item is not IColorable colorable) return;
+			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, 1, colorable.Color0Id(), 0);
+			colorable.Color0Id(0);
+			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, 2, colorable.Color1Id(), 0);
+			colorable.Color1Id(0);
 			ApplyItemAppearanceOnPlayerWithMods(item, ConfigurationManager.Config.CurrentGearSelectedSlot);
 			CompileTodoTasks(ConfigurationManager.Config.SelectedCurrentPlate);
 		}
 		/// <summary>Updates the dye picker state for a newly selected item, optionally carrying over previous dyes.</summary>
-		public void DyePickerRefreshNewItem(InventoryItem? item, bool applyPreviousDyesToNewItem = false) {
+		public void DyePickerRefreshNewItem(IColorable? item, bool applyPreviousDyesToNewItem = false) {
 			if (applyPreviousDyesToNewItem && ConfigurationManager.Config.DyePickerKeepApplyOnNewItem) {
 				foreach ((var dyeIndex, var currentDye) in DyePicker.CurrentDyeList) {
 					if (currentDye == null || item == null) continue;
 
 					switch (dyeIndex) {
-						case 1: item.Stain = currentDye.Value; break;
-						case 2: item.Stain2 = currentDye.Value; break;
+						case 1: item.Color0Id(currentDye.Value); break;
+						case 2: item.Color1Id(currentDye.Value); break;
 					}
 				}
 			}
 			DyePicker.CurrentItem = item;
-			if (item?.Item.Base.DyeCount < DyePicker.DyeIndex) DyePicker.DyeIndex = item?.Item.Base.DyeCount ?? 1;
-			if (item?.Item.Base.DyeCount > 0 && DyePicker.DyeIndex == 0) DyePicker.DyeIndex = 1;
+			if (item?.ColorCount() < DyePicker.DyeIndex) DyePicker.DyeIndex = item?.ColorCount() ?? 1;
+			if (item?.ColorCount() > 0 && DyePicker.DyeIndex == 0) DyePicker.DyeIndex = 1;
 
 		}
 	}

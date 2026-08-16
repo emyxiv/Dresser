@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Logic.Ipc.Glamourer;
 using Dresser.Models;
@@ -45,15 +46,15 @@ namespace Dresser.Services.Ipc {
             PluginLog.Debug($"Created design from itemSet with identifier {design["Identifier"]}");
             Design.SerializeEquipment(ref design, itemSet);
             if (itemSet.HasModdedItem()) {
-                var mods = itemSet.Items.Values.DistinctBy(f=>f?.ModDirectory).Select(i => {
-                    if(i == null || !i.IsModded()) return null;
+                var mods = itemSet.Items.Values.DistinctBy(f=>(f as IModdable)?.ModDirectory()).Select(s => {
+                    if(s == null || s is not IModdable i || !i.IsModded()) return null;
                     var settings = PluginServices.Penumbra.GetCurrentSettingsForMod(i);
                     if(settings == null) return null;
                     var jObjectSettings = JObject.FromObject(settings.Value.Options);
 
                     return new JObject {
-                        ["Name"] =  i.ModName,
-                        ["Directory"] =  i.ModDirectory,
+                        ["Name"] =  i.ModName(),
+                        ["Directory"] =  i.ModDirectory(),
                         ["Enabled"] =  true,
                         ["Priority"] =  0,
                         ["Settings"] =  jObjectSettings,

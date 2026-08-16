@@ -5,6 +5,7 @@ using CriticalCommonLib.Enums;
 
 using Dresser.Enums;
 using Dresser.Interop;
+using Dresser.Interop.Agents;
 using Dresser.Models;
 
 
@@ -12,7 +13,7 @@ namespace Dresser.Services {
 	internal partial class Storage {
 
 		public const int PlateNumber = Offsets.TotalPlates;
-		public Dictionary<SlotEx, FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData> SlotMirageItems = new();
+		public Dictionary<GlamourPlateSlot, FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData> SlotMirageItems = new();
 		public FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData.GlamourPlate[]? Pages = null;
 		public FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData.GlamourPlate? DisplayPage = null;
 

@@ -3,8 +3,12 @@ using CriticalCommonLib.Models;
 
 using Dresser.Enums;
 using Dresser.Extensions;
+using Dresser.Interfaces;
+using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Services;
+
+using Newtonsoft.Json;
 
 using System;
 using System.Collections.Generic;
@@ -16,33 +20,46 @@ using InventoryItem = Dresser.Models.InventoryItem;
 
 namespace Dresser.Models {
 	public struct InventoryItemSet {
-		public Dictionary<SlotEx, InventoryItem?> Items;
+		[JsonProperty (ItemTypeNameHandling = TypeNameHandling.Auto)]
+		[JsonConverter(typeof(SlotableDictionaryConverter))]
+		public Dictionary<SlotEx, ISlotable?> Items;
 		public InventoryItemSet() {
 			Items = new();
 			EmptyAllItemsToNull();
 		}
-		public InventoryItemSet(Dictionary<SlotEx, InventoryItem?> items) {
+		public InventoryItemSet(Dictionary<SlotEx, ISlotable?> items) {
 			Items = items;
 		}
-		public InventoryItemSet(SlotEx slot, InventoryItem item) {
-			Items = new Dictionary<SlotEx, InventoryItem?> { { slot, item } };
+		public InventoryItemSet(SlotEx slot, ISlotable item) {
+			Items = new Dictionary<SlotEx, ISlotable?> { { slot, item } };
 		}
 		public InventoryItemSet Copy() {
 			return new InventoryItemSet(Items.ToDictionary(kvp => kvp.Key, kvp => kvp.Value?.Copy()));
 		}
-		public static explicit operator InventoryItemSet(FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData.GlamourPlate a) {
-			Dictionary<SlotEx, InventoryItem?> dictionary = new();
-			var array = a.Items.ToArray();
+		public static explicit operator InventoryItemSet(FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMiragePrismMiragePlateData.GlamourPlate glamourPlate) {
+			Dictionary<SlotEx, ISlotable?> dictionary = new();
+			var array = glamourPlate.Items.ToArray();
 			for (int i = 0; i < array.Length; i++) {
-				dictionary.Add((SlotEx)i, InventoryItem.New(array[i].ItemId, array[i].StainIds[0], array[i].StainIds[1]));
+				var slotEx = ((GlamourPlateSlot)i).ToSlotEx();
+				dictionary.Add(slotEx, InventoryItem.New(array[i].ItemId, array[i].StainIds[0], array[i].StainIds[1]));
 			}
 			return new InventoryItemSet(dictionary);
 		}
 
-		public void SetSlot(SlotEx slot, InventoryItem? item)
+		public void SetSlot(SlotEx slot, ISlotable? item)
 			=> Items[slot] = item;
-		public InventoryItem? GetSlot(SlotEx slot) {
+		public ISlotable? GetSlot(SlotEx slot) {
 			return Items.GetValueOrDefault(slot);
+		}
+		public IModdable? GetSlotModdable(SlotEx slot) {
+			var slotable = Items.GetValueOrDefault(slot);
+			if(slotable is not IModdable moddable) return null;
+			return moddable;
+		}
+		public IColorable? GetSlotColorable(SlotEx slot) {
+			var slotable = Items.GetValueOrDefault(slot);
+			if(slotable is not IColorable colorable) return null;
+			return colorable;
 		}
 		public void RemoveSlot(SlotEx slot)
 			=> Items.Remove(slot);
@@ -54,7 +71,7 @@ namespace Dresser.Models {
 				//   - null
 				//   - ItemId == 0
 				if (Items.TryGetValue(g, out var item)) {
-					if (item == null || item.ItemId == 0) {
+					if (item == null || !item.IsValidId()) {
 						//this.Items.Remove(g); // here we use remove method
 						Items[g] = null; // here we make it null
 					}
@@ -94,7 +111,7 @@ namespace Dresser.Models {
 		}
 		public void EmptyAllItemsToNull() {
 			foreach((var key, var item) in Items)
-				Items[key] = new();
+				Items[key] = key.ToZeroItem();
 		}
 		public void UpdateSourcesForOwnedItems() {
 			var set = this;
@@ -105,9 +122,10 @@ namespace Dresser.Models {
 
 					if (!(ownedItems?.Count() > 0)) return;
 
-					foreach ((var slot, var item) in set.Items) {
-						if (item == null) continue;
-						if (item.IsModded()) continue;
+					foreach ((var slot, var slotable) in set.Items) {
+						if (slotable == null) continue;
+						if (slotable is not InventoryItem item) continue;
+						if (item is IModdable moddable && moddable.IsModded()) continue;
 
 						var foundMatchingItem = ownedItems.Where(i => i.ItemId == item.ItemId && i.Stain == item.Stain && i.Stain2 == item.Stain2);
 						if (!foundMatchingItem.Any())
@@ -139,8 +157,9 @@ namespace Dresser.Models {
 			var list = new List<InventoryItem>();
 			var ownedItems = PluginServices.AllaganTools.GetItemsLocalCharsRetainers(true).SelectMany(c => c.Value).Where(i=>i.SortedCategory == InventoryCategory.Armoire || i.SortedCategory == InventoryCategory.GlamourChest);
 
-			foreach ((var slot, var item) in Items) {
-				if (item == null) continue;
+			foreach ((var slot, var slotable) in Items) {
+				if (slotable == null) continue;
+				if (slotable is not InventoryItem item) continue;
 				var foundMatchingItem = ownedItems.Where(i => i.ItemId == item.ItemId && i.Stain == item.Stain && i.Stain2 == item.Stain2);
 				if (!foundMatchingItem.Any())
 					foundMatchingItem = ownedItems.Where(i => i.ItemId == item.ItemId && i.Stain == item.Stain);
@@ -159,7 +178,7 @@ namespace Dresser.Models {
 					list.Add(item.GetDyesInInventories(2).First());
 				}
 				if(!foundMatchingItem.Any()) {
-					list.Add(item.Clone());
+					list.Add(item.Clone() as InventoryItem);
 					if (item.Item.IsDyeable1() && item.Stain != 0) // also add needed dye in the list
 						list.Add(item.GetDyesInInventories(1).First());
 					if (item.Item.IsDyeable2() && item.Stain2 != 0) // also add needed dye in the list
@@ -189,11 +208,11 @@ namespace Dresser.Models {
 		}
 
 		public readonly bool HasModdedItem()
-			=> Items.Any(i => i.Value?.IsModded() ?? false );
+			=> Items.Any(i => i.Value is IModdable m && m.IsModded());
 		public readonly bool HasMod((string Path, string Name)? mod)
-			=> Items.Any(i => i.Value?.IsMod(mod) ?? false);
+			=> Items.Any(i => i.Value is IModdable m && m.IsMod(mod));
 		public readonly IEnumerable<(string Path, string Name)?> Mods() {
-			return Items.Where(i => i.Value?.IsModded() ?? false).Select(i => i.Value?.GetMod()).Distinct();
+			return Items.Where(i => i.Value is IModdable m && m.IsModded()).Select(i => (i.Value as IModdable)?.GetMod()).Distinct();
 		}
 		public readonly void ApplyAppearance() {
 			var character = PluginServices.Context.LocalPlayer;
@@ -207,7 +226,7 @@ namespace Dresser.Models {
 			string ret = "Plate contents:";
 
 			foreach ((var s, var i) in Items) {
-				ret += $"\n{i?.FormattedName ?? "Unknown item"} {i?.ItemId}";
+				ret += $"\n{i?.FormattedName() ?? "Unknown item"} {i?.Id()}";
 			}
 			return ret;
 		}

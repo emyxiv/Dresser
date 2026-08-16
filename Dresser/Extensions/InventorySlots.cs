@@ -1,6 +1,7 @@
 using CriticalCommonLib.Extensions;
 
 using Dresser.Enums;
+using Dresser.Interfaces;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Models;
@@ -187,6 +188,13 @@ namespace Dresser.Extensions {
 		}
 		public static bool IsNotGlamourPlateSlotAble(this SlotEx slot) {
 			return slot == SlotEx.Glasses || slot == SlotEx.HairStyle;
+		}
+		public static ISlotable ToZeroItem(this SlotEx slot) {
+			return slot switch {
+				SlotEx.Glasses => InventoryGlasses.Zero,
+				SlotEx.HairStyle => InventoryHairStyle.Zero,
+				_ => InventoryItem.Zero,
+			};
 		}
 
 	}

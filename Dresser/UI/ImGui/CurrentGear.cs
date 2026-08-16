@@ -331,7 +331,9 @@ public partial class CurrentGear : Window, IDisposable {
 				bool iconClicked = false;
 				bool clickedMiddle = false;
 				bool clickedStain = false;
-				if (item != null)
+				if (item == null)
+					item = slot.ToZeroItem();
+
 					iconClicked = item.DrawIcon(ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, slot, ContextMenuCurrent);
 
 				if (isHovered)
@@ -478,7 +480,7 @@ public partial class CurrentGear : Window, IDisposable {
 			}
 		}
 	}
-	public static InventoryItem? SelectedInventoryItem() {
+	public static IApplicable? SelectedInventoryItem() {
 		if(GearBrowser.SelectedSlot != null && ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var set)) {
 			return set.GetSlot((SlotEx)GearBrowser.SelectedSlot);
 		}

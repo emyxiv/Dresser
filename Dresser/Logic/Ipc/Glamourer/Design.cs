@@ -47,10 +47,11 @@ public static class Design {
 		//	set.SetSlot(SlotEx.MainHand,new(CriticalCommonLib.Enums.InventoryType.Bag0,Service.ExcelCache.AllItems.First(i => i.Value.CanBeEquipedByPlayedJob()).Value.RowId));
 		//}
 
-		foreach ((var slot, var item) in set.Items) {
-			if (item == null) continue; // if null, leave empty to let it be filled with empty + not apply
+		foreach ((var slot, var slotable) in set.Items) {
+			if (slotable == null) continue; // if null, leave empty to let it be filled with empty + not apply
 			if (slot == SlotEx.OffHand && overwritesOffhand) continue;
 			if (slot.IsNotGlamourPlateSlotAble()) continue;
+			if (slotable is not InventoryItem item) continue;
 
 			// if item id == 0, make it empty and apply
 			// else display the item

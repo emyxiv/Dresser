@@ -6,6 +6,7 @@
 using CriticalCommonLib.Enums;
 
 using Dresser.Enums;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Models;
 
@@ -22,13 +23,14 @@ namespace Dresser.Services {
 		/// thread before invoking the callback. For non-modded items, cleans up any previous mod in the
 		/// slot and invokes the callback directly.
 		/// </summary>
-		private void PrepareModsAndDo(InventoryItem item, SlotEx slot, Action<InventoryItem, SlotEx>? callback = null) {
-			if (item.Container == (InventoryType)Storage.InventoryTypeExtra.ModdedItems && item.IsModded() && PluginServices.Penumbra.GetEnabledState()) {
-				PluginLog.Verbose($"applying modded item: {item.FormattedName} => {item.ModName}");
+		private void PrepareModsAndDo(IApplicable item, SlotEx slot, Action<IApplicable, SlotEx>? callback = null) {
+			if (item is IModdable moddedItem && PluginServices.Penumbra.GetEnabledState() && moddedItem.IsModdedVerified()) {
+
+				PluginLog.Verbose($"applying modded item: {moddedItem.FormattedName()} => {moddedItem.ModName()}");
 
 				Task.Run(delegate {
-					PluginLog.Verbose($"Executing modded item in Penumbra: {item.FormattedName} => {item.ModName}");
-					ConfigureModInPenumbra(item, slot, callback);
+					PluginLog.Verbose($"Executing modded item in Penumbra: {moddedItem.FormattedName} => {moddedItem.ModName()}");
+					ConfigureModInPenumbra(moddedItem, slot, callback);
 				});
 
 			} else {
@@ -44,8 +46,8 @@ namespace Dresser.Services {
 		private void PrepareMods(InventoryItemSet set) {
 			Task.Run(delegate {
 				foreach ((var slot, var item) in set.Items) {
-					if (item?.Container == (InventoryType)Storage.InventoryTypeExtra.ModdedItems && item.IsModded() && PluginServices.Penumbra.GetEnabledState()) {
-						ConfigureModInPenumbra(item, slot);
+					if (item is IModdable moddable && moddable.IsModdedVerified() && PluginServices.Penumbra.GetEnabledState()) {
+						ConfigureModInPenumbra(moddable, slot);
 					}
 				}
 			}).Wait();
@@ -55,7 +57,8 @@ namespace Dresser.Services {
 		/// Configures temporary mod settings in Penumbra for a single modded item.
 		/// Cleans up the previous mod in the slot first, then enables the new mod.
 		/// </summary>
-		private void ConfigureModInPenumbra(InventoryItem item, SlotEx slot, Action<InventoryItem, SlotEx>? callback = null) {
+		private void ConfigureModInPenumbra(IModdable moddable, SlotEx slot, Action<InventoryItem, SlotEx>? callback = null) {
+			if(moddable is not InventoryItem item) return;
 			CleanupMod(slot, CurrentPreviousModdedItem);
 			if (PluginServices.Context.PenumbraState) {
 				var result = PluginServices.Penumbra.SetTemporaryModSettings(item);
@@ -70,7 +73,7 @@ namespace Dresser.Services {
 		/// Removes the previous mod from Penumbra if it is no longer used by any item in the current plate.
 		/// This avoids removing a mod that is still needed by another slot.
 		/// </summary>
-		private void CleanupMod(SlotEx slot, InventoryItem? item) {
+		private void CleanupMod(SlotEx slot, IModdable? item) {
 			if (!PluginServices.Context.PenumbraState) return;
 			if (item == null) return;
 
@@ -88,7 +91,7 @@ namespace Dresser.Services {
 		}
 
 		/// <summary>Removes a single item's temporary mod settings from Penumbra.</summary>
-		private void RemoveModFromPenumbra(InventoryItem item) {
+		private void RemoveModFromPenumbra(IModdable item) {
 			if (!PluginServices.Context.PenumbraState) return;
 			if (!item.IsModded()) return;
 			if (PluginServices.Penumbra.RemoveTemporaryModSettings(item)) {

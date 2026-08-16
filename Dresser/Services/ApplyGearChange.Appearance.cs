@@ -8,6 +8,7 @@ using CriticalCommonLib.Enums;
 
 using Dresser.Enums;
 using Dresser.Extensions;
+using Dresser.Interfaces;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Models;
@@ -67,11 +68,13 @@ namespace Dresser.Services {
 			PluginLog.Verbose($"Execute apply item {item.Item.NameString} {item.Item.RowId}");
 
 			var clonedItem = item.Clone();
-			DyePickerRefreshNewItem(clonedItem, true);
+
+
+			DyePickerRefreshNewItem(clonedItem is IColorable c ? c : null, true);
 
 			var slot = ConfigurationManager.Config.CurrentGearSelectedSlot;
 			if(isGlamourSet) {
-				var slot2 = clonedItem.Item.ToSlotEx();
+				var slot2 = clonedItem.ToSlotEx();
 				if(slot2 != null) {
 					slot = slot2.Value;
 				}
@@ -81,7 +84,7 @@ namespace Dresser.Services {
 				plate = new();
 				ConfigurationManager.Config.PendingPlateItemsCurrentChar[ConfigurationManager.Config.SelectedCurrentPlate] = plate;
 			}
-			CurrentPreviousModdedItem = plate.GetSlot(slot);
+			CurrentPreviousModdedItem = plate.GetSlotModdable(slot);
 			plate.SetSlot(slot, clonedItem);
 
 			PrepareModsAndDo(clonedItem, slot, ApplyItemAppearanceOnPlayer);
@@ -91,20 +94,23 @@ namespace Dresser.Services {
 		/// <summary>
 		/// Applies a single item's appearance on the player via Glamourer, handling mods first if needed.
 		/// </summary>
-		public void ApplyItemAppearanceOnPlayerWithMods(InventoryItem item, SlotEx slot)
+		public void ApplyItemAppearanceOnPlayerWithMods(IApplicable item, SlotEx slot)
 			=> PrepareModsAndDo(item, slot, ApplyItemAppearanceOnPlayer);
 
 		/// <summary>
 		/// Applies a single item's appearance on the local player character via Glamourer.
 		/// Also ensures head visibility is toggled on when equipping a head piece.
 		/// </summary>
-		public void ApplyItemAppearanceOnPlayer(InventoryItem item, SlotEx slot) {
+		public void ApplyItemAppearanceOnPlayer(IApplicable applicable, SlotEx slot) {
 			var character = PluginServices.Context.LocalPlayer;
 			if (character == null) return;
-			PluginServices.Glamourer.SetItem(character, item, slot);
-			if (slot == SlotEx.Head && !ConfigurationManager.Config.CurrentGearDisplayHat) {
-				ConfigurationManager.Config.CurrentGearDisplayHat = true;
-				PluginServices.Context.LocalPlayer?.SetHatVisibility();
+
+			if(applicable is InventoryItem item) {
+				PluginServices.Glamourer.SetItem(character, item, slot);
+				if (slot == SlotEx.Head && !ConfigurationManager.Config.CurrentGearDisplayHat) {
+					ConfigurationManager.Config.CurrentGearDisplayHat = true;
+					PluginServices.Context.LocalPlayer?.SetHatVisibility();
+				}
 			}
 		}
 
@@ -112,7 +118,7 @@ namespace Dresser.Services {
 		/// Applies all items in an InventoryItemSet on the player, preparing mods for any modded items first.
 		/// </summary>
 		private void ApplyItemsAppearancesOnPlayer(InventoryItemSet set) {
-			var mods = set.Items.Where(i => i.Value?.IsModded() ?? false).DistinctBy(i => i.Value?.GetMod()).Select(i => i.Value?.GetMod());
+			var mods = set.Items.Where(i => i.Value?.IsModdableAndModded() ?? false).DistinctBy(i => (i.Value as IModdable)?.GetMod()).Select(i => (i.Value as IModdable)?.GetMod());
 			if (mods.Any()) {
 				PrepareMods(set);
 			}
@@ -130,7 +136,10 @@ namespace Dresser.Services {
 			Plugin.GetInstance().GearBrowser.SwitchToClothesMode();
 			GearBrowser.SelectedSlot = slot;
 			ConfigurationManager.Config.CurrentGearSelectedSlot = slot;
-			DyePicker.SetSelection(GetCurrentPlateItem(slot));
+			var slotable = GetCurrentPlateItem(slot);
+			if(slotable is InventoryItem colorable) { // todo, make ite colorable for hair
+				DyePicker.SetSelection(colorable);
+			}
 			GearBrowser.RecomputeItems();
 		}
 
@@ -146,21 +155,27 @@ namespace Dresser.Services {
 		/// </summary>
 		public void ExecuteCurrentItem(SlotEx slot) {
 			SelectCurrentSlot(slot);
-			DyePickerRefreshNewItem(GetCurrentPlateItem(slot));
+			var slotable = GetCurrentPlateItem(slot);
+			if(slotable is IColorable colorable) {
+				DyePickerRefreshNewItem(colorable);
+			}
 			OpenBrowserAndUncollapse();
 		}
 
 		/// <summary>
 		/// Removes an item from the current plate slot and shows an empty appearance on the player.
 		/// </summary>
-		public void ExecuteCurrentContextRemoveItem(InventoryItem item, SlotEx? slot) {
+		public void ExecuteCurrentContextRemoveItem(IApplicable item, SlotEx? slot) {
 			if (slot == null) return;
-			if (item.ItemId == 0) return;
-			CurrentPreviousModdedItem = GetCurrentPlateItem(slot.Value);
+			if (!item.IsValidId()) return;
+			var slotable = GetCurrentPlateItem(slot.Value);
+			if(slotable is IModdable moddable) {
+				CurrentPreviousModdedItem = moddable;
+			}
 			GetCurrentPlate()?.RemoveSlot(slot.Value);
 
 			CleanupMod(slot.Value, CurrentPreviousModdedItem);
-			ApplyItemAppearanceOnPlayer(InventoryItem.Zero, slot.Value);
+			ApplyItemAppearanceOnPlayer(slot.Value.ToZeroItem(), slot.Value);
 		}
 
 
@@ -217,7 +232,7 @@ namespace Dresser.Services {
 		public void UnApplyCurrentPendingPlateAppearance() {
 			if (ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var currentPlate)) {
 				foreach ((var key, var item) in currentPlate.Items) {
-					if (item != null && item.IsModded()) PluginServices.Penumbra.CleanDresserApplyMod(item);
+					if (item != null && item is IModdable moddable && moddable.IsModded()) PluginServices.Penumbra.CleanDresserApplyMod(moddable);
 				}
 			}
 		}
@@ -251,7 +266,7 @@ namespace Dresser.Services {
 			if (currentPlate.HasValue) {
 				var SlotsEx = Enum.GetValues<SlotEx>().Cast<SlotEx>();
 				foreach (var g in SlotsEx) {
-					if (currentPlate.Value.Items.TryGetValue(g, out var i) && (i?.ItemId ?? 0) != 0) {
+					if (currentPlate.Value.Items.TryGetValue(g, out var i) && (i?.Id() ?? 0) != 0) {
 						// slot is equipped, no change needed
 					} else {
 						if (ConfigurationManager.Config.CurrentGearDisplayGear) {
@@ -259,7 +274,7 @@ namespace Dresser.Services {
 							set.SetSlot(g, BackedUpItems?.GetSlot(g));
 						} else {
 							// show naked
-							set.SetSlot(g, InventoryItem.Zero);
+							set.SetSlot(g, g.ToZeroItem());
 						}
 					}
 				}

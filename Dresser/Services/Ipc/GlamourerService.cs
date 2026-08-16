@@ -129,7 +129,7 @@ namespace Dresser.Services.Ipc {
 					);
 
 				if (slot == SlotEx.OffHand) {
-					var fifif = set.GetSlot(SlotEx.MainHand);
+					var fifif = set.GetSlot(SlotEx.MainHand) as InventoryItem;
 					if (fifif != null && !EquipItem.FromOffhand(fifif.Item.Base).Type.AllowsNothing()) {
 						continue;
 					}
@@ -142,7 +142,7 @@ namespace Dresser.Services.Ipc {
 			if (ConfigurationManager.Config.EnableVerboseGlamourerIpc) {
 				PluginLog.Debug($"Executed Glamourer GetSet, generated set:");
 				foreach((var slot, var item) in set.Items) {
-					PluginLog.Debug($"{slot} : {item?.ItemId ?? 0} : {item?.FormattedName ?? "null"}");
+					PluginLog.Debug($"{slot} : {item?.Id() ?? 0} : {item?.FormattedName() ?? "null"}");
 				}
 			}
 			return set;
@@ -229,16 +229,16 @@ namespace Dresser.Services.Ipc {
 				foreach (var slot in SlotsEnumExtensions.SlotsExGlamourPlateSlotAble())
 				{
 					if(!EnableWeaponsApply) if(slot is SlotEx.MainHand or SlotEx.OffHand) continue;
-					var item = set.GetSlot(slot);
+					var slotable = set.GetSlot(slot);
 
-					if (item == null || item.ItemId == 0)
+					if (slotable == null || !slotable.IsValidId())
 					{
 						// some logic for now we make it all 0
 						// todo    change null and 0 to nakey/display
 						if (ConfigurationManager.Config.CurrentGearDisplayGear)
 						{
 
-							item = backedUpItems?.GetSlot(slot) ?? InventoryItem.Zero;
+							slotable = backedUpItems?.GetSlot(slot) ?? slot.ToZeroItem();
 
 
 							// var ofdsf = (backedUpItems?.Items.Select(p => p.Value?.ItemId ?? 0) ?? new List<uint>());
@@ -248,11 +248,14 @@ namespace Dresser.Services.Ipc {
 						}
 						else
 						{
-							item = InventoryItem.Zero;
+							slotable = slot.ToZeroItem();
 
 						}
 
 					}
+
+					if(slotable is not InventoryItem item) continue;
+					// todo, add glasses and hair
 
 
 					var customeItemIdsForItem = Design.FromInventoryItem(item.Item.Base, slot);

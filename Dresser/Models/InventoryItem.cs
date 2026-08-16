@@ -29,7 +29,7 @@ using InventoryCategory = CriticalCommonLib.Models.InventoryCategory;
 using Dresser.Gui.Components;
 
 namespace Dresser.Models {
-	public partial class InventoryItem : CriticalInventoryItem, IIconable, IColorable, ITaggable {
+	public partial class InventoryItem : CriticalInventoryItem, IModdable, IColorable, ITaggable {
 
 		public string? ModName = null;
 		public string? ModDirectory = null;
@@ -123,7 +123,7 @@ namespace Dresser.Models {
 				ModWebsite = item.ModWebsite,
 			};
 		}
-		public InventoryItem Clone() => this.Copy();
+		public ISlotable Clone() => this.Copy();
 		public static InventoryItem Zero => new InventoryItem();
 
 		public void Clear() {
@@ -261,8 +261,11 @@ namespace Dresser.Models {
 			return returnVal;
 		}
 
-		public bool IsAppearanceDifferent(InventoryItem? item2)
-			=> (ItemId) != (item2?.ItemId ?? 0) || (Stain) != (item2?.Stain ?? 0);
+		public bool IsAppearanceDifferent(ISlotable? slotable2) {
+			if(slotable2 == null) return true;
+			if(slotable2 is not InventoryItem item2) return true;
+			return (ItemId) != (item2?.ItemId ?? 0) || (Stain) != (item2?.Stain ?? 0) || (Stain2) != (item2?.Stain2 ?? 0);
+		}
 		public bool IsInFilterLevelRanges() {
 			var elmin = (int)ConfigurationManager.Config.filterEquipLevel.X;
 			var elmax = (int)ConfigurationManager.Config.filterEquipLevel.Y;
@@ -319,57 +322,46 @@ namespace Dresser.Models {
 		public DateTime? ModImportTime()
 			=> this.ModDirectory == null ? null : PluginServices.Penumbra.GetModImportDateCached(this.ModDirectory);
 
-		public uint IndexUint() {
-			return ItemId;
-		}
 
-		public string? IndexString() {
-			return ModDirectory;
-		}
-
+		// ISlotable methods
+        public uint Id() => this.ItemId;
+        // IApplicable
+        string? IApplicable.FormattedName() => FormattedName;
+        // IColorable methods
+        public byte Color0Id() => Stain;
+        public byte Color1Id() => Stain2;
+        public void Color0Id(byte value) => Stain = value;
+        public void Color1Id(byte value) => Stain2 = value;
 		IColor? IColorable.ColorSlot0() {
 			var stainEntry = this.StainEntry;
 			if(stainEntry == null) return null;
 			return new ItemColor(stainEntry.Value);
 		}
-
 		IColor? IColorable.ColorSlot1() {
 			var stainEntry = this.Stain2Entry;
 			if(stainEntry == null) return null;
 			return new ItemColor(stainEntry.Value);
 		}
+		public bool IsColorableSlot0() => this.Item.IsDyeable1();
+		public bool IsColorableSlot1() => this.Item.IsDyeable2();
 
-		public bool IsColorableSlot0() {
-			return this.Item.IsDyeable1();
-		}
 
-		public bool IsColorableSlot1() {
-			return this.Item.IsDyeable2();
-		}
+		// IModdable interface
+        public bool IsModdedVerified()
+			=> this.Container == (InventoryType)Storage.InventoryTypeExtra.ModdedItems && this.IsModded();
+        string? IModdable.ModName() => ModName;
+        string? IModdable.ModDirectory() => ModDirectory;
+		string? IModdable.ModIconPath() => ModIconPath;
+        string? IModdable.ModModelPath() => ModModelPath;
+        string? IModdable.ModAuthor() => ModAuthor;
 
-		public uint IconId() {
-			return Item.Icon;
-		}
-
-		public SlotEx? ToSlotEx() {
-			return Item.ToSlotEx();
-		}
-
-		public bool IsFaddingInBrowser() {
-			return IsFadedInBrowser();
-		}
-
-		public bool IsValidId() {
-			return ItemId != 0;
-		}
-
-		public HashSet<Tag> Tags()
-			=> this.Item.Tags();
-		public bool DrawTags(bool leadLineBreak, bool interactive, out Tag? clickedTag, string extraLabel)
-			=> TagList.DrawTags(this, leadLineBreak, interactive, out clickedTag, extraLabel);
-		public void DrawTags()
-			=> TagList.DrawTags(this);
-
+        // IIconable methods
+		public uint IndexUint() => ItemId;
+		public string? IndexString() => ModDirectory;
+		public uint IconId() => Item.Icon;
+		public SlotEx? ToSlotEx() => Item.ToSlotEx();
+		public bool IsFaddingInBrowser() => IsFadedInBrowser();
+		public bool IsValidId() => ItemId != 0;
 		private static ItemIcon? _itemIcon = null;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
 			_itemIcon ??= new();

@@ -42,9 +42,12 @@ namespace Dresser.Models {
 				return false;
 			if (ReferenceEquals(this, obj))
 				return true;
-			var obj2 = (BrowserIndex)obj;
-			return ItemId.Equals(obj2.ItemId)
-			   && ModPath.Equals(obj2.ModPath);
+			if(obj is IIconable iconable) {
+				var obj2 = iconable.ToBrowserIndex();
+				return ItemId.Equals(obj2.ItemId)
+					&& ModPath.Equals(obj2.ModPath);
+			}
+			return false;
 		}
 
 		public override string ToString() {

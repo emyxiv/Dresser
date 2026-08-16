@@ -4,6 +4,7 @@
 /// "todo" tasks (items not yet owned) for each plate.
 
 using Dresser.Enums;
+using Dresser.Interfaces;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Models;
@@ -28,8 +29,12 @@ namespace Dresser.Services {
 		}
 
 		/// <summary>Returns the item in a specific slot of the current plate, or null.</summary>
-		public InventoryItem? GetCurrentPlateItem(SlotEx slot) {
+		public ISlotable? GetCurrentPlateItem(SlotEx slot) {
 			return GetCurrentPlate()?.GetSlot(slot);
+		}
+
+		public ISlotable? GetCurrentPlateItemCurrentSlot() {
+			return GetCurrentPlateItem(ConfigurationManager.Config.CurrentGearSelectedSlot);
 		}
 
 

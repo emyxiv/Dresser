@@ -12,6 +12,7 @@
 ///   - ApplyGearChange.Dialogs.cs    — ImGui dialog/popup rendering for dresser sync flow
 
 using Dresser.Gui.Components;
+using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Models;
 
@@ -40,6 +41,6 @@ namespace Dresser.Services {
 		/// Tracks the previous modded item in a slot before a new item was placed there.
 		/// Used by mod cleanup to know which Penumbra mod to remove.
 		/// </summary>
-		private InventoryItem? CurrentPreviousModdedItem = null;
+		private IModdable? CurrentPreviousModdedItem = null;
 	}
 }
