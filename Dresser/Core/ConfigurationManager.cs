@@ -243,7 +243,7 @@ namespace Dresser.Core {
 
 			// Reuse the same binder the serializer is configured with
 			var binder = serializer.SerializationBinder ?? new DefaultSerializationBinder();
-			var concreteType = binder.BindToType(null, typeAlias);
+			var concreteType = binder.BindToType(null, typeAlias) ?? Type.GetType(typeAlias);
 
 			if (concreteType == null || !typeof(ISlotable).IsAssignableFrom(concreteType))
 				throw new JsonSerializationException($"Unresolvable or invalid ISlotable type alias '{typeAlias}'.");
