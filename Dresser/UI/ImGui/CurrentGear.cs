@@ -336,7 +336,7 @@ public partial class CurrentGear : Window, IDisposable {
 				if (item == null)
 					item = slot.ToZeroItem();
 
-					iconClicked = item.DrawIcon(ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, slot, ContextMenuCurrent);
+				iconClicked = item.DrawIcon(ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, slot, ContextMenuCurrent);
 
 				if (isHovered)
 					HoveredSlot = slot;

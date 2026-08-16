@@ -96,8 +96,8 @@ internal class PenumbraIpc : IDisposable {
 		}
 	}
 	internal IList<(string Path, string Name)> GetNotBlacklistedMods()
-		=> GetMods().Where(m => 
-			!ConfigurationManager.Config.PenumbraModsBlacklist.Contains(m) 
+		=> GetMods().Where(m =>
+			!ConfigurationManager.Config.PenumbraModsBlacklist.Contains(m)
 			&& !IsModPathBlacklisted(m.Path)
 		).ToList();
 
@@ -107,7 +107,7 @@ internal class PenumbraIpc : IDisposable {
 				.Where(r => !ConfigurationManager.Config.PenumbraModsBlacklist.Any(m => m.Path == r.ModDirectory) // filter out blacklisted mod directories
 					&& !IsModPathBlacklisted(r.ModDirectory)) // filter out blacklisted mod paths
 				.SelectMany((p, l) => p.ChangedItems.Select((v, k) => (p.ModDirectory, TryExtractEquipItemData(v.Value)))) // extract equip item data and keep the item id for filtering
-				.Where(u => u.Item2 != null 
+				.Where(u => u.Item2 != null
 					&& !ConfigurationManager.Config.PenumbraModsBlacklistByItemId.Any(b => b.Path == u.ModDirectory && b.ItemId == u.Item2.Value.Id.Item.Id)) // remove nullability and filter blacklisted mod+item combinations
 				.Select(u => (u.ModDirectory, u.Item2!.Value)) // remove nullability after filtering out nulls
 				;
@@ -386,13 +386,13 @@ internal class PenumbraIpc : IDisposable {
 
 		// If whitelist has items, whitelist takes precedence
 		if (ConfigurationManager.Config.PenumbraModsWhitelistByPath.Count > 0) {
-			return !ConfigurationManager.Config.PenumbraModsWhitelistByPath.Any(whitelistedPattern => 
+			return !ConfigurationManager.Config.PenumbraModsWhitelistByPath.Any(whitelistedPattern =>
 				PathMatchesBlacklistPattern(modPath, whitelistedPattern)
 			);
 		}
 
 		// Otherwise use blacklist
-		return ConfigurationManager.Config.PenumbraModsBlacklistByPath.Any(blacklistedPattern => 
+		return ConfigurationManager.Config.PenumbraModsBlacklistByPath.Any(blacklistedPattern =>
 			PathMatchesBlacklistPattern(modPath, blacklistedPattern)
 		);
 	}
@@ -403,12 +403,12 @@ internal class PenumbraIpc : IDisposable {
 		pattern = pattern.Replace('\\', '/').TrimEnd('/');
 
 		// Exact match
-		if (modPath.Equals(pattern, StringComparison.OrdinalIgnoreCase)) 
+		if (modPath.Equals(pattern, StringComparison.OrdinalIgnoreCase))
 			return true;
 
 		// Prefix match: pattern matches if modPath starts with pattern followed by /
 		// Example: "main1" blacklist matches "main1/sub1", "main1/sub1/mod1", etc.
-		if (modPath.StartsWith(pattern + "/", StringComparison.OrdinalIgnoreCase)) 
+		if (modPath.StartsWith(pattern + "/", StringComparison.OrdinalIgnoreCase))
 			return true;
 
 		return false;
@@ -573,7 +573,7 @@ internal class PenumbraIpc : IDisposable {
 
 
 	////////////////////////////////////////
-	/// Debug / extract EquipItem data 
+	/// Debug / extract EquipItem data
 	////////////////////////////////////////
 
 	private static EquipItem? TryExtractEquipItemData(object? item) {

@@ -33,177 +33,177 @@ namespace Dresser.Gui.Components {
 	public class ItemIcon : SlotIcon {
 
 		protected override void DrawHoverTooltip(IIconable iconable, ISharedImmediateTexture? image, float sizeMod = 1) {
-						if(iconable is not InventoryItem item) return;
-						var isEquippableByCurrentClass = true;
-						var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
-						var DyeCount = item.Item.Base.DyeCount;
+			if(iconable is not InventoryItem item) return;
+			var isEquippableByCurrentClass = true;
+			var isEquippableByGenderRaceGc = item.Item.CanBeEquipedByPlayedRaceGenderGc();
+			var DyeCount = item.Item.Base.DyeCount;
 
-						var isModdedItem = item.IsModded();
-						//if(isModdedItem) GuiHelpers.TextWithFontDrawlist("MODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM", GuiHelpers.Font.Title, ModdedItemWatermarkColor, 7f * ImGui.GetFontSize());
+			var isModdedItem = item.IsModded();
+			//if(isModdedItem) GuiHelpers.TextWithFontDrawlist("MODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM\nMODDED ITEM", GuiHelpers.Font.Title, ModdedItemWatermarkColor, 7f * ImGui.GetFontSize());
 
-						if (image == null && !ConfigurationManager.Config.ShowImagesInBrowser) image = IconWrapper.Get(item);
-						DrawImage(image!, item);
+			if (image == null && !ConfigurationManager.Config.ShowImagesInBrowser) image = IconWrapper.Get(item);
+			DrawImage(image!, item);
 
-						var rarityColor = RarityColor(item.Item);
+			var rarityColor = RarityColor(item.Item);
 
-						// START ICON SIDE
-						//
-						ImGui.SameLine();
-						ImGui.BeginGroup();
-						Vector2 textInitPos = ImGui.GetCursorScreenPos();
-						ImGui.TextColored(rarityColor, $"{item.FormattedName}");
-						var nameSize = ImGui.GetItemRectSize();
-						// Glamour Set Outfit indicator
-						if (item.Item.IsPartOfGlamourSet()) {
-							ImGui.SameLine();
-							GuiHelpers.GameImage(UldBundle.ItemDetail_GlamourSetItem, new Vector2(ImGui.GetFontSize()));
-						}
+			// START ICON SIDE
+			//
+			ImGui.SameLine();
+			ImGui.BeginGroup();
+			Vector2 textInitPos = ImGui.GetCursorScreenPos();
+			ImGui.TextColored(rarityColor, $"{item.FormattedName}");
+			var nameSize = ImGui.GetItemRectSize();
+			// Glamour Set Outfit indicator
+			if (item.Item.IsPartOfGlamourSet()) {
+				ImGui.SameLine();
+				GuiHelpers.GameImage(UldBundle.ItemDetail_GlamourSetItem, new Vector2(ImGui.GetFontSize()));
+			}
 
-						// Modded
-						if (isModdedItem) {
-							var verticalNameMid = nameSize.Y * 0.55f;
+			// Modded
+			if (isModdedItem) {
+				var verticalNameMid = nameSize.Y * 0.55f;
 
-							var draw = ImGui.GetWindowDrawList();
-							// strike through the item name
-							draw.AddLine(textInitPos + new Vector2(0, verticalNameMid), textInitPos + new Vector2(nameSize.X, verticalNameMid), ImGui.ColorConvertFloat4ToU32(Styler.ModdedItemColor * new Vector4(1, 1, 1, 0.75f)), ImGui.GetFontSize() * 0.15f);
+				var draw = ImGui.GetWindowDrawList();
+				// strike through the item name
+				draw.AddLine(textInitPos + new Vector2(0, verticalNameMid), textInitPos + new Vector2(nameSize.X, verticalNameMid), ImGui.ColorConvertFloat4ToU32(Styler.ModdedItemColor * new Vector4(1, 1, 1, 0.75f)), ImGui.GetFontSize() * 0.15f);
 
-							// add the mod name and version instead of the item name
-							ImGui.TextColored(Styler.ModdedItemColor, $"{item.ModName}");
-							ImGui.SameLine();
-							ImGui.TextColored(Styler.ColorGreyDark, $"{item.ModVersion}");
+				// add the mod name and version instead of the item name
+				ImGui.TextColored(Styler.ModdedItemColor, $"{item.ModName}");
+				ImGui.SameLine();
+				ImGui.TextColored(Styler.ColorGreyDark, $"{item.ModVersion}");
 
-							// this says if there is a website for the mod, usually for heliosphere mods
-							if (!item.ModWebsite.IsNullOrWhitespace()) {
-								ImGui.SameLine();
-								GuiHelpers.Icon(FontAwesomeIcon.Globe, true, Styler.ColorGood);
-							}
-						}
+				// this says if there is a website for the mod, usually for heliosphere mods
+				if (!item.ModWebsite.IsNullOrWhitespace()) {
+					ImGui.SameLine();
+					GuiHelpers.Icon(FontAwesomeIcon.Globe, true, Styler.ColorGood);
+				}
+			}
 
-						// LINE BREAK
+			// LINE BREAK
 
-						// level
-						ImGui.TextColored(PluginServices.Context.LocalPlayerLevel < item.Item.Base.LevelEquip ? Styler.ColorBad : Styler.ColorGrey, $"\uE06A{item.Item.Base.LevelEquip}");
-						// ilvl
-						ImGui.SameLine();
-						ImGui.TextColored(Styler.ColorGrey, $"\uE033{item.Item.Base.LevelItem.RowId}");
-						ImGui.SameLine();
-						ImGui.TextColored(Styler.ColorGreyDark, $"[{item.Item.Patch}]");
-
-
-						// LINE BREAK
-						// dyes stains
-						DrawStainsTooltip(item, sizeMod);
-
-						// END ICON SIDE
-						//
-						ImGui.EndGroup();
-
-						// LINE BREAK
-						// various debug and id info
-						if (ConfigurationManager.Config.IconTooltipShowDev) {
-							ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ItemId} - 0x{item.ItemId:X0}] ({item.FormattedType}) [");
-							ImGui.SameLine();
-							ImGui.TextColored(rarityColor, $"{item.Item.Base.Rarity}");
-							ImGui.SameLine();
-							ImGui.TextColored(Styler.ColorGreyDark, $"]");
-
-							// LINE BREAK
-							ImGui.TextColored(Styler.ColorGreyDark, $"MM: [{item.Item.Base.ModelMain}] {item.Item.ModelMainItemModel()}");
-							ImGui.SameLine();
-							ImGui.TextColored(Styler.ColorGreyDark, $"MS: [{item.Item.Base.ModelSub}] {item.Item.ModelSubItemModel()}");
-						}
-
-						// LINE BREAK
-						// mod author
-						if (isModdedItem) {
-
-							ImGui.TextColored(Styler.ModdedItemColor, $"by {item.ModAuthor}");
-							var modImportTime = item.ModImportTime();
-							if(modImportTime != null) {
-								ImGui.SameLine();
-								ImGui.Text($" imported on [{modImportTime.Value.ToString("dd MMM yyyy")}]");
-							}
-							if (ConfigurationManager.Config.IconTooltipShowDev) {
-								// LINE BREAK
-								ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ModModelPath}]");
-							}
-						}
-
-						// LINE BREAK
+			// level
+			ImGui.TextColored(PluginServices.Context.LocalPlayerLevel < item.Item.Base.LevelEquip ? Styler.ColorBad : Styler.ColorGrey, $"\uE06A{item.Item.Base.LevelEquip}");
+			// ilvl
+			ImGui.SameLine();
+			ImGui.TextColored(Styler.ColorGrey, $"\uE033{item.Item.Base.LevelItem.RowId}");
+			ImGui.SameLine();
+			ImGui.TextColored(Styler.ColorGreyDark, $"[{item.Item.Patch}]");
 
 
-						// type of item (body, legs, etc) under the icon
-						ImGui.TextColored(Styler.ColorGrey, string.Join(", ",item.Item.EquipSlotCategory?.PossibleSlots.Select(s=>s.Humanize()) ?? []));
-						ImGui.SameLine();
-						if ((item.Item.EquipSlotCategory?.BlockedSlots.Count?? 0) > 0) {
-							ImGui.TextColored(Styler.ColorBad, "Locks: " + string.Join(", ", item.Item.EquipSlotCategory?.BlockedSlots.Select(s => s.Humanize()) ?? []));
-						}
-						// inventory where the item is if owned (only new line if there is a "Locks")
-						ImGui.TextColored(item.IsObtained() ? Styler.ColorBronze : Styler.ColorBad, item.FormattedInventoryCategoryType());
+			// LINE BREAK
+			// dyes stains
+			DrawStainsTooltip(item, sizeMod);
 
-						// job/class allowed
-						ImGui.TextColored(isEquippableByCurrentClass ? Styler.ColorGood : Styler.ColorBad, $"{item.Item.Base.ClassJobCategory.Value.Name}");
+			// END ICON SIDE
+			//
+			ImGui.EndGroup();
 
-						// gender/race/gc
-						var fitGender = item.Item.EquippableByGender;
-						var fitRace = item.Item.EquipRace;
-						bool requiresSpecificGender = fitGender != CharacterSex.Both;
-						bool requiresSpecificRace = fitRace != CharacterRace.Any;
-						bool requiresSpecificGc = item.Item.Base.GrandCompany.RowId != 0;
-						if(requiresSpecificGender || requiresSpecificRace || requiresSpecificGc) {
-							ImGui.TextColored(isEquippableByGenderRaceGc ? Styler.ColorBronze : Styler.ColorBad, "Fits: ");
-						}
-						if (requiresSpecificRace) {
-							ImGui.SameLine();
-							ImGui.TextColored(fitRace == PluginServices.Context.LocalPlayerRace ? Styler.ColorBronze : Styler.ColorBad, fitRace.Humanize());
-						}
-						if (requiresSpecificGender) {
-							ImGui.SameLine();
-							GuiHelpers.Icon(fitGender == CharacterSex.Male ? FontAwesomeIcon.Mars : FontAwesomeIcon.Venus, true, fitGender == PluginServices.Context.LocalPlayerGender ? Styler.ColorBronze : Styler.ColorBad);
-						}
-						if (requiresSpecificGc) {
-							ImGui.SameLine();
-							ImGui.TextColored(item.Item.Base.GrandCompany.RowId == PluginServices.Context.LocalPlayerGrandCompany?.RowId ? Styler.ColorGood : Styler.ColorBad, item.Item.Base.GrandCompany.Value.Name.ToString());
-						}
+			// LINE BREAK
+			// various debug and id info
+			if (ConfigurationManager.Config.IconTooltipShowDev) {
+				ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ItemId} - 0x{item.ItemId:X0}] ({item.FormattedType}) [");
+				ImGui.SameLine();
+				ImGui.TextColored(rarityColor, $"{item.Item.Base.Rarity}");
+				ImGui.SameLine();
+				ImGui.TextColored(Styler.ColorGreyDark, $"]");
 
-						item.DrawTags();
-						DrawItemSource(item);
+				// LINE BREAK
+				ImGui.TextColored(Styler.ColorGreyDark, $"MM: [{item.Item.Base.ModelMain}] {item.Item.ModelMainItemModel()}");
+				ImGui.SameLine();
+				ImGui.TextColored(Styler.ColorGreyDark, $"MS: [{item.Item.Base.ModelSub}] {item.Item.ModelSubItemModel()}");
+			}
 
-						// Acquisition
-						//ImGui.Separator();
-						//var typEx = (InventoryTypeExtra)item.SortedContainer;
-						//switch (typEx) {
-						//	case InventoryTypeExtra.RelicVendors:
-						//	case InventoryTypeExtra.CalamityVendors:
-						//		ImGui.Text($"Buy (vendor) for {item.BuyFromVendorPrice:n0} gil");
-						//		break;
-						//}
+			// LINE BREAK
+			// mod author
+			if (isModdedItem) {
 
-						// Other info
-						//if((InventoryTypeExtra)item.SortedContainer == InventoryTypeExtra.CalamityVendors)
-						//ImGui.Text($"Buy (vendor) for {item.BuyFromVendorPrice:n0} gil");
-						//var zz = item.Item.Vendors;
-						//var dd = zz.Select(shop => shop.Name).Distinct().ToList();
-						//var dd = zz.SelectMany(shop => shop.ENpcs.Select(n=>(n.Resident?.Singular ?? "Unknown",shop.Name)).Distinct()).Distinct().ToList();
-						//ImGui.Text($"Name: {string.Join(",",dd.Select(t=>$"{t.Item1}:{t.Name}"))}");
-						//if(Service.ExcelCache.ItemSpecialShopCostLookup.TryGetValue(item.Item.RowId, out var spsi)) {
-						//	foreach(var ddqsdq in spsi) {
-						//		ImGui.Text($"currency: {ddqsdq}");
-						//	}
-						//}
+				ImGui.TextColored(Styler.ModdedItemColor, $"by {item.ModAuthor}");
+				var modImportTime = item.ModImportTime();
+				if(modImportTime != null) {
+					ImGui.SameLine();
+					ImGui.Text($" imported on [{modImportTime.Value.ToString("dd MMM yyyy")}]");
+				}
+				if (ConfigurationManager.Config.IconTooltipShowDev) {
+					// LINE BREAK
+					ImGui.TextColored(Styler.ColorGreyDark, $"[{item.ModModelPath}]");
+				}
+			}
 
-						//var currencies
-						//foreach ((var it, var currencyIdOfInteres) in Storage.FilterCurrencyIds) {
+			// LINE BREAK
 
-						//	if (item.Item.ObtainedWithSpecialShopCurrency(currencyIdOfInteres))
-						//		ImGui.Text($"currency");
-						//}
-						//var specialShopCost = item.Item._specialShopCosts.Select(s => $"{s.Item1?.Value?.Name}+({s.Item2})");
-						//ImGui.Text($"specialShopCost ({item.Item._specialShopCosts.Count()}): {string.Join(",", specialShopCost)}");
-						//zz.
-						// TODO: market price
 
-						//ImGui.Text($"Sell for {item.SellToVendorPrice:n0} gil");
+			// type of item (body, legs, etc) under the icon
+			ImGui.TextColored(Styler.ColorGrey, string.Join(", ",item.Item.EquipSlotCategory?.PossibleSlots.Select(s=>s.Humanize()) ?? []));
+			ImGui.SameLine();
+			if ((item.Item.EquipSlotCategory?.BlockedSlots.Count?? 0) > 0) {
+				ImGui.TextColored(Styler.ColorBad, "Locks: " + string.Join(", ", item.Item.EquipSlotCategory?.BlockedSlots.Select(s => s.Humanize()) ?? []));
+			}
+			// inventory where the item is if owned (only new line if there is a "Locks")
+			ImGui.TextColored(item.IsObtained() ? Styler.ColorBronze : Styler.ColorBad, item.FormattedInventoryCategoryType());
+
+			// job/class allowed
+			ImGui.TextColored(isEquippableByCurrentClass ? Styler.ColorGood : Styler.ColorBad, $"{item.Item.Base.ClassJobCategory.Value.Name}");
+
+			// gender/race/gc
+			var fitGender = item.Item.EquippableByGender;
+			var fitRace = item.Item.EquipRace;
+			bool requiresSpecificGender = fitGender != CharacterSex.Both;
+			bool requiresSpecificRace = fitRace != CharacterRace.Any;
+			bool requiresSpecificGc = item.Item.Base.GrandCompany.RowId != 0;
+			if(requiresSpecificGender || requiresSpecificRace || requiresSpecificGc) {
+				ImGui.TextColored(isEquippableByGenderRaceGc ? Styler.ColorBronze : Styler.ColorBad, "Fits: ");
+			}
+			if (requiresSpecificRace) {
+				ImGui.SameLine();
+				ImGui.TextColored(fitRace == PluginServices.Context.LocalPlayerRace ? Styler.ColorBronze : Styler.ColorBad, fitRace.Humanize());
+			}
+			if (requiresSpecificGender) {
+				ImGui.SameLine();
+				GuiHelpers.Icon(fitGender == CharacterSex.Male ? FontAwesomeIcon.Mars : FontAwesomeIcon.Venus, true, fitGender == PluginServices.Context.LocalPlayerGender ? Styler.ColorBronze : Styler.ColorBad);
+			}
+			if (requiresSpecificGc) {
+				ImGui.SameLine();
+				ImGui.TextColored(item.Item.Base.GrandCompany.RowId == PluginServices.Context.LocalPlayerGrandCompany?.RowId ? Styler.ColorGood : Styler.ColorBad, item.Item.Base.GrandCompany.Value.Name.ToString());
+			}
+
+			item.DrawTags();
+			DrawItemSource(item);
+
+			// Acquisition
+			//ImGui.Separator();
+			//var typEx = (InventoryTypeExtra)item.SortedContainer;
+			//switch (typEx) {
+			//	case InventoryTypeExtra.RelicVendors:
+			//	case InventoryTypeExtra.CalamityVendors:
+			//		ImGui.Text($"Buy (vendor) for {item.BuyFromVendorPrice:n0} gil");
+			//		break;
+			//}
+
+			// Other info
+			//if((InventoryTypeExtra)item.SortedContainer == InventoryTypeExtra.CalamityVendors)
+			//ImGui.Text($"Buy (vendor) for {item.BuyFromVendorPrice:n0} gil");
+			//var zz = item.Item.Vendors;
+			//var dd = zz.Select(shop => shop.Name).Distinct().ToList();
+			//var dd = zz.SelectMany(shop => shop.ENpcs.Select(n=>(n.Resident?.Singular ?? "Unknown",shop.Name)).Distinct()).Distinct().ToList();
+			//ImGui.Text($"Name: {string.Join(",",dd.Select(t=>$"{t.Item1}:{t.Name}"))}");
+			//if(Service.ExcelCache.ItemSpecialShopCostLookup.TryGetValue(item.Item.RowId, out var spsi)) {
+			//	foreach(var ddqsdq in spsi) {
+			//		ImGui.Text($"currency: {ddqsdq}");
+			//	}
+			//}
+
+			//var currencies
+			//foreach ((var it, var currencyIdOfInteres) in Storage.FilterCurrencyIds) {
+
+			//	if (item.Item.ObtainedWithSpecialShopCurrency(currencyIdOfInteres))
+			//		ImGui.Text($"currency");
+			//}
+			//var specialShopCost = item.Item._specialShopCosts.Select(s => $"{s.Item1?.Value?.Name}+({s.Item2})");
+			//ImGui.Text($"specialShopCost ({item.Item._specialShopCosts.Count()}): {string.Join(",", specialShopCost)}");
+			//zz.
+			// TODO: market price
+
+			//ImGui.Text($"Sell for {item.SellToVendorPrice:n0} gil");
 
 		}
 		public void DrawItemSource(InventoryItem inventoryItem) {

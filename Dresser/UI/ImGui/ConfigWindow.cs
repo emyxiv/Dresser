@@ -971,7 +971,7 @@ public class ConfigWindow : Window, IDisposable {
 		if (isVisible){
 			ImGui.SliderInt("Tab Index##KTKOverlay", ref _ktkDebugTabIndex, 0, 19);
 			ImGui.ColorEdit4("Color##KTKOverlay", ref _ktkDebugColor);
-	
+
 			if (ImGui.Button("Apply Color to Tab##KTKOverlay")) {
 				overlay.DebugSetTabColor((uint)_ktkDebugTabIndex, _ktkDebugColor);
 			}
@@ -1037,7 +1037,7 @@ public class ConfigWindow : Window, IDisposable {
 				PluginLog.Debug($"Created design {createdGuid}");
 			}
 		}
-		
+
 
 	}
 	private void DrawPenumbraIpcDebug() {
@@ -1184,7 +1184,7 @@ public class ConfigWindow : Window, IDisposable {
 	private void DrawDebugCurrencies()
 	{
 		var currencyUsed = PluginServices.SheetManager.ItemInfoCache.GetNpcShops()?.Values.SelectMany(v=>v.SelectMany(fg=>fg.CostItems)).Distinct() ?? [];
-		currencyUsed = currencyUsed.Where(c => 
+		currencyUsed = currencyUsed.Where(c =>
 			c.IsCurrency
 			// !c.CanBeAcquired
 			// && !c.CanTryOn
@@ -1206,7 +1206,7 @@ public class ConfigWindow : Window, IDisposable {
 	{
 		if (ImGui.Button("get emote state##actions##config"))
 		{
-			
+
 			PluginLog.Debug($"GetPoseKind   : {PluginServices.Actions.GetEmoteController()?.GetPoseKind()}");
 			PluginLog.Debug($"EmoteId       : {PluginServices.Actions.GetEmoteController()?.EmoteId}");
 			PluginLog.Debug($"CPoseState    : {PluginServices.Actions.GetEmoteController()?.CPoseState}");
@@ -1232,7 +1232,7 @@ public class ConfigWindow : Window, IDisposable {
 			{
 				PluginLog.Debug($"   {emote}");
 			}
-			
+
 		}
 		ImGui.SameLine();
 		if (ImGui.Button("History##print emote list##actions##config"))
@@ -1252,6 +1252,6 @@ public class ConfigWindow : Window, IDisposable {
 		{
 			PluginServices.Actions.ExecuteChangePosture();
 		}
-			
+
 	}
 }
