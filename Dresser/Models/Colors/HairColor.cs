@@ -33,6 +33,7 @@ namespace Dresser.Models.Colors {
 
             return data.First(c=>c.Value == value);
         }
+		[JsonIgnore]
         private static ColorParameters ColorParameters {
             get {
                 field ??= new ColorParameters(PluginServices.DataManager, PluginServices.PluginLog);

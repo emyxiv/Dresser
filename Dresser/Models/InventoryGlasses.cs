@@ -65,6 +65,7 @@ namespace Dresser.Models {
         public SlotEx? ToSlotEx() => SlotEx.Glasses;
         public bool IsFaddingInBrowser() => false;
         public bool IsValidId() => Base != null && Id > 0;
+        [JsonIgnore]
 		private static GlassIcon? _glassIcon = null;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
 			_glassIcon ??= new();

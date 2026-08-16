@@ -80,6 +80,7 @@ namespace Dresser.Models {
         public SlotEx? ToSlotEx() => SlotEx.HairStyle;
         public bool IsFaddingInBrowser() => false;
         public bool IsValidId() => Id > 0;
+        [JsonIgnore]
 		private static HairIcon? _hairIcon = null;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
 			_hairIcon ??= new();
