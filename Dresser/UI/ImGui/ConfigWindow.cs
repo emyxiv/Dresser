@@ -8,6 +8,7 @@ using Dalamud.Interface.Windowing;
 using Dresser.Core;
 using Dresser.Enums;
 using Dresser.Extensions;
+using Dresser.Interfaces;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Services;
@@ -21,7 +22,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Dresser.Interop.Addons;
 
 namespace Dresser.Gui;
 
@@ -844,17 +844,16 @@ public class ConfigWindow : Window, IDisposable {
 		}
 	}
 
-	private IEnumerable<InventoryHairStyle>?  HairList = null;
     private void DrawHairStylesDebug() {
 		if(ImGui.Button("Reload List##List##HairStyles##Debug##ConfigWindow")) {
-			HairList = null;
+			PluginServices.Storage.HairList = null;
 		}
 
 		var player = PluginServices.Context.LocalPlayer;
 		if(player == null) return;
 		var tribe = player.CustomizeData.Tribe;
 		var sex = player.CustomizeData.Sex;
-		HairList ??= InventoryHairStyle.GetData(tribe, sex);
+		var hairList = InventoryHairStyle.GetData(tribe, sex);
 
 		ImGui.BeginTable("##List##HairStyles##Debug##ConfigWindow", 4, ImGuiTableFlags.BordersH);
 		ImGui.TableSetupColumn("Index");
@@ -863,7 +862,7 @@ public class ConfigWindow : Window, IDisposable {
 		ImGui.TableSetupColumn("Icon");
 		ImGui.TableHeadersRow();
 
-		foreach (var hair in HairList) {
+		foreach (var hair in hairList) {
 			ImGui.TableNextColumn();
 			ImGui.TextUnformatted($"{hair.Index}");
 			ImGui.TableNextColumn();
@@ -871,7 +870,7 @@ public class ConfigWindow : Window, IDisposable {
 			ImGui.TableNextColumn();
 			ImGui.TextUnformatted($"{hair.Icon}");
 			ImGui.TableNextColumn();
-			GuiHelpers.GameIcon(hair.Icon);
+
 			var texture = IconWrapper.Get(hair.Icon);
 			if (texture == null) {
 				ImGui.TextColored(Styler.ColorBad, "Error");
@@ -883,17 +882,12 @@ public class ConfigWindow : Window, IDisposable {
 		ImGui.EndTable();
 
     }
-	private IEnumerable<InventoryGlasses>?  GlassList = null;
     private void DrawGlassesDebug() {
 		if(ImGui.Button("Reload List##List##Glasses##Debug##ConfigWindow")) {
-			GlassList = null;
+			PluginServices.Storage.GlassesList = null;
 		}
 
-		var player = PluginServices.Context.LocalPlayer;
-		if(player == null) return;
-		var tribe = player.CustomizeData.Tribe;
-		var sex = player.CustomizeData.Sex;
-		GlassList ??= InventoryGlasses.GetData();
+		var glassList = InventoryGlasses.GetData();
 
 		ImGui.BeginTable("##List##Glasses##Debug##ConfigWindow", 4, ImGuiTableFlags.BordersH);
 		ImGui.TableSetupColumn("Id");
@@ -902,7 +896,7 @@ public class ConfigWindow : Window, IDisposable {
 		ImGui.TableSetupColumn("Icon");
 		ImGui.TableHeadersRow();
 
-		foreach (var glasses in GlassList) {
+		foreach (var glasses in glassList) {
 			ImGui.TableNextColumn();
 			ImGui.TextUnformatted($"{glasses.Id}");
 			ImGui.TableNextColumn();

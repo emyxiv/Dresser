@@ -36,7 +36,7 @@ namespace Dresser.Models {
 
         public static InventoryHairStyle Zero => new(0, 0, 0);
 
-		[JsonConstructor]
+        [JsonConstructor]
         public InventoryHairStyle() {}
 
 
@@ -93,8 +93,12 @@ namespace Dresser.Models {
 
 
         // other methods
-        public static InventoryHairStyle[] GetData(byte tribe, byte gender)
-        {
+        public static InventoryHairStyle[] GetData(byte tribe, byte gender) {
+            // return existing cache if same as request
+            if(    PluginServices.Storage.HairList != null
+                && PluginServices.Storage.HairListTribe == tribe
+                && PluginServices.Storage.HairListGender == gender
+                ) return PluginServices.Storage.HairList;
 
             var row = PluginServices.DataManager.GetExcelSheet<RawRow>(ClientLanguage.English, "HairMakeType").GetRow(((uint)tribe - 1) * 2 - 2 + (uint)gender);
             // Unknown30 is the number of available hairstyles.
@@ -115,7 +119,14 @@ namespace Dresser.Models {
                     hairList.Add(new InventoryHairStyle(hairRow.FeatureID, hairRow.Icon, (ushort)hairRow.RowId));
             }
 
-            return [.. hairList.OrderBy(h => h.Index)];
+            InventoryHairStyle[] hairListCollection = [.. hairList.OrderBy(h => h.Index)];
+
+            // store in cache
+            PluginServices.Storage.HairList = hairListCollection;
+            PluginServices.Storage.HairListTribe = tribe;
+            PluginServices.Storage.HairListGender = gender;
+            return hairListCollection;
         }
+
     }
 }

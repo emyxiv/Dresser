@@ -80,8 +80,15 @@ namespace Dresser.Models {
 
         // other methods
         public static InventoryGlasses[] GetData() {
+            if(PluginServices.Storage.GlassesList != null) return PluginServices.Storage.GlassesList;
+
             var glassesSheet = PluginServices.DataManager.GetExcelSheet<Glasses>(PluginServices.DataManager.Language);
-        return [.. glassesSheet.Where(s => s.Name.ByteLength > 0).Select(s => new InventoryGlasses(s))];
+            InventoryGlasses[] glassesCollection = [.. glassesSheet.Where(s => s.Name.ByteLength > 0).Select(s => new InventoryGlasses(s))];
+
+            // store in cache
+            PluginServices.Storage.GlassesList = glassesCollection;
+
+            return glassesCollection;
         }
     }
 }
