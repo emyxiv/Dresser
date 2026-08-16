@@ -6,8 +6,10 @@ using System.Text.Json.Serialization;
 using Dalamud.Game;
 
 using Dresser.Enums;
+using Dresser.Gui.Components;
 using Dresser.Interfaces;
 using Dresser.Logic;
+using Dresser.Models.Colors;
 
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
@@ -67,8 +69,8 @@ namespace Dresser.Models {
         public byte Color1Id() => Color1;
         public void Color0Id(byte value) => Color0 = value;
         public void Color1Id(byte value) => Color1 = value;
-        IColor? IColorable.ColorSlot0() => throw new System.NotImplementedException();
-        IColor? IColorable.ColorSlot1() => throw new System.NotImplementedException();
+        IColor? IColorable.ColorSlot0() => new HairColor(Color0Id());
+        IColor? IColorable.ColorSlot1() => new HairColor(Color1Id());
         public bool IsColorableSlot0() => true;
         public bool IsColorableSlot1() => true;
 
@@ -79,16 +81,15 @@ namespace Dresser.Models {
         public SlotEx? ToSlotEx() => SlotEx.HairStyle;
         public bool IsFaddingInBrowser() => false;
         public bool IsValidId() => Base != null && Id > 0;
+		private static HairIcon? _hairIcon = null;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
-            // TODO
-            isTooltipActive = false;
-            clickedMiddle = false;
-            clickedStain = false;
-            return false;
+			_hairIcon ??= new();
+            return _hairIcon.DrawIcon(this, ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, emptySlot, contextAction, sizeMod);
         }
 
         public void DrawIcon() {
-            // TODO
+			_hairIcon ??= new();
+            _hairIcon.DrawIcon(this);
         }
 
 

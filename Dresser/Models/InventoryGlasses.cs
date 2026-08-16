@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 
 using Dresser.Enums;
+using Dresser.Gui.Components;
 using Dresser.Interfaces;
 
 using Lumina.Excel.Sheets;
@@ -65,16 +66,15 @@ namespace Dresser.Models {
         public SlotEx? ToSlotEx() => SlotEx.Glasses;
         public bool IsFaddingInBrowser() => false;
         public bool IsValidId() => Base != null && Id > 0;
+		private static GlassIcon? _glassIcon = null;
         public bool DrawIcon(ref bool isHovered, ref bool isTooltipActive, out bool clickedMiddle, out bool clickedStain, SlotEx? emptySlot = null, Action<IIconable, SlotEx?>? contextAction = null, float sizeMod = 1) {
-            // TODO
-            isTooltipActive = false;
-            clickedMiddle = false;
-            clickedStain = false;
-            return false;
+			_glassIcon ??= new();
+            return _glassIcon.DrawIcon(this, ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, emptySlot, contextAction, sizeMod);
         }
 
         public void DrawIcon() {
-            // TODO
+			_glassIcon ??= new();
+            _glassIcon.DrawIcon(this);
         }
 
 

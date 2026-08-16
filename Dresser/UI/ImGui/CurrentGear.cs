@@ -298,8 +298,7 @@ public partial class CurrentGear : Window, IDisposable {
 			SlotEx.Hands, SlotEx.Wrists,
 			SlotEx.Legs, SlotEx.RightRing,
 			SlotEx.Feet, SlotEx.LeftRing,
-			SlotEx.Glasses,
-			SlotEx.HairStyle,
+			SlotEx.Glasses, SlotEx.HairStyle,
 		];
 
 	private void DrawSlots() {
@@ -330,13 +329,9 @@ public partial class CurrentGear : Window, IDisposable {
 				bool isHovered = slot == HoveredSlot;
 				bool wasHovered = isHovered;
 				isHovered |= GearBrowser.SelectedSlot == slot;
-				bool iconClicked = false;
-				bool clickedMiddle = false;
-				bool clickedStain = false;
-				if (item == null)
-					item = slot.ToZeroItem();
+                item ??= slot.ToZeroItem();
 
-				iconClicked = item.DrawIcon(ref isHovered, ref isTooltipActive, out clickedMiddle, out clickedStain, slot, ContextMenuCurrent);
+                bool iconClicked = item.DrawIcon(ref isHovered, ref isTooltipActive, out bool clickedMiddle, out bool clickedStain, slot, ContextMenuCurrent);
 
 				if (isHovered)
 					HoveredSlot = slot;
