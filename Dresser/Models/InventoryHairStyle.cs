@@ -69,8 +69,8 @@ namespace Dresser.Models {
         public byte Color1Id() => Color1;
         public void Color0Id(byte value) => Color0 = value;
         public void Color1Id(byte value) => Color1 = value;
-        IColor? IColorable.ColorSlot0() => new HairColor(Color0Id());
-        IColor? IColorable.ColorSlot1() => new HairColor(Color1Id());
+        IColor? IColorable.ColorSlot0() => new HairColor(Color0Id(), false);
+        IColor? IColorable.ColorSlot1() => new HairColor(Color1Id(), true);
         public bool IsColorableSlot0() => true;
         public bool IsColorableSlot1() => true;
 
@@ -101,7 +101,7 @@ namespace Dresser.Models {
                 && PluginServices.Storage.HairListGender == gender
                 ) return PluginServices.Storage.HairList;
 
-            var row = PluginServices.DataManager.GetExcelSheet<RawRow>(ClientLanguage.English, "HairMakeType").GetRow(((uint)tribe - 1) * 2 - 2 + (uint)gender);
+            var row = PluginServices.DataManager.GetExcelSheet<RawRow>(ClientLanguage.English, "HairMakeType").GetRow(((uint)tribe) * 2 - 1 + (uint)gender);
             // Unknown30 is the number of available hairstyles.
             var numHairs = row.ReadUInt8Column(30);
             var hairList = new List<InventoryHairStyle>(numHairs);

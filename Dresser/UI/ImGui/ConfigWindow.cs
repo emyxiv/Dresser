@@ -13,6 +13,7 @@ using Dresser.Interop.Agents;
 using Dresser.Logic;
 using Dresser.Services;
 using Dresser.Models;
+using Dresser.Models.Colors;
 using Dresser.Services.Ipc;
 using Dresser.Gui.Components;
 
@@ -770,6 +771,9 @@ public class ConfigWindow : Window, IDisposable {
 		if (ImGui.CollapsingHeader("HairStyles")) {
 			DrawHairStylesDebug();
 		}
+		if (ImGui.CollapsingHeader("Hair Colors")) {
+			DrawHairColorsDebug();
+		}
 		if (ImGui.CollapsingHeader("Glasses")) {
 			DrawGlassesDebug();
 		}
@@ -881,6 +885,36 @@ public class ConfigWindow : Window, IDisposable {
 
 		ImGui.EndTable();
 
+    }
+    private void DrawHairColorsDebug() {
+		if(ImGui.Button("Reload List##List##HairColors##Debug##ConfigWindow")) {
+			PluginServices.Storage.HairColorList = null;
+		}
+
+		var player = PluginServices.Context.LocalPlayer;
+		if(player == null) return;
+		var tribe = player.CustomizeData.Tribe;
+		var sex = player.CustomizeData.Sex;
+
+
+		ImGui.TextDisabled("Hair colors");
+		foreach (var hair in HairColor.GetDataColor0(tribe, sex)) {
+			if(hair.Value % 8 != 0)
+				ImGui.SameLine();
+
+			var colorV4 = hair.ToVector4();
+			ImGui.ColorButton($"{hair.Value} Id:{hair.Id} \n{hair.Color}##Hair##ColorPicker##List##HairColors##Debug##ConfigWindow", in colorV4);
+
+		}
+		ImGui.TextDisabled("Higlights colors");
+		foreach (var hair in HairColor.GetDataColor1()) {
+			if(hair.Value % 8 != 0)
+				ImGui.SameLine();
+
+			var colorV4 = hair.ToVector4();
+			ImGui.ColorButton($"{hair.Value} Id:{hair.Id} \n{hair.Color}##Highlights##ColorPicker##List##HairColors##Debug##ConfigWindow", in colorV4);
+
+		}
     }
     private void DrawGlassesDebug() {
 		if(ImGui.Button("Reload List##List##Glasses##Debug##ConfigWindow")) {

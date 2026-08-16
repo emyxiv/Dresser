@@ -333,14 +333,10 @@ namespace Dresser.Models {
         public void Color0Id(byte value) => Stain = value;
         public void Color1Id(byte value) => Stain2 = value;
 		IColor? IColorable.ColorSlot0() {
-			var stainEntry = this.StainEntry;
-			if(stainEntry == null) return null;
-			return new ItemColor(stainEntry.Value);
+			return new ItemColor(this.Stain);
 		}
 		IColor? IColorable.ColorSlot1() {
-			var stainEntry = this.Stain2Entry;
-			if(stainEntry == null) return null;
-			return new ItemColor(stainEntry.Value);
+			return new ItemColor(this.Stain2);
 		}
 		public bool IsColorableSlot0() => this.Item.IsDyeable1();
 		public bool IsColorableSlot1() => this.Item.IsDyeable2();

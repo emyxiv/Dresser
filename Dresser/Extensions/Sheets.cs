@@ -22,7 +22,7 @@ namespace Dresser.Extensions {
 		public static List<Item> PossibleItems(this Stain stain) {
 			return [.. stain.Item.Select(i=>i.Value)];
 		}
-		public static ItemColor ToItemColor(this Stain stain) => new(stain);
+		public static ItemColor ToItemColor(this Stain stain) => new((byte)stain.RowId);
 
 
 		public static bool IsTypeTank(this ClassJob classJob)
