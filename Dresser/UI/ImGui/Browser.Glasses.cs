@@ -1,4 +1,6 @@
-using System.Numerics;
+using System.Linq;
+
+using Dresser.Models;
 
 namespace Dresser.Gui
 {
@@ -6,7 +8,8 @@ namespace Dresser.Gui
 	{
 
 		private void DrawGlasses() {
-
+			var glassesList = InventoryGlasses.GetData().ToList();
+			DrawItems(glassesList, glassesList.Count);
 		}
 	}
 }
