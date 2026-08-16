@@ -371,5 +371,14 @@ namespace Dresser.Models {
 			_itemIcon ??= new();
             _itemIcon.DrawIcon(this);
         }
+
+		// Taggable Interface
+		public HashSet<Tag> Tags()
+			=> this.Item.Tags();
+		public bool DrawTags(bool leadLineBreak, bool interactive, out Tag? clickedTag, string extraLabel)
+			=> TagList.DrawTags(this, leadLineBreak, interactive, out clickedTag, extraLabel);
+		public void DrawTags()
+			=> TagList.DrawTags(this);
+
     }
 }
