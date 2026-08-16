@@ -64,8 +64,8 @@ namespace Dresser.Services {
 		/// Called when the user selects an item from the gear browser.
 		/// Clones the item, updates the current plate, applies mods if needed, and shows it on the player.
 		/// </summary>
-		public void ExecuteBrowserItem(InventoryItem item, bool isGlamourSet = false) {
-			PluginLog.Verbose($"Execute apply item {item.Item.NameString} {item.Item.RowId}");
+		public void ExecuteBrowserItem(ISlotable item, bool isGlamourSet = false) {
+			PluginLog.Verbose($"Execute apply item {item.FormattedName()} {item.Id()}");
 
 			var clonedItem = item.Clone();
 

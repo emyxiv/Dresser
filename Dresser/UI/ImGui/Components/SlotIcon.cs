@@ -6,6 +6,7 @@ using Dalamud.Game.ClientState.Keys;
 using Dalamud.Interface.Textures;
 
 using Dresser.Enums;
+using Dresser.Extensions;
 using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Models;
@@ -41,7 +42,9 @@ namespace Dresser.Gui.Components {
 				|| PluginServices.Context.LocalPlayerClass == null
 				) return false;
 
-			item ??= Gathering.EmptyItemSlot();
+
+            // if no item, try with the slot, or get an empty InventoryItem
+            item ??= emptySlot?.ToZeroItem() ?? Gathering.EmptyItemSlot();
 
 			// item variables
 			var image = ConfigurationManager.Config.ShowImagesInBrowser ? IconWrapper.Get(item) : null;
