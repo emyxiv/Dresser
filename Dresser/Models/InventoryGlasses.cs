@@ -79,6 +79,9 @@ namespace Dresser.Models {
 
 
         // other methods
+        public static InventoryGlasses? GetDataCurrentById(uint Id) {
+            return GetData().FirstOrDefault(h=>h.Id == Id);
+        }
         public static InventoryGlasses[] GetData() {
             if(PluginServices.Storage.GlassesList != null) return PluginServices.Storage.GlassesList;
 

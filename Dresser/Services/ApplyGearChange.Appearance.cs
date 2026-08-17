@@ -112,6 +112,12 @@ namespace Dresser.Services {
 					PluginServices.Context.LocalPlayer?.SetHatVisibility();
 				}
 			}
+			if(applicable is InventoryHairStyle hair) {
+				PluginServices.Glamourer.SetHairStyle(character, hair);
+			}
+			if(applicable is InventoryGlasses glasses) {
+				PluginServices.Glamourer.SetGlasses(character, glasses);
+			}
 		}
 
 		/// <summary>

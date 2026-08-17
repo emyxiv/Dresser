@@ -102,6 +102,22 @@ public static class Design {
 
 	}
 
+	public static void EditStateAddGlasses(ref JObject state, InventoryGlasses glasses) {
+		var glassesCustomItemId = FromInventoryGlasses(glasses);
+		state!["Bonus"]!["Glasses"]!["BonusId"] = glassesCustomItemId.Id;
+		state!["Bonus"]!["Glasses"]!["Apply"] = "true";
+	}
+	public static void EditStateAddHairStyle(ref JObject state, InventoryHairStyle hair) {
+		state!["Customize"]!["Hairstyle"]!["Value"] = hair.Index;
+		state!["Customize"]!["Hairstyle"]!["Apply"] = "true";
+		state!["Customize"]!["HairColor"]!["Value"] = hair.Color0Id();
+		state!["Customize"]!["HairColor"]!["Apply"] = "true";
+		state!["Customize"]!["HighlightsColor"]!["Value"] = hair.Color1Id();
+		state!["Customize"]!["HighlightsColor"]!["Apply"] = "true";
+	}
+	public static CustomItemId FromInventoryGlasses(InventoryGlasses glasses) {
+		return (CustomItemId)new BonusItemId((ushort)glasses.Id);
+	}
 	public static Dictionary<EquipSlot,CustomItemId> FromInventoryItem(Item item, SlotEx slot, JObject? equipmentDesign = null) {
 		var equipItem = slot switch {
 			SlotEx.MainHand  => EquipItem.FromMainhand(item),

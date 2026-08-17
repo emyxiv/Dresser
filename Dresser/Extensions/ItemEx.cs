@@ -269,9 +269,6 @@ namespace Dresser.Extensions {
 				// Service.ExcelCache.GetGilShopItemSheet()
 				// .ShopCollection?.GetShops(item.RowId).Any(s => s.ENpcs.Any(n => vendorNames.Any(av => av == n.Resident!.Singular))) ?? false;
 
-		public static Dictionary<EquipSlot,CustomItemId> ToCustomItemId(this ItemRow item, SlotEx slot)
-			=> Design.FromInventoryItem(item.Base, slot);
-
 		public static bool IsDyeable1(this ItemRow item) {
 			return item.Base.DyeCount > 0;
 		}

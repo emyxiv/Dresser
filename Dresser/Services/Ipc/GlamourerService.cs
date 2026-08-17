@@ -138,6 +138,22 @@ namespace Dresser.Services.Ipc {
 				// PluginLog.Debug($"test GetSet item: {slot.ToPenumbraEquipSlot()}: {itemId} => {item.ItemId}");
 				set.SetSlot(slot, item);
 			}
+			// parse glasses
+			var bonusId = (ulong?)(state?["Bonus"]?["Glasses"]?["BonusId"]) ?? 0ul;
+			var bonusCustomId = (CustomItemId)bonusId;
+			PluginLog.Debug($"bonusCustomId {bonusCustomId} {bonusCustomId.IsBonusItem} {bonusCustomId.SplitBonus.Model.Id} {bonusCustomId.BonusItem.Id} {bonusCustomId.Id}");
+			var glasses = InventoryGlasses.GetDataCurrentById(bonusCustomId.BonusItem.Id);
+			set.SetSlot(SlotEx.Glasses, glasses);
+
+			// parse hair
+			var hairValue           = (ushort?)(state?["Customize"]?["Hairstyle"]?["Value"]) ?? 0;
+			var hairColorValue      = (byte?)(state?["Customize"]?["HairColor"]?["Value"]) ?? 0;
+			var hairHighlightsValue = (byte?)(state?["Customize"]?["HighlightsColor"]?["Value"]) ?? 0;
+			var hair = InventoryHairStyle.GetDataCurrentByIndex(hairValue);
+			hair?.Color0Id(hairColorValue);
+			hair?.Color1Id(hairHighlightsValue);
+			set.SetSlot(SlotEx.HairStyle, hair);
+
 
 			if (ConfigurationManager.Config.EnableVerboseGlamourerIpc) {
 				PluginLog.Debug($"Executed Glamourer GetSet, generated set:");
@@ -279,6 +295,18 @@ namespace Dresser.Services.Ipc {
 					}
 				}
 
+				// Set glasses
+				var slotableGlasses = set.GetSlot(SlotEx.Glasses);
+				if(slotableGlasses is InventoryGlasses glasses) {
+					Design.EditStateAddGlasses(ref state, glasses);
+				}
+
+				// Set Hair
+				var slotableHair = set.GetSlot(SlotEx.HairStyle);
+				if(slotableHair is InventoryHairStyle hair) {
+					Design.EditStateAddHairStyle(ref state, hair);
+				}
+
 				RefreshCachedState(state);
 				return state;
 			});
@@ -291,7 +319,7 @@ namespace Dresser.Services.Ipc {
 			// var ss = FullEquipType.AllowsNothing();
 			// var equipItems = item.Item.ToCustomItemId(slot);
 			// if(equipItem.Value) return false;
-			var customItemIds = item.Item.ToCustomItemId(slot);
+			var customItemIds = Design.FromInventoryItem(item.Item.Base, slot);
 			if (customItemIds.Count > 1)
 			{
 				if(!EnableWeaponsApply) if (customItemIds.Any(p => p.Key is EquipSlot.MainHand or EquipSlot.OffHand)) return;
@@ -321,6 +349,28 @@ namespace Dresser.Services.Ipc {
 			return;
 		}
 
+		public void SetGlasses(ICharacter character, InventoryGlasses glasses) {
+			ModifyAndSendState(character, state => {
+				try {
+					Design.EditStateAddGlasses(ref state, glasses);
+				} catch (Exception e) {
+					PluginLog.Error(e, $"Failed create Glamourer entry for {SlotEx.Glasses} ({glasses.Id})");
+				}
+
+				return state;
+			});
+		}
+		public void SetHairStyle(ICharacter character, InventoryHairStyle hair) {
+			ModifyAndSendState(character, state => {
+				try {
+					Design.EditStateAddHairStyle(ref state, hair);
+				} catch (Exception e) {
+					PluginLog.Error(e, $"Failed create Glamourer entry for {SlotEx.HairStyle} ({hair.Id}, {hair.Index})");
+				}
+
+				return state;
+			});
+		}
 
 
 

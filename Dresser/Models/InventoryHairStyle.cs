@@ -94,6 +94,9 @@ namespace Dresser.Models {
         }
 
 
+        public static InventoryHairStyle? GetDataCurrentByIndex(uint index) {
+            return GetDataCurrent().FirstOrDefault(h=>h.Index == index);
+        }
         public static InventoryHairStyle[] GetDataCurrent() {
             var player = PluginServices.Context.LocalPlayer;
             if(player == null) return [];
