@@ -361,7 +361,7 @@ public partial class CurrentGear : Window, IDisposable {
 		}
 	}
 	private Vector2? PostSlotPosition;
-	private static void ContextMenuCurrent(IIconable iconable, SlotEx? slot) {
+	private void ContextMenuCurrent(IIconable iconable, SlotEx? slot) {
 		if(iconable is not InventoryItem item) return;
 
 		if (ImGui.Selectable("Remove Item Image from Plate"))
@@ -372,7 +372,7 @@ public partial class CurrentGear : Window, IDisposable {
 
 			if (slot.HasValue) PluginServices.ApplyGearChange.SelectCurrentSlot(slot.Value);
 			PluginServices.ApplyGearChange.DyePickerRefreshNewItem(item,false);
-			DyePicker.SetSelection(item);
+			Plugin.GearBrowser.SetColorPicker(item);
 			Plugin.GetInstance().GearBrowser.SwitchToDyesMode();
 		}
 

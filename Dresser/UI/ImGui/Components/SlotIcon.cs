@@ -12,6 +12,7 @@ using Dresser.Extensions;
 using Dresser.Interfaces;
 using Dresser.Logic;
 using Dresser.Models;
+using Dresser.Models.Colors;
 using Dresser.Services;
 
 using static Dresser.Services.Storage;
@@ -191,6 +192,10 @@ namespace Dresser.Gui.Components {
 			bool wasClicked = false;
 			if (!item.IsColorableSlot0()) return wasClicked;
 			var stain1 = item.ColorSlot0();
+			if(stain1 is HairColor hairColor) {
+				if(hairColor.Base == null)
+					return wasClicked;
+			}
 			if(stain1 == null) return wasClicked;
 			wasClicked |= DrawStain(stain1, 1, sizeMod);
 
@@ -225,7 +230,9 @@ namespace Dresser.Gui.Components {
 			var posSquare = pos.Value - new Vector2(radius);
 			var wasClicked = ImGui.IsMouseHoveringRect(posSquare, posSquare + new Vector2(radius * 2)) && ImGui.IsItemClicked();
 
-			if (wasClicked)DyePicker.CircleIndex(dyeIndex);
+			if (wasClicked)
+				Plugin.GetInstance().GearBrowser.CircleClicked(ColorSlotExtension.ParseFromIndex((byte)dyeIndex));
+
 			return wasClicked;
 		}
 

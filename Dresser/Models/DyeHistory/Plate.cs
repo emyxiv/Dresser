@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using CriticalCommonLib.Extensions;
 
 using Dresser.Enums;
-using Dresser.Logic;
 
 namespace Dresser.Models.DyeHistory {
     public class Plate {
@@ -23,7 +22,7 @@ namespace Dresser.Models.DyeHistory {
             Index++;
             // Index = Entries.Count - 1;
         }
-        public void AddEntry(SlotEx slot, ushort dyeIndex, ushort dyeIdFrom, ushort dyeIdTo) {
+        public void AddEntry(SlotEx slot, ColorSlot dyeIndex, ushort dyeIdFrom, ushort dyeIdTo) {
             if (dyeIdFrom == dyeIdTo) return;
             AddEntry(new Entry(slot, dyeIndex, dyeIdFrom, dyeIdTo));
         }

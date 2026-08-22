@@ -13,7 +13,7 @@ namespace Dresser.Services {
 		private static History DyeHistory = new();
 
 		/// <summary>Records a dye change in the history unless it originates from an undo/redo action.</summary>
-		public static void DyeHistoryAdd(ushort plate, SlotEx slot, ushort dyeIndex, ushort dyeIdFrom, ushort dyeIdTo, bool isUndoOrRedo = false) {
+		public static void DyeHistoryAdd(ushort plate, SlotEx slot, ColorSlot dyeIndex, ushort dyeIdFrom, ushort dyeIdTo, bool isUndoOrRedo = false) {
 			if (isUndoOrRedo) return; // do not add a history entry if this is an undo or redo
 			DyeHistory.GetHistory(plate).AddEntry(slot, dyeIndex, dyeIdFrom, dyeIdTo);
 		}
@@ -45,14 +45,14 @@ namespace Dresser.Services {
 			item.Stain2 = 0;
 		}
 		/// <summary>Applies a dye to a specific slot/channel on a plate and refreshes the player appearance.</summary>
-		public void ApplyDye(ushort plateNumber, SlotEx slot, byte stain, ushort stainIndex, bool isUndoOrRedo = false) {
+		public void ApplyDye(ushort plateNumber, SlotEx slot, byte stain, ColorSlot stainIndex, bool isUndoOrRedo = false) {
 			if (ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(plateNumber, out var plate)) {
 				var applicable = plate.GetSlot(slot);
 				if (applicable != null) {
 					if(applicable is InventoryItem item) {
 						switch (stainIndex) {
-							case 1: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain,  stain, isUndoOrRedo); item.Stain  = stain; break;
-							case 2: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain2, stain, isUndoOrRedo); item.Stain2 = stain; break;
+							case ColorSlot.Slot0: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain,  stain, isUndoOrRedo); item.Stain  = stain; break;
+							case ColorSlot.Slot1: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain2, stain, isUndoOrRedo); item.Stain2 = stain; break;
 						}
 					}
 					ApplyItemAppearanceOnPlayerWithMods(applicable, slot);
@@ -90,8 +90,8 @@ namespace Dresser.Services {
 				var s1 = item.Color0Id();
 				var s2 = item.Color1Id();
 				if (s1 == s2) return;
-				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 1, item.Color0Id(), s2);
-				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 2, item.Color1Id(), s1);
+				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, ColorSlot.Slot0, item.Color0Id(), s2);
+				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, ColorSlot.Slot1, item.Color1Id(), s1);
 				item.Color0Id(s2);
 				item.Color1Id(s1);
 			}
@@ -121,10 +121,10 @@ namespace Dresser.Services {
 				if (slotable == null) continue;
 				if (slotable is not InventoryItem item) continue;
 				if (!item.Item.IsDyeable1()) continue;
-				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 1, item.Stain, stain1);
+				DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, ColorSlot.Slot0, item.Stain, stain1);
 				item.Stain  = stain1;
 				if (item.Item.IsDyeable2()) {
-					DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, 2, item.Stain2, stain2);
+					DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, slot, ColorSlot.Slot1, item.Stain2, stain2);
 					item.Stain2 = stain2;
 				}
 
@@ -137,29 +137,19 @@ namespace Dresser.Services {
 			if (!ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(ConfigurationManager.Config.SelectedCurrentPlate, out var plate)) return;
 			var item = plate.GetSlot(ConfigurationManager.Config.CurrentGearSelectedSlot);
 			if (item == null || item is not IColorable colorable) return;
-			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, 1, colorable.Color0Id(), 0);
+			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, ColorSlot.Slot0, colorable.Color0Id(), 0);
 			colorable.Color0Id(0);
-			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, 2, colorable.Color1Id(), 0);
+			DyeHistoryAdd(ConfigurationManager.Config.SelectedCurrentPlate, ConfigurationManager.Config.CurrentGearSelectedSlot, ColorSlot.Slot1, colorable.Color1Id(), 0);
 			colorable.Color1Id(0);
 			ApplyItemAppearanceOnPlayerWithMods(item, ConfigurationManager.Config.CurrentGearSelectedSlot);
 			CompileTodoTasks(ConfigurationManager.Config.SelectedCurrentPlate);
 		}
 		/// <summary>Updates the dye picker state for a newly selected item, optionally carrying over previous dyes.</summary>
-		public void DyePickerRefreshNewItem(IColorable? item, bool applyPreviousDyesToNewItem = false) {
-			if (applyPreviousDyesToNewItem && ConfigurationManager.Config.DyePickerKeepApplyOnNewItem) {
-				foreach ((var dyeIndex, var currentDye) in DyePicker.CurrentDyeList) {
-					if (currentDye == null || item == null) continue;
+		public void DyePickerRefreshNewItem(IColorable? icolorable, bool applyPreviousDyesToNewItem = false) {
+			if(icolorable == null)
+				return;
 
-					switch (dyeIndex) {
-						case 1: item.Color0Id(currentDye.Value); break;
-						case 2: item.Color1Id(currentDye.Value); break;
-					}
-				}
-			}
-			DyePicker.CurrentItem = item;
-			if (item?.ColorCount() < DyePicker.DyeIndex) DyePicker.DyeIndex = item?.ColorCount() ?? 1;
-			if (item?.ColorCount() > 0 && DyePicker.DyeIndex == 0) DyePicker.DyeIndex = 1;
-
+			Plugin.GearBrowser.SetColorPicker(icolorable, applyPreviousDyesToNewItem: applyPreviousDyesToNewItem);
 		}
 	}
 }

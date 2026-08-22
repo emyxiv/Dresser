@@ -144,7 +144,7 @@ namespace Dresser.Services {
 			ConfigurationManager.Config.CurrentGearSelectedSlot = slot;
 			var slotable = GetCurrentPlateItem(slot);
 			if(slotable is InventoryItem colorable) { // todo, make ite colorable for hair
-				DyePicker.SetSelection(colorable);
+				Plugin.GearBrowser.SetColorPicker(colorable);
 			}
 			GearBrowser.RecomputeItems();
 		}

@@ -11,6 +11,7 @@ using Dresser.Services;
 using Dresser.Gui.Components;
 
 using Dalamud.Bindings.ImGui;
+using Dresser.Models.Colors;
 
 namespace Dresser.Gui {
 	public partial class GearBrowser : Window, IWindowWithHotkey, IDisposable {
@@ -23,7 +24,8 @@ namespace Dresser.Gui {
 				MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
 			};
 			this.Plugin = plugin;
-			this._dyePicker = new DyePicker();
+			this.ColorPickerItem = new DyePicker<ItemColor>();
+			this.ColorPickerHair = new DyePicker<HairColor>();
 
 		}
 		public void Dispose() { }

@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
 using Dalamud.Bindings.ImGui;
 
+using Dresser.Enums;
 using Dresser.Interfaces;
 
 using Glamourer.GameData;
@@ -16,22 +18,39 @@ namespace Dresser.Models.Colors {
         public byte Value = value;
         public bool IsHighlight = isHighlight;
 		[JsonIgnore]
-        public HairColorData Base => GetDataByValue(Value);
+        public HairColorData? Base => GetDataByValue(Value);
 
+        byte IColor.Value() => this.Value;
+        public string Name() => $"Color {Value}";
+        public string NameAlt() => $"{Value}";
+        public byte SubOrder() => 0;
         public Vector4? ColorVector4()
-            => Base.ToVector4();
+            => Base?.ToVector4();
+        public bool IsMetallic() => false;
 
+        public static IColor Zero() => new HairColor(0, false);
+        public static IColor[] GetData(ColorSlot colorSlot)
+            => [.. GetData2(colorSlot)];
 
-
-        private static HairColorData GetDataByValue(byte value) {
+        private static IEnumerable<HairColor> GetData2(ColorSlot colorSlot) {
+            var data = colorSlot switch {
+                ColorSlot.Slot1 => GetDataColor1(),
+                _ => GetDataColor0Current(),
+            };
+            return data.Select(h=>new HairColor(h.Value, true));
+        }
+        public static IColor? GetDataByValue(ColorSlot colorSlot, byte value) {
+            return GetData2(colorSlot).First(c=>c.Value == value);
+        }
+        private HairColorData? GetDataByValue(byte value) {
             if(PluginServices.Context.LocalPlayer == null) {
                 throw new System.Exception("unable to find player");
             }
             var tribe = PluginServices.Context.LocalPlayer.CustomizeData.Tribe;
             var gender = PluginServices.Context.LocalPlayer.CustomizeData.Sex;
-            var data = GetDataColor0(tribe, gender);
+            var data = IsHighlight ? GetDataColor1() : GetDataColor0(tribe, gender);
 
-            return data.First(c=>c.Value == value);
+            return data.FirstOrDefault(c=>c.Value == value);
         }
 		[JsonIgnore]
         private static ColorParameters ColorParameters {
@@ -41,6 +60,13 @@ namespace Dresser.Models.Colors {
             }
         } = null;
 
+        public static HairColorData[] GetDataColor0Current() {
+            var player = PluginServices.Context.LocalPlayer;
+            if(player == null) return [];
+            var tribe = player.CustomizeData.Tribe;
+            var sex = player.CustomizeData.Sex;
+            return GetDataColor0(tribe, sex);
+        }
         /// <summary> Obtain available hair colors for the given clan and gender. </summary>
         public static HairColorData[] GetDataColor0(byte tribe, byte gender) {
             // return existing cache if same as request

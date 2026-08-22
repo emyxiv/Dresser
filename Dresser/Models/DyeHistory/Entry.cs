@@ -1,26 +1,23 @@
 
 using Dresser.Enums;
-
-using Lumina.Excel.Sheets;
+using Dresser.Interfaces;
 
 namespace Dresser.Models.DyeHistory {
 
 
 
-    public class Entry(SlotEx slot, ushort dyeIndex, ushort dyeIdFrom, ushort dyeIdTo) {
+    public class Entry(SlotEx slot, ColorSlot dyeIndex, ushort dyeIdFrom, ushort dyeIdTo) {
         public SlotEx Slot = slot;
-        public ushort DyeIndex = dyeIndex;
+        public ColorSlot DyeIndex = dyeIndex;
         public ushort DyeIdFrom = dyeIdFrom;
         public ushort DyeIdTo = dyeIdTo;
 
 
-        public Stain StainFrom() {
-            if (PluginServices.DataManager.GetExcelSheet<Stain>().TryGetRow(DyeIdFrom, out Stain stain)) return stain;
-            return PluginServices.DataManager.GetExcelSheet<Stain>()[0];
+        public IColor StainFrom<T>() where T : IColor {
+            return T.GetDataByValue(DyeIndex, (byte)DyeIdFrom) ?? T.Zero();
         }
-        public Stain StainTo() {
-            if (PluginServices.DataManager.GetExcelSheet<Stain>().TryGetRow(DyeIdTo, out Stain stain)) return stain;
-            return PluginServices.DataManager.GetExcelSheet<Stain>()[0];
+        public IColor StainTo<T>() where T : IColor {
+            return T.GetDataByValue(DyeIndex, (byte)DyeIdTo) ?? T.Zero();
         }
 
 

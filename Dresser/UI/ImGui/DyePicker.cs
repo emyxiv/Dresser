@@ -22,7 +22,7 @@ using Lumina.Excel.Sheets;
 
 namespace Dresser.Gui;
 
-public class DyePicker() {
+public class DyePicker<T> where T : IColor {
 	const float _multiplicatorDyeSpacing = 0.00001f;
 
 
@@ -43,43 +43,56 @@ public class DyePicker() {
 	private const int FastScrollLineJump = 8; // number of lines on the screen?
 
 	// Properties
-	private static bool SearchBarValidated = false;
-	private static int? LastSelectedItemKey = null;
-	private static int Columns = 12;
-	private static int IndexKey = 0;
-	const ushort MaxDyeIndex = 2;
-	public static Dictionary<ushort, Stain?> CurrentDyesInEditor = new();
-	public static Dictionary<ushort,byte?> CurrentDyeList = new();
-	public static IColorable? CurrentItem = null;
+	private bool SearchBarValidated = false;
+	private int? LastSelectedItemKey = null;
+	private int Columns = 12;
+	private int IndexKey = 0;
+	private Dictionary<ColorSlot, T?> CurrentDyesInEditor = new();
+	public Dictionary<ColorSlot,byte?> CurrentDyeList = new();
+	public IColorable? CurrentItem = null;
 	private string SearchBarLabel = $"##dye_search";
 	private string SearchBarHint = "Search...";
 	private string DyeNameSearch => GearBrowser.SearchText();
 
-	private static int RowFromKey(int key) => (int)Math.Floor((double)(key / Columns));
-	private static int ColFromKey(int key) => key % Columns;
-	public static readonly IEnumerable<Stain> Dyes = PluginServices.DataManager.GetExcelSheet<Stain>()!
-		.Where(i => i.IsValid())
-		.OrderBy(i => i.Shade).ThenBy(i => i.SubOrder);
-	public static Stain Dye(byte stain) => PluginServices.DataManager.GetExcelSheet<Stain>()!
-		.First(i => i.RowId == stain);
+	private int RowFromKey(int key) => (int)Math.Floor((double)(key / Columns));
+	private int ColFromKey(int key) => key % Columns;
+	private IEnumerable<T> Dyes => IColor.Gets<T>(DyeIndex);
+	private T Dye(byte stain) => Dyes.First(i => i.Value() == stain);
 
-	public static void SetSelection(InventoryItem? item, bool resetSelected = true) {
-			if (item?.Item.IsDyeable1() ?? false) SetSelection(item.Stain, 1, resetSelected);
-			if (item?.Item.IsDyeable2() ?? false) SetSelection(item.Stain2, 2, resetSelected);
+	public void SetSelection(IColorable? colorable, bool resetSelected = true, bool applyPreviousDyesToNewItem = false) {
+		if(colorable == null)
+			return;
+
+		if (applyPreviousDyesToNewItem && ConfigurationManager.Config.DyePickerKeepApplyOnNewItem) {
+			foreach ((var dyeIndex, var currentDye) in CurrentDyeList) {
+				if (currentDye == null) continue;
+
+				switch (dyeIndex) {
+					case ColorSlot.Slot0: colorable.Color0Id(currentDye.Value); break;
+					case ColorSlot.Slot1: colorable.Color1Id(currentDye.Value); break;
+				}
+			}
+		}
+
+		if (colorable.IsColorableSlot0()) SetSelection(colorable.Color0Id(), ColorSlot.Slot0, resetSelected);
+		if (colorable.IsColorableSlot1()) SetSelection(colorable.Color1Id(), ColorSlot.Slot1, resetSelected);
+
+
+		SetCurrentColorable(colorable);
 	}
-	public static void SetSelection(byte stain, ushort index, bool resetSelected = true) {
+	public void SetSelection(byte stain, ColorSlot index, bool resetSelected = true) {
 		CurrentDyeList[index] = stain;
 		CurrentDyesInEditor[index] = Dye(stain);
 		if (resetSelected) LastSelectedItemKey = null;
 	}
-	public static void SetSelection(Stain stain, ushort index, bool resetSelected = true) {
-		CurrentDyeList[index] = (byte)stain.RowId;
+	public void SetSelection(T stain, ColorSlot index, bool resetSelected = true) {
+		CurrentDyeList[index] = stain.Value();
 		CurrentDyesInEditor[index] = stain;
 		if(resetSelected) LastSelectedItemKey = null;
 	}
 
 
-	private static Vector2 _headerPaddingIconSizeMult = new Vector2(0.20f, 0.20f);
+	private Vector2 _headerPaddingIconSizeMult = new Vector2(0.20f, 0.20f);
 	private void DrawLogic() {
 
 
@@ -124,7 +137,7 @@ public class DyePicker() {
 
 	private void DrawStainAvailable() {
 
-		IEnumerable<Stain> dyesFiltered = Dyes;
+		IEnumerable<T> dyesFiltered = Dyes;
 
 			IndexKey = 0;
 			bool isOneSelected = false; // allows one selection per foreach
@@ -132,7 +145,7 @@ public class DyePicker() {
 			foreach (var i in dyesFiltered) {
 				bool selecting = false;
 				bool isCurrentActive = IndexKey == LastSelectedItemKey;
-				bool isMatchingSearch = DyeNameSearch.Length == 0 || (i.Name.ToString().Contains(DyeNameSearch, StringComparison.OrdinalIgnoreCase) || i.InlineName.ToString().Contains(DyeNameSearch, StringComparison.OrdinalIgnoreCase));
+				bool isMatchingSearch = DyeNameSearch.Length == 0 || (i.Name().Contains(DyeNameSearch, StringComparison.OrdinalIgnoreCase) || i.NameAlt().Contains(DyeNameSearch, StringComparison.OrdinalIgnoreCase));
 
 				var drawnLineTurpe = DrawDyePickerItem(i, isCurrentActive, !isMatchingSearch);
 				selecting |= drawnLineTurpe.Item1;
@@ -153,13 +166,13 @@ public class DyePicker() {
 
 					if (GearBrowser.SelectedSlot.HasValue) {
 
-						PluginServices.ApplyGearChange.ApplyDye(ConfigurationManager.Config.SelectedCurrentPlate, GearBrowser.SelectedSlot.Value, (byte)i.RowId, DyeIndex);
+						PluginServices.ApplyGearChange.ApplyDye(ConfigurationManager.Config.SelectedCurrentPlate, GearBrowser.SelectedSlot.Value, i.Value(), DyeIndex);
 					}
 
 					// assigning cache vars
 					LastSelectedItemKey = IndexKey;
 					isOneSelected = true;
-					CurrentDyeList[DyeIndex] = (byte)i.RowId;
+					CurrentDyeList[DyeIndex] = i.Value();
 					CurrentDyesInEditor[DyeIndex] = i;
 				}
 				IndexKey++;
@@ -169,12 +182,12 @@ public class DyePicker() {
 
 	}
 
-	private static int DyeLastSubOrder = -1;
-	private static float NewShadeMarginY => ConfigurationManager.Config.DyePickerDyeSize.Y * 0.33f;
-	private static Vector2 StainPickerItemSpacing => ConfigurationManager.Config.DyePickerDyeSize * _multiplicatorDyeSpacing;
-	private static (bool, bool) DrawDyePickerItem(Stain i, bool isActive, bool faded) {
+	private int DyeLastSubOrder = -1;
+	private float NewShadeMarginY => ConfigurationManager.Config.DyePickerDyeSize.Y * 0.33f;
+	private Vector2 StainPickerItemSpacing => ConfigurationManager.Config.DyePickerDyeSize * _multiplicatorDyeSpacing;
+	private (bool, bool) DrawDyePickerItem(T i, bool isActive, bool faded) {
 		bool isThisRealNewLine = IndexKey % Columns == 0;
-		bool isThisANewShade = i.SubOrder == 1;
+		bool isThisANewShade = i.SubOrder() == 1;
 
 		if (!isThisRealNewLine && isThisANewShade) {
 			// skip some index key if we don't finish the row
@@ -185,14 +198,14 @@ public class DyePicker() {
 		if (isThisANewShade)
 			ImGui.SetCursorPosY(ImGui.GetCursorPosY() + NewShadeMarginY) ;
 
-		DyeLastSubOrder = i.SubOrder;
+		DyeLastSubOrder = i.SubOrder();
 
 		// as we previously changed the index key, let's calculate calculate isActive again
-		if (LastSelectedItemKey == null && CurrentDyeList.TryGetValue(DyeIndex, out var stain) && stain != null) isActive = i.RowId == stain.Value;
+		if (LastSelectedItemKey == null && CurrentDyeList.TryGetValue(DyeIndex, out var stain) && stain != null) isActive = i.Value() == stain.Value;
 		else isActive = IndexKey == LastSelectedItemKey;
 
 		var selecting = DrawStainIcon(i, isActive, faded, out var interactions);
-		selecting |= !CurrentDyeList.ContainsValue((byte)i.RowId)
+		selecting |= !CurrentDyeList.ContainsValue(i.Value())
 
 					&& interactions.IsHovered
 					&& (ImGui.GetIO().KeyCtrl
@@ -213,7 +226,7 @@ public class DyePicker() {
 		foreach (var i in Dyes)
 		{
 			bool isThisRealNewLine = indexKey % Columns == 0;
-			bool isThisANewShade = i.SubOrder == 1;
+			bool isThisANewShade = i.SubOrder() == 1;
 
 			if (!isThisRealNewLine && isThisANewShade) {
 				// skip some index key if we don't finish the row
@@ -231,7 +244,7 @@ public class DyePicker() {
 				numberOfRows++;
 			}
 
-			dyeLastSubOrder = i.SubOrder;
+			dyeLastSubOrder = i.SubOrder();
 
 			indexKey++;
 		}
@@ -248,7 +261,7 @@ public class DyePicker() {
 
 		return new (width, height);
 	}
-	private static bool DrawStainIcon(Stain i, bool isActive, bool faded, out ElementUserInputs interactions, string extraLabel = "") {
+	private bool DrawStainIcon(IColor i, bool isActive, bool faded, out ElementUserInputs interactions, string extraLabel = "") {
 
 		interactions = new ElementUserInputs();
 
@@ -261,17 +274,16 @@ public class DyePicker() {
 		var draw = ImGui.GetWindowDrawList();
 
 		var size = ConfigurationManager.Config.DyePickerDyeSize;
-		var tint = i.ColorVector4();
-		var hiddenLabel = extraLabel + $"##{i.Name}##{i.RowId}##InvisibleButton";
+		var hiddenLabel = extraLabel + $"##{i.Name()}##{i.Value()}##InvisibleButton";
 		var colorStainTexWrap = PluginServices.ImageGuiCrop.GetPart(UldBundle.ColorChooser_StainColor);
 		if (colorStainTexWrap == null) return false;
 		var pos = ImGui.GetCursorScreenPos();
 		var wasHovered = GuiHelpers.IsHovered(hiddenLabel);
 
-		var colorStain = i.ColorVector4();
+		var colorStain = i.ColorVector4() ?? Vector4.Zero;
 		var colorStainNotStained = Vector4.Zero.WithAlpha(1f);
 		var colorBorder = Vector4.One.Darken(0.3f);
-		var colorMetal = i.ColorVector4().Saturate(0.5f).Lighten(0.7f).WithAlpha(0.78f);
+		var colorMetal = colorStain.Saturate(0.5f).Lighten(0.7f).WithAlpha(0.78f);
 		var colorSearchMatch = Vector4.One.WithAlpha(0.4f);
 
 		if (faded) {
@@ -284,7 +296,7 @@ public class DyePicker() {
 		draw.AddImage(colorStainTexWrap.Handle, startPos, endPos, Vector2.Zero, Vector2.One, ImGui.ColorConvertFloat4ToU32(colorStain));
 
 		// draw the
-		if (i.RowId == 0) {
+		if (i.Value() == 0) {
 			var colorStainNotStainedTexWrap = PluginServices.ImageGuiCrop.GetPart(UldBundle.ColorChooser_StainNotStained);
 			if (colorStainNotStainedTexWrap != null) draw.AddImage(colorStainNotStainedTexWrap.Handle, startPos, endPos, Vector2.Zero, Vector2.One, ImGui.ColorConvertFloat4ToU32(colorStainNotStained));
 		}
@@ -294,11 +306,11 @@ public class DyePicker() {
 		GuiHelpers.Hovering(hiddenLabel, interactions.IsHovered);
 
 		GuiHelpers.Tooltip(() => {
-			ImGui.Text($"{i.Name}");
+			ImGui.Text($"{i.Name()}");
 		});
 
 		// if dye is metallic, put some gloss
-		if (i.IsMetallic) {
+		if (i.IsMetallic()) {
 			var stainMetalTex = PluginServices.ImageGuiCrop.GetPart(UldBundle.ColorChooser_StainMetallic);
 			if (stainMetalTex != null) draw.AddImage(
 				stainMetalTex.Handle,
@@ -344,15 +356,28 @@ public class DyePicker() {
 		return interactions.IsClickedLeft;
 	}
 
-	public static ushort DyeIndex = 1;
-	public static void CircleIndex(ushort? index = null){
+	public void SetCurrentColorable(IColorable colorable) {
+		CurrentItem = colorable;
+		// var maxIndex = colorable
+		// set index to max color slot of the item if the index is higher than possible slot for the item
+		if (colorable.MaxColorSlot().IsLowerThan(DyeIndex))
+			DyeIndex = colorable.MaxColorSlot();
+
+		// set index to first color slot if the index is at none
+		if (colorable.MaxColorSlot().IsHigherThan(ColorSlot.None) && DyeIndex == ColorSlot.None)
+			DyeIndex = ColorSlot.Slot0;
+	}
+	public void SetCurrentColorSlot(ColorSlot colorSlot) => DyeIndex = colorSlot;
+	public ColorSlot DyeIndex = ColorSlot.Slot0;
+	public void CircleIndex(ColorSlot? index = null){
 		if (index.HasValue) {
 			DyeIndex = index.Value;
 			return;
 		}
 
 		var newIndex = DyeIndex++;
-		if (newIndex > MaxDyeIndex) newIndex = 1;
+		var maxDyeIndex = Enum.GetValues<ColorSlot>().Max();
+		if (newIndex > maxDyeIndex) newIndex = ColorSlot.Slot0;
 		DyeIndex = newIndex;
 	}
 
@@ -404,10 +429,11 @@ public class DyePicker() {
 		var extraMargin = ItemIcon.IconSize * 0.08f;
 		ImGui.GetWindowDrawList().AddRect(posFirstButtonScreen-extraMargin, posFirstButtonScreen + new Vector2(widthSelectorAllButtons,buttonSize4.Y) + (extraMargin),ImGui.ColorConvertFloat4ToU32(ConfigurationManager.Config.DyePickerDye1Or2SelectedBg), Styler.BigButtonRounding * 1.5f,0, Styler.BigButtonBorderThickness);
 
-		var dyeIndexList = Enumerable.Range(1, dyeCount).Select(i => (ushort)i);
+		var dyeIndexList = Enum.GetValues<ColorSlot>().Where(cs=>(byte)cs < dyeCount);
 		foreach (var dyeIndex in dyeIndexList) {
+			var dyeIndexPlus1 = (byte)dyeIndex + 1;
 			ImGui.SetCursorPos(posFirstButton
-								+ ((dyeIndex-1) // multiply by dye index
+								+ (((byte)dyeIndex) // multiply by dye index
 									* new Vector2(
 										buttonSize4.X // the button size (only on second button to move it on the right
 										+ (isp * 2) // some padding
@@ -419,7 +445,7 @@ public class DyePicker() {
 			var posBackup3 = ImGui.GetCursorPos();
 
 
-			if (!CurrentDyesInEditor.TryGetValue(dyeIndex, out var i)) i = null;
+			if (!CurrentDyesInEditor.TryGetValue(dyeIndex, out var i)) i = default;
 
 			var isActive = dyeIndex == DyeIndex;
 			// Vector4? textCo = dyeIndex == DyeIndex ? ConfigurationManager.Config.DyePickerDye1Or2SelectedColor : null;
@@ -432,7 +458,7 @@ public class DyePicker() {
 			// if (ImGui.BeginChildFrame(115919u + dyeIndex, new Vector2(widthOfOneDyeSelectorButton, ConfigurationManager.Config.DyePickerDyeSize.Y + (ImGui.GetStyle().FramePadding.Y*2)))){
 			//
 
-			var colorLabel = $"{i?.Name ?? "No Color"}##{i?.RowId ?? 0}##stain{dyeIndex}##selected1";
+			var colorLabel = $"{i?.Name() ?? "No Color"}##{i?.Value() ?? 0}##stain{dyeIndex}##selected1";
 			var colorVec4 = i?.ColorVector4() ?? new Vector4(0, 0, 0, 0);
 			var clicked = GuiHelpers.ButtonDrawList(colorLabel, buttonSize4, ConfigurationManager.Config.BrowserVerticalTabButtonsBg, ConfigurationManager.Config.DyePickerDye1Or2SelectedBg, Styler.BigButtonRounding, isActive);
 			var posBackup2 = ImGui.GetCursorPos();
@@ -460,7 +486,7 @@ public class DyePicker() {
 				,0));
 
 			if (i != null) {
-				DrawStainIcon(i.Value, false, false,out var interactions, $"##from##{dyeIndex}##StainButtonHeader");
+				DrawStainIcon(i, false, false,out var interactions, $"##from##{dyeIndex}##StainButtonHeader");
 			}
 
 			if (clicked) {
@@ -479,7 +505,7 @@ public class DyePicker() {
 
 	}
 
-	private static void DrawIndexIndicator(ushort index, Vector2 pos, bool isActive, float multSize = 1f) {
+	private void DrawIndexIndicator(ColorSlot index, Vector2 pos, bool isActive, float multSize = 1f) {
 			var iconUld = isActive ? UldBundle.ColorantToggleButton_DyeIndicatorActive : UldBundle.ColorantToggleButton_DyeIndicatorInactive;
 			var stainBorderTex = PluginServices.ImageGuiCrop.GetPart(iconUld);
 			if (stainBorderTex != null) ImGui.GetWindowDrawList().AddImage(
@@ -495,7 +521,7 @@ public class DyePicker() {
 			fontHandle.Pop();
 
 	}
-	private static void DrawSideBar() {
+	private void DrawSideBar() {
 
 		var dyeCount = CurrentItem?.ColorCount() ?? 1;
 		// var spacing = ImGui.GetContentRegionAvail().X - widthOfRightSide;
@@ -543,13 +569,13 @@ public class DyePicker() {
 
 		DrawDyeHistory();
 	}
-	private static void DrawDyeHistory() {
+	private void DrawDyeHistory() {
 
 		if (ImGui.CollapsingHeader("History##DyeHistory##DyePicker")) {
 			ImGui.NewLine();
 
 			var displayLines = 6;
-			Plate currentDyeHistoryPlate = PluginServices.ApplyGearChange.GetCurrentPlateDyeHistory();
+			var currentDyeHistoryPlate = PluginServices.ApplyGearChange.GetCurrentPlateDyeHistory();
 
 			int indexRangeStart;
 			int indexRangeCount;
@@ -576,7 +602,7 @@ public class DyePicker() {
 
 			// insert the -1 entry if required
 			if (indexRangeStart == -1) {
-				var entryZero = new Entry(SlotEx.Body, 1, 0, 0);
+				var entryZero = new Entry(SlotEx.Body, ColorSlot.Slot0, 0, 0);
 				var zzz = entries.FirstOrDefault();
 				if (zzz != null) {
 					entryZero.Slot = zzz.Slot;
@@ -587,7 +613,7 @@ public class DyePicker() {
 			}
 
 			int ind = indexRangeStart;
-			foreach (Entry dyeHistoryEntry in entries) {
+			foreach (var dyeHistoryEntry in entries) {
 
 				var currentDyeColor = ind == currentDyeHistoryPlate.Index ? new Vector4(1,0,0,1) : ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
 				// ImGui.TextColored(currentDyeColor ,$"{dyeHistoryEntry.Slot} {dyeHistoryEntry.DyeIndex} ");
@@ -615,7 +641,7 @@ public class DyePicker() {
 				ImGui.SameLine();
 				ImGui.SetCursorPosX(ImGui.GetCursorPosX() + (ConfigurationManager.Config.DyePickerDyeSize.X * 2));
 
-				DrawStainIcon(dyeHistoryEntry.StainFrom(), false, false, out var _1, $"##from##{ind}##DyeHistory##Sidebar##DyePicker");
+				DrawStainIcon(dyeHistoryEntry.StainFrom<T>(), false, false, out var _1, $"##from##{ind}##DyeHistory##Sidebar##DyePicker");
 				ImGui.SameLine();
 
 
@@ -628,7 +654,7 @@ public class DyePicker() {
 				ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ConfigurationManager.Config.DyePickerDyeSize.X);
 
 				var rowEndPos = ImGui.GetCursorScreenPos() + ConfigurationManager.Config.DyePickerDyeSize;
-				DrawStainIcon(dyeHistoryEntry.StainTo(),   false, false,out var _2, $"##to##{ind}##DyeHistory##Sidebar##DyePicker");
+				DrawStainIcon(dyeHistoryEntry.StainTo<T>(),   false, false,out var _2, $"##to##{ind}##DyeHistory##Sidebar##DyePicker");
 				// ImGui.SameLine();
 
 
@@ -646,23 +672,23 @@ public class DyePicker() {
 
 
 
-	private static void SwapDyesOneItem() {
+	private void SwapDyesOneItem() {
 		if (!PluginServices.ApplyGearChange.SwapDyesForCurrentSlotInCurrentPlate()) return;
 		SwapDyesDyePicker();
 
 	}
-	private static void SwapDyesAllItem() {
+	private void SwapDyesAllItem() {
 		PluginServices.ApplyGearChange.SwapDyesForAllItemsInCurrentPlate();
 		SwapDyesDyePicker();
 	}
 
-	private static void SwapDyesDyePicker() {
+	private void SwapDyesDyePicker() {
 		CircleIndex();
-		if (CurrentDyesInEditor.TryGetValue(1, out var s1) && CurrentDyesInEditor.TryGetValue(2, out var s2) && s1 != null && s2 != null) {
-			CurrentDyesInEditor[1] = s2;
-			CurrentDyesInEditor[2] = s1;
-			CurrentDyeList[1] = (byte)s2.Value.RowId;
-			CurrentDyeList[2] = (byte)s1.Value.RowId;
+		if (CurrentDyesInEditor.TryGetValue(ColorSlot.Slot0, out var s1) && CurrentDyesInEditor.TryGetValue(ColorSlot.Slot1, out var s2) && s1 != null && s2 != null) {
+			CurrentDyesInEditor[ColorSlot.Slot0] = s2;
+			CurrentDyesInEditor[ColorSlot.Slot1] = s1;
+			CurrentDyeList[ColorSlot.Slot0] = s2.Value();
+			CurrentDyeList[ColorSlot.Slot1] = s1.Value();
 		}
 	}
 }

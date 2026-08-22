@@ -1,6 +1,8 @@
 
 using System.Numerics;
 
+using Dresser.Enums;
+
 namespace Dresser.Interfaces {
     public interface IColorable {
 
@@ -18,6 +20,12 @@ namespace Dresser.Interfaces {
             if(IsColorableSlot0() && IsColorableSlot1()) return 2;
             if(!IsColorableSlot0() && !IsColorableSlot1()) return 0;
             return 1;
+        }
+        public ColorSlot MaxColorSlot() {
+            if(IsColorableSlot1()) return ColorSlot.Slot1;
+            if(IsColorableSlot0()) return ColorSlot.Slot0;
+            return ColorSlot.None;
+
         }
 
         // helpers

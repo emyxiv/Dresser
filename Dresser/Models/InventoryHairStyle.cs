@@ -50,7 +50,7 @@ namespace Dresser.Models {
             Color0 = color1;
             Color1 = color2;
         }
-        public InventoryHairStyle(uint index, uint icon, ushort customizeId) : this(index, icon, customizeId, 0, 0) {}
+        public InventoryHairStyle(uint index, uint icon, ushort customizeId) : this(index, icon, customizeId, byte.MaxValue, byte.MaxValue) {}
 
 
         // ISlotable methods
