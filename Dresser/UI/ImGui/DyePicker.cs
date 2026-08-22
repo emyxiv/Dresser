@@ -48,8 +48,8 @@ public class DyePicker<T> where T : IColor {
 	private int Columns = 12;
 	private int IndexKey = 0;
 	private Dictionary<ColorSlot, T?> CurrentDyesInEditor = new();
-	public Dictionary<ColorSlot,byte?> CurrentDyeList = new();
-	public IColorable? CurrentItem = null;
+	private Dictionary<ColorSlot,byte?> CurrentDyeList = new();
+	private IColorable? CurrentItem = null;
 	private string SearchBarLabel = $"##dye_search";
 	private string SearchBarHint = "Search...";
 	private string DyeNameSearch => GearBrowser.SearchText();
@@ -356,7 +356,7 @@ public class DyePicker<T> where T : IColor {
 		return interactions.IsClickedLeft;
 	}
 
-	public void SetCurrentColorable(IColorable colorable) {
+	private void SetCurrentColorable(IColorable colorable) {
 		CurrentItem = colorable;
 		// var maxIndex = colorable
 		// set index to max color slot of the item if the index is higher than possible slot for the item
@@ -367,8 +367,8 @@ public class DyePicker<T> where T : IColor {
 		if (colorable.MaxColorSlot().IsHigherThan(ColorSlot.None) && DyeIndex == ColorSlot.None)
 			DyeIndex = ColorSlot.Slot0;
 	}
-	public void SetCurrentColorSlot(ColorSlot colorSlot) => DyeIndex = colorSlot;
-	public ColorSlot DyeIndex = ColorSlot.Slot0;
+	private void SetCurrentColorSlot(ColorSlot colorSlot) => DyeIndex = colorSlot;
+	private ColorSlot DyeIndex = ColorSlot.Slot0;
 	public void CircleIndex(ColorSlot? index = null){
 		if (index.HasValue) {
 			DyeIndex = index.Value;

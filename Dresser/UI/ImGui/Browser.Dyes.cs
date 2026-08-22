@@ -40,7 +40,14 @@ namespace Dresser.Gui
 			}
 		}
 		public void CircleClicked(ColorSlot colorSlot) {
+			var slotable = PluginServices.ApplyGearChange.GetCurrentPlateItemCurrentSlot();
+			if(slotable is InventoryItem) {
+				ColorPickerItem.CircleIndex(colorSlot);
+			}
 
+			if(slotable is InventoryHairStyle) {
+				ColorPickerHair.CircleIndex(colorSlot);
+			}
 		}
 	}
 }
