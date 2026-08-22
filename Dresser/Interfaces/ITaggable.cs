@@ -1,9 +1,6 @@
 
-using System;
 using System.Collections.Generic;
-using System.Numerics;
 
-using Dresser.Enums;
 using Dresser.Models;
 
 namespace Dresser.Interfaces {
