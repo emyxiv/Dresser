@@ -441,6 +441,9 @@ public partial class CurrentGear : Window, IDisposable {
 				() => MiniWindowContentsExportToGlamourer(plateNumber, set)
 			);
 		}
+		if (ImGui.Selectable("Export to Clipboard for Glamaholic")) {
+			set.ToGlamaholicJson(FormattedPlateName(plateNumber)).ToClipboard();
+		}
 	}
 
 	private static bool? MiniWindowContentsExportToGlamourer(ushort plateNumber, InventoryItemSet set) {

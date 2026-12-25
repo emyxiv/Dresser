@@ -2,9 +2,11 @@
 
 using Penumbra.String.Functions;
 
+using System;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -25,7 +27,13 @@ namespace Dresser.Extensions {
 			int idx = text.IndexOf('#');
 			return idx >= 0 ? text[..idx] : text;
 		}
+		public static string GenerateRandom(int length) {
+			const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; // only uppercase
 
+			return new string(
+                [.. Enumerable.Range(0, length).Select(_ => chars[Random.Shared.Next(chars.Length)])]
+			);
+		}
 
 
 
