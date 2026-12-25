@@ -156,19 +156,11 @@ namespace Dresser.Services.Ipc {
 				set.SetSlot(slot, item);
 			}
 			// parse glasses
-			var bonusId = (ulong?)(state?["Bonus"]?["Glasses"]?["BonusId"]) ?? 0ul;
-			var bonusCustomId = (CustomItemId)bonusId;
-			PluginLog.Debug($"bonusCustomId {bonusCustomId} {bonusCustomId.IsBonusItem} {bonusCustomId.SplitBonus.Model.Id} {bonusCustomId.BonusItem.Id} {bonusCustomId.Id}");
-			var glasses = InventoryGlasses.GetDataCurrentById(bonusCustomId.BonusItem.Id);
+			var glasses = Design.StateToGlasses(state);
 			set.SetSlot(SlotEx.Glasses, glasses);
 
 			// parse hair
-			var hairValue           = (ushort?)(state?["Customize"]?["Hairstyle"]?["Value"]) ?? 0;
-			var hairColorValue      = (byte?)(state?["Customize"]?["HairColor"]?["Value"]) ?? 0;
-			var hairHighlightsValue = (byte?)(state?["Customize"]?["HighlightsColor"]?["Value"]) ?? 0;
-			var hair = InventoryHairStyle.GetDataCurrentByIndex(hairValue);
-			hair?.Color0Id(hairColorValue);
-			hair?.Color1Id(hairHighlightsValue);
+			var hair = Design.StateToHairStyle(state);
 			set.SetSlot(SlotEx.HairStyle, hair);
 
 
@@ -256,6 +248,7 @@ namespace Dresser.Services.Ipc {
 		}
 		public bool SetSet(InventoryItemSet set)
 		{
+			MarkLocalChange(StateChangeType.Design);
 
 			return ModifyAndSendState(state =>
 			{
@@ -329,6 +322,7 @@ namespace Dresser.Services.Ipc {
 				}
 
 				RefreshCachedState(state);
+				PluginLog.Debug($"setting state....\n{state}");
 				return state;
 			});
 		}
@@ -344,6 +338,7 @@ namespace Dresser.Services.Ipc {
 			var customItemIds = Design.FromInventoryItem(item.Item.Base, slot);
 			if (customItemIds.Count > 1)
 			{
+				MarkLocalChange(StateChangeType.Design);
 				if(!EnableWeaponsApply) if (customItemIds.Any(p => p.Key is EquipSlot.MainHand or EquipSlot.OffHand)) return;
 				if(!EnableAllApply) return;
 

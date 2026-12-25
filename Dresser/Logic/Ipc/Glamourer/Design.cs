@@ -367,5 +367,21 @@ public static class Design {
 		if(slot == SlotEx.OffHand) return IdentificationListWeapons.ToKey(EquipItem.FromOffhand(item));
 		return IdentificationListEquipment.ToKey(EquipItem.FromArmor(item));
 	}
+	public static InventoryHairStyle? StateToHairStyle(JObject? state) {
+		var hairValue           = (ushort?)(state?["Customize"]?["Hairstyle"]?["Value"]) ?? 0;
+		var hairColorValue      = (byte?)(state?["Customize"]?["HairColor"]?["Value"]) ?? 0;
+		var isHighlighted       = ((byte?)(state?["Customize"]?["Highlights"]?["Value"]) ?? 0) != 0;
+		var hairHighlightsValue = !isHighlighted ? HairColor.NoColorValue() : (byte?)(state?["Customize"]?["HighlightsColor"]?["Value"]) ?? 0;
+		var hair = InventoryHairStyle.GetDataCurrentByIndex(hairValue);
+		hair?.Color0Id(hairColorValue);
+		hair?.Color1Id(hairHighlightsValue);
+		return hair;
+	}
+	public static InventoryGlasses? StateToGlasses(JObject? state) {
+		var bonusId = (ulong?)(state?["Bonus"]?["Glasses"]?["BonusId"]) ?? 0ul;
+		var bonusCustomId = (CustomItemId)bonusId;
+		PluginLog.Debug($"bonusCustomId {bonusCustomId} {bonusCustomId.IsBonusItem} {bonusCustomId.SplitBonus.Model.Id} {bonusCustomId.BonusItem.Id} {bonusCustomId.Id}");
+		return InventoryGlasses.GetDataCurrentById(bonusCustomId.BonusItem.Id);
+	}
 
 }
