@@ -445,5 +445,14 @@ namespace Dresser.Services.Ipc {
 				return state;
 			});
 		}
+		public (byte Tribe, byte Sex) GetLocalPlayerTribeSexe() {
+			var state = this.GetState();
+
+			return (
+				(byte?)(state?["Customize"]?["Clan"]?["Value"]) ?? PluginServices.Context.LocalPlayer?.CustomizeData.Tribe ?? 0,
+				(byte?)(state?["Customize"]?["Gender"]?["Value"]) ?? PluginServices.Context.LocalPlayer?.CustomizeData.Sex ?? 0
+			);
+
+		}
 	}
 }
