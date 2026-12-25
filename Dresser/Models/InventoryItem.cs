@@ -340,8 +340,8 @@ namespace Dresser.Models {
 		IColor? IColorable.ColorSlot1() {
 			return new ItemColor(this.Stain2);
 		}
-		public bool IsColorableSlot0() => this.Item.IsDyeable1();
-		public bool IsColorableSlot1() => this.Item.IsDyeable2();
+		public bool IsColorableSlot0() => this.Item.IsDyeable1() || this.IsModded();
+		public bool IsColorableSlot1() => this.Item.IsDyeable2() || this.IsModded();
 
 
 		// IModdable interface
