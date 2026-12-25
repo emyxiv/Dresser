@@ -627,7 +627,7 @@ namespace Dresser.Gui
 				if (itemInv.ModWebsite.IsNullOrWhitespace()) ImGui.EndDisabled();
 
 			}
-			if (ImGui.Selectable("Link"))
+			if (ImGui.Selectable("Echo Link"))
 				item.LinkInChatHistory();
 			if (itemInv.IsModded() && ImGui.Selectable("Blacklist this Mod"))
 				ConfigWindow.AddModToBlacklist((itemInv.ModDirectory, itemInv.ModName)!);
