@@ -49,10 +49,16 @@ namespace Dresser.Services {
 			if (ConfigurationManager.Config.PendingPlateItemsCurrentChar.TryGetValue(plateNumber, out var plate)) {
 				var applicable = plate.GetSlot(slot);
 				if (applicable != null) {
-					if(applicable is InventoryItem item) {
+					if(applicable is IColorable item) {
 						switch (stainIndex) {
-							case ColorSlot.Slot0: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain,  stain, isUndoOrRedo); item.Stain  = stain; break;
-							case ColorSlot.Slot1: DyeHistoryAdd(plateNumber, slot, stainIndex, item.Stain2, stain, isUndoOrRedo); item.Stain2 = stain; break;
+							case ColorSlot.Slot0:
+								DyeHistoryAdd(plateNumber, slot, stainIndex, item.Color0Id(),  stain, isUndoOrRedo);
+								item.Color0Id(stain);
+								break;
+							case ColorSlot.Slot1:
+								DyeHistoryAdd(plateNumber, slot, stainIndex, item.Color1Id(), stain, isUndoOrRedo);
+								item.Color1Id(stain);
+								break;
 						}
 					}
 					ApplyItemAppearanceOnPlayerWithMods(applicable, slot);

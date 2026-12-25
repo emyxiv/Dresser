@@ -37,9 +37,9 @@ namespace Dresser.Models.Colors {
         private static IEnumerable<HairColor> GetData2(ColorSlot colorSlot) {
             var data = colorSlot switch {
                 ColorSlot.Slot1 => GetDataColor1(),
-                _ => GetDataColor0Current(),
+                _               => GetDataColor0Current(),
             };
-            return data.Select(h=>new HairColor(h.Value, true));
+            return data.Select(h=>new HairColor(h.Value, colorSlot != ColorSlot.Slot0));
         }
         public static IColor? GetDataByValue(ColorSlot colorSlot, byte value) {
             return GetData2(colorSlot).First(c=>c.Value == value);

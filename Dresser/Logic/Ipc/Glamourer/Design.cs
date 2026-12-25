@@ -5,6 +5,7 @@ using System.Linq;
 using Dresser.Enums;
 using Dresser.Extensions;
 using Dresser.Models;
+using Dresser.Models.Colors;
 
 using Lumina.Excel.Sheets;
 
@@ -110,10 +111,32 @@ public static class Design {
 	public static void EditStateAddHairStyle(ref JObject state, InventoryHairStyle hair) {
 		state!["Customize"]!["Hairstyle"]!["Value"] = hair.Index;
 		state!["Customize"]!["Hairstyle"]!["Apply"] = "true";
-		state!["Customize"]!["HairColor"]!["Value"] = hair.Color0Id();
+		state!["Customize"]!["HairColor"]!["Value"] = hair.Color0Id() == HairColor.NoColorValue() ? 0 : hair.Color0Id();
 		state!["Customize"]!["HairColor"]!["Apply"] = "true";
-		state!["Customize"]!["HighlightsColor"]!["Value"] = hair.Color1Id();
+		state!["Customize"]!["Highlights"]!["Value"] = hair.Color1Id() == HairColor.NoColorValue() ? 0 : 128;
+		state!["Customize"]!["Highlights"]!["Apply"] = "true";
+		state!["Customize"]!["HighlightsColor"]!["Value"] = hair.Color1Id() == HairColor.NoColorValue() ? 0 : hair.Color1Id();
 		state!["Customize"]!["HighlightsColor"]!["Apply"] = "true";
+
+		// because changing colors don't seem to work with just HairColor and Highlights, we change the parameters
+		// return;
+		var alsoApplyParameters = true;
+		if(!alsoApplyParameters)
+			return;
+
+		var color0 = hair.ColorSlot0()?.ColorVector4();
+		if(color0 == null) return;
+		state!["Parameters"]!["HairDiffuse"]!["Red"] = color0.Value.X;
+		state!["Parameters"]!["HairDiffuse"]!["Green"] = color0.Value.Y;
+		state!["Parameters"]!["HairDiffuse"]!["Blue"] = color0.Value.Z;
+		state!["Parameters"]!["HairDiffuse"]!["Apply"] = "true";
+		var color1 = hair.ColorSlot1()?.ColorVector4();
+		if(color1 == null) return;
+		state!["Parameters"]!["HairHighlight"]!["Red"] = color1.Value.X;
+		state!["Parameters"]!["HairHighlight"]!["Green"] = color1.Value.Y;
+		state!["Parameters"]!["HairHighlight"]!["Blue"] = color1.Value.Z;
+		state!["Parameters"]!["HairHighlight"]!["Apply"] = "true";
+
 	}
 	public static CustomItemId FromInventoryGlasses(InventoryGlasses glasses) {
 		return (CustomItemId)new BonusItemId((ushort)glasses.Id);
