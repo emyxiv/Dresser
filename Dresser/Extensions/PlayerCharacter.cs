@@ -9,26 +9,17 @@ namespace Dresser.Extensions {
 
 
 		// apply appearance of single item
-		public unsafe static void Equip(this SubKindsPlayerCharacter playerCharacter, InventoryItem item, SlotEx slot) {
-			if (PluginServices.Context.MustGlamourerApply()) {
-				//PluginLog.Debug($"Apply Item set with EquipGlamourer through Equip {slot}, {item.FormattedName}");
-				//playerCharacter.EquipGlamourer(new Structs.Dresser.InventoryItemSet(slot, item));
-				PluginServices.Glamourer.SetItem(playerCharacter, item, slot);
-			} else {
-				// playerCharacter.EquipStandalone(item, slot);
-			}
-		}
 		public static void SetWeaponVisibility(this SubKindsPlayerCharacter playerCharacter) {
-			PluginServices.Glamourer.SetMetaData(playerCharacter, GlamourerService.MetaData.Weapon, ConfigurationManager.Config.CurrentGearDisplayWeapon);
+			PluginServices.Glamourer.SetMetaData(GlamourerService.MetaData.Weapon, ConfigurationManager.Config.CurrentGearDisplayWeapon);
 		}
 		public static void SetHatVisibility(this SubKindsPlayerCharacter playerCharacter) {
-			PluginServices.Glamourer.SetMetaData(playerCharacter, GlamourerService.MetaData.Hat, ConfigurationManager.Config.CurrentGearDisplayHat);
+			PluginServices.Glamourer.SetMetaData(GlamourerService.MetaData.Hat, ConfigurationManager.Config.CurrentGearDisplayHat);
 		}
 		public static void SetVisorVisibility(this SubKindsPlayerCharacter playerCharacter) {
-			PluginServices.Glamourer.SetMetaData(playerCharacter, GlamourerService.MetaData.Visor, ConfigurationManager.Config.CurrentGearDisplayVisor);
+			PluginServices.Glamourer.SetMetaData(GlamourerService.MetaData.Visor, ConfigurationManager.Config.CurrentGearDisplayVisor);
 		}
 		public static void SetMetaVisibility(this SubKindsPlayerCharacter playerCharacter) {
-			PluginServices.Glamourer.SetMetaData(playerCharacter, new() {
+			PluginServices.Glamourer.SetMetaData(new() {
 				{ GlamourerService.MetaData.Weapon, ConfigurationManager.Config.CurrentGearDisplayWeapon},
 				{ GlamourerService.MetaData.Hat, ConfigurationManager.Config.CurrentGearDisplayHat},
 				{ GlamourerService.MetaData.Visor, ConfigurationManager.Config.CurrentGearDisplayVisor},

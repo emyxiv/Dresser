@@ -40,7 +40,7 @@ namespace Dresser.Gui.Components {
 			clickedMiddle = false;
 			clickedStain = false;
 
-			if (PluginServices.Context.LocalPlayer == null
+			if (!PluginServices.PlayerState.IsLoaded
 				|| PluginServices.Context.LocalPlayerRace == null
 				|| PluginServices.Context.LocalPlayerGender == null
 				|| PluginServices.Context.LocalPlayerClass == null

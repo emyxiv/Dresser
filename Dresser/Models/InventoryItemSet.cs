@@ -215,10 +215,8 @@ namespace Dresser.Models {
 			return Items.Where(i => i.Value is IModdable m && m.IsModded()).Select(i => (i.Value as IModdable)?.GetMod()).Distinct();
 		}
 		public readonly void ApplyAppearance() {
-			var character = PluginServices.Context.LocalPlayer;
-			if(character == null) return;
 			// PluginLog.Debug($"================== > SET SET ITEM ApplyAppearance =============");
-			PluginServices.Glamourer.SetSet(character, this);
+			PluginServices.Glamourer.SetSet(this);
 			// PluginServices.Context.LocalPlayer?.EquipSet(this);
 		}
 

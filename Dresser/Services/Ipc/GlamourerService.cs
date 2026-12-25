@@ -75,14 +75,31 @@ namespace Dresser.Services.Ipc {
 		public bool IsInitialized() { try { return ApiVersions().Major >= 0; } catch (Exception) { return false; } }
 		public (int Major, int Minor) ApiVersions() { try { return ApiVersionSubscriber.Invoke(); } catch (Exception) { return (-1, -1); } }
 
-		public void RevertCharacter(ICharacter? character) { if (character == null) return; try { RevertStateSubscriber.Invoke(character.ObjectIndex); } catch (Exception e) { PluginLog.Error(e, "Failed to contact RevertCharacter"); } }
-		public bool RevertToAutomationCharacter(ICharacter? character) { if (character == null) return false; try { return RevertToAutomationSubscriber.Invoke(character.ObjectIndex) == GlamourerApiEc.Success; } catch (Exception e) { PluginLog.Error(e, "Failed to contact RevertToAutomation"); return false; } }
+		public void RevertCharacter() {
+			var index = PluginServices.Context.LocalPlayerIndex;
+			if ( index == null) return;
+			try {
+				RevertStateSubscriber.Invoke(index.Value);
+			} catch (Exception e) {
+				PluginLog.Error(e, "Failed to contact RevertCharacter");
+			}
+		}
+		public bool RevertToAutomationCharacter() {
+			var index = PluginServices.Context.LocalPlayerIndex;
+			 if ( index == null) return false;
+			 try {
+				return RevertToAutomationSubscriber.Invoke(index.Value) == GlamourerApiEc.Success;
+			} catch (Exception e) {
+				PluginLog.Error(e, "Failed to contact RevertToAutomation");
+			 	return false;
+			}
+		}
 
 		public JObject? GetState() {
-			var index = PluginServices.Context.LocalPlayer?.ObjectIndex;
+			var index = PluginServices.Context.LocalPlayerIndex;
 			if (index == null) return null;
 
-			(GlamourerApiEc response, JObject? charaState) result = GetStateSubscriber.Invoke((int)index);
+			(GlamourerApiEc response, JObject? charaState) result = GetStateSubscriber.Invoke(index.Value);
 			if (result.response != GlamourerApiEc.Success) return null;
 
 			if (ConfigurationManager.Config.EnableVerboseGlamourerIpc) {
@@ -186,7 +203,7 @@ namespace Dresser.Services.Ipc {
 		// Apply stuff
 		// //////////////////////////////////////
 
-		private bool ModifyAndSendState(ICharacter character, Func<JObject, JObject?> callback)
+		private bool ModifyAndSendState(Func<JObject, JObject?> callback)
 		{
 			var originalState = GetState();
 			if (originalState == null) return false;
@@ -207,12 +224,14 @@ namespace Dresser.Services.Ipc {
 					if (ConfigurationManager.Config.EnableVerboseGlamourerIpc) {
 						PluginLog.Debug($"Call to Glamourer API SetState:\n{newState}");
 					}
-					ApplyStateSubscriber.Invoke(newState, character.ObjectIndex, 0U, ApplyFlag.Equipment |  ApplyFlag.Customization  | ApplyFlag.Once);
+					var plIndex = PluginServices.Context.LocalPlayerIndex;
+					if(plIndex == null) return;
+					ApplyStateSubscriber.Invoke(newState, plIndex.Value, 0U, ApplyFlag.Equipment |  ApplyFlag.Customization  | ApplyFlag.Once);
 				});
 			});
 			return true;
 		}
-		private void SetItem(ICharacter character, EquipSlot slot, CustomItemId itemId, byte stainId, byte stainId2) {
+		private void SetItem(EquipSlot slot, CustomItemId itemId, byte stainId, byte stainId2) {
 			try {
 				_throttler.Throttle(() =>
 				{
@@ -225,7 +244,9 @@ namespace Dresser.Services.Ipc {
 					}
 					return PluginServices.Framework.RunOnFrameworkThread(() =>
 					{
-						SetItemSubscriber.Invoke(character.ObjectIndex, equipSlot, itemUlong, stainsList);
+						var plIndex = PluginServices.Context.LocalPlayerIndex;
+						if(plIndex == null) return;
+						SetItemSubscriber.Invoke(plIndex.Value, equipSlot, itemUlong, stainsList);
 					});
 
 				});
@@ -233,10 +254,10 @@ namespace Dresser.Services.Ipc {
 				PluginLog.Error(e, "Failed to contact SetItem");
 			}
 		}
-		public bool SetSet(ICharacter character, InventoryItemSet set)
+		public bool SetSet(InventoryItemSet set)
 		{
 
-			return ModifyAndSendState(character, state =>
+			return ModifyAndSendState(state =>
 			{
 
 				var backedUpItems = PluginServices.ApplyGearChange.GetBackedUpAppearance();
@@ -312,8 +333,9 @@ namespace Dresser.Services.Ipc {
 			});
 		}
 
-		public void SetItem(ICharacter character, InventoryItem item, SlotEx slot)
+		public void SetItem(InventoryItem item, SlotEx slot)
 		{
+			if(PluginServices.Context.LocalPlayerIndex == null) return;
 			if(slot.IsNotGlamourPlateSlotAble()) return;
 
 			// var ss = FullEquipType.AllowsNothing();
@@ -323,18 +345,11 @@ namespace Dresser.Services.Ipc {
 			if (customItemIds.Count > 1)
 			{
 				if(!EnableWeaponsApply) if (customItemIds.Any(p => p.Key is EquipSlot.MainHand or EquipSlot.OffHand)) return;
-				_throttler.Throttle(() =>
-				{
-					// PluginLog.Warning($"                         ---        Set State 1     ---                                   \n{new StackTrace()}");
-					if(!EnableAllApply) return new Task(()=>{});
+				if(!EnableAllApply) return;
 
-					return PluginServices.Framework.RunOnFrameworkThread(() =>
-					{
-						var items = customItemIds.ToDictionary(f => f.Key, f => f.Value.Item.Id);
-						DesignWithMod(character, items);
-					});
+				var items = customItemIds.ToDictionary(f => f.Key, f => f.Value.Item.Id);
+				DesignWithMod(items);
 
-				});
 				return;
 
 				// if (design == null) return GlamourerApiEc.DesignNotFound;
@@ -344,13 +359,13 @@ namespace Dresser.Services.Ipc {
 
 			foreach ((var equipSlot, var equipItem) in customItemIds)
 			{
-				SetItemWithTracking(character, equipSlot, equipItem, item.Stain, item.Stain2);
+				SetItemWithTracking(equipSlot, equipItem, item.Stain, item.Stain2);
 			}
 			return;
 		}
 
-		public void SetGlasses(ICharacter character, InventoryGlasses glasses) {
-			ModifyAndSendState(character, state => {
+		public void SetGlasses(InventoryGlasses glasses) {
+			ModifyAndSendState(state => {
 				try {
 					Design.EditStateAddGlasses(ref state, glasses);
 				} catch (Exception e) {
@@ -360,8 +375,8 @@ namespace Dresser.Services.Ipc {
 				return state;
 			});
 		}
-		public void SetHairStyle(ICharacter character, InventoryHairStyle hair) {
-			ModifyAndSendState(character, state => {
+		public void SetHairStyle(InventoryHairStyle hair) {
+			ModifyAndSendState(state => {
 				try {
 					Design.EditStateAddHairStyle(ref state, hair);
 				} catch (Exception e) {
@@ -379,8 +394,8 @@ namespace Dresser.Services.Ipc {
 			Visor,
 			Weapon,
 		}
-		public bool SetMetaData(ICharacter character, MetaData metaData, bool? forceState = null) {
-			return SetMetaData(character, new() { { metaData, forceState } });
+		public bool SetMetaData(MetaData metaData, bool? forceState = null) {
+			return SetMetaData(new() { { metaData, forceState } });
 		}
 		public bool? GetMetaData(MetaData metaData) {
 			var state = GetState();
@@ -390,9 +405,9 @@ namespace Dresser.Services.Ipc {
 			return (bool?)state?["Equipment"]?[metaData.ToString()]?[showFieldName];
 		}
 
-		public bool SetMetaData(ICharacter character, Dictionary<MetaData, bool?> metaDataStates) {
+		public bool SetMetaData(Dictionary<MetaData, bool?> metaDataStates) {
 
-			return ModifyAndSendState(character, state =>
+			return ModifyAndSendState(state =>
 			{
 				// RecursivelyModifyParam(state, "Apply", "true");
 				ApplyMetaDataToState(ref state, metaDataStates);
@@ -423,10 +438,10 @@ namespace Dresser.Services.Ipc {
 			}
 		}
 
-		public bool DesignWithMod(ICharacter character, Dictionary<EquipSlot,uint> items)
+		public bool DesignWithMod(Dictionary<EquipSlot,uint> items)
 		{
 			// return false;
-			return ModifyAndSendState(character, state =>
+			return ModifyAndSendState(state =>
 			{
 				// RecursivelyModifyParam(state!, "Apply", "true");
 

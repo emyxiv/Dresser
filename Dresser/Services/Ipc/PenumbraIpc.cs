@@ -416,7 +416,7 @@ internal class PenumbraIpc : IDisposable {
 
 	internal bool SetTemporaryModSettings(IModdable item) {
 		if (item.ModDirectory == null || item.ModName == null) return false;
-		var player = PluginServices.Context.LocalPlayer?.ObjectIndex;
+		var player = PluginServices.Context.LocalPlayerIndex;
 		if (player == null) return false;
 
 		try {
@@ -471,7 +471,7 @@ internal class PenumbraIpc : IDisposable {
 	}
 	internal bool RemoveTemporaryModSettings(IModdable item) {
 		if(item.ModDirectory == null || item.ModName == null) return false;
-		var player = PluginServices.Context.LocalPlayer?.ObjectIndex;
+		var player = PluginServices.Context.LocalPlayerIndex;
 		if (player == null) return false;
 
 		try {
@@ -486,7 +486,7 @@ internal class PenumbraIpc : IDisposable {
 		}
 	}
 	internal bool RemoveAllTemporaryModSettings() {
-		var player = PluginServices.Context.LocalPlayer?.ObjectIndex;
+		var player = PluginServices.Context.LocalPlayerIndex;
 		if (player == null) return false;
 
 		try {

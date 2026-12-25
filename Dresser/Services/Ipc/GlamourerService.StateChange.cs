@@ -50,7 +50,7 @@ namespace Dresser.Services.Ipc {
 
 
 		private void OnStateChangedWithType(nint gameObjectPtr, StateChangeType changeType) {
-			if (gameObjectPtr != PluginServices.Context.LocalPlayer?.Address) return; // Only track changes for the local player
+			if (gameObjectPtr != PluginServices.Context.LocalPlayerAddress) return; // Only track changes for the local player
 			if (!Plugin.GetInstance().CurrentGear.IsOpen) return; // Only track changes when our UI is open, to avoid unnecessary processing
 
 			PluginLog.Debug($"StateChangedWithType: ChangeType: {changeType}");

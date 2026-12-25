@@ -735,6 +735,10 @@ public class ConfigWindow : Window, IDisposable {
 	}
 
 	private void DrawDebugSection() {
+		if (!PluginServices.PlayerState.IsLoaded) {
+			ImGui.Text("Player not loaded");
+			return;
+		}
 		if (ImGui.CollapsingHeader("Toggle debug stuff")) {
 			ImGui.Checkbox($"Display debug info##Debug##GearBrowserConfig", ref ConfigurationManager.Config.IconTooltipShowDev);
 			//ImGui.Checkbox($"Force Standalone Appearance Apply##Debug##GearBrowserConfig", ref ConfigurationManager.Config.ForceStandaloneAppearanceApply);
@@ -750,7 +754,7 @@ public class ConfigWindow : Window, IDisposable {
 			if (ImGui.Button("ReApplyAppearanceAfterEquipUpdate##Manual triggers##Debug##ConfigWindow")) PluginServices.ApplyGearChange.ReApplyAppearanceAfterEquipUpdate();
 			//if (ImGui.Button($"CleanDresserApplyCollection ({PluginServices.Penumbra.CountModsDresserApplyCollection()})##Manual triggers##Debug##ConfigWindow")) PluginServices.Penumbra.CleanDresserApplyCollection();
 			if (ImGui.Button($"Save config##Manual triggers##Debug##ConfigWindow")) ConfigurationManager.SaveAsync();
-			if (GuiHelpers.IconButtonHoldConfirm(FontAwesomeIcon.Broom, $"Remove EVERY (ALL) items from ALL plates for THIS character {PluginServices.Context.LocalPlayer?.Name}", default, $"##clear##Manual triggers##Debug##ConfigWindow")) {
+			if (GuiHelpers.IconButtonHoldConfirm(FontAwesomeIcon.Broom, $"Remove EVERY (ALL) items from ALL plates for THIS character {PluginServices.PlayerState.CharacterName}", default, $"##clear##Manual triggers##Debug##ConfigWindow")) {
 				ConfigurationManager.Config.PendingPlateItemsCurrentChar = new();
 			}
 
@@ -846,15 +850,41 @@ public class ConfigWindow : Window, IDisposable {
 		if (ImGui.CollapsingHeader("KTK Overlay")) {
 			DrawKtkOverlayDebug();
 		}
+		if (ImGui.CollapsingHeader("Context")) {
+			DrawContextDebug();
+		}
 	}
+
+    private void DrawContextDebug() {
+        ImGui.Text($"Local Player (Context)");
+
+        ImGui.BulletText($"Address: {PluginServices.Context.LocalPlayerAddress}");
+        ImGui.BulletText($"CharacterId: {PluginServices.Context.LocalPlayerCharacterId}");
+        ImGui.BulletText($"Index: {PluginServices.Context.LocalPlayerIndex}");
+        ImGui.BulletText($"Class: {PluginServices.Context.LocalPlayerClass?.Abbreviation}");
+        ImGui.BulletText($"Gender: {PluginServices.Context.LocalPlayerGender}");
+        ImGui.BulletText($"Level: {PluginServices.Context.LocalPlayerLevel}");
+
+        ImGui.Text($"Local Player (Object Table)");
+
+		var localPlayer = PluginServices.Objects.LocalPlayer;
+
+        ImGui.BulletText($"Address: {localPlayer?.Address}");
+        ImGui.BulletText($"CharacterId: {localPlayer?.GameObjectId}");
+        ImGui.BulletText($"Name: {localPlayer?.Name}");
+        ImGui.BulletText($"Index: {localPlayer?.ObjectIndex}");
+        ImGui.BulletText($"Class: {localPlayer?.ClassJob.Value.Abbreviation}");
+        ImGui.BulletText($"Level: {localPlayer?.Level}");
+        ImGui.BulletText($"Tribe: {localPlayer?.CustomizeData.Tribe}");
+        ImGui.BulletText($"Sex: {localPlayer?.CustomizeData.Sex}");
+    }
 
     private void DrawHairStylesDebug() {
 		if(ImGui.Button("Reload List##List##HairStyles##Debug##ConfigWindow")) {
 			PluginServices.Storage.HairList = null;
 		}
 
-		var player = PluginServices.Context.LocalPlayer;
-		if(player == null) return;
+		if(!PluginServices.PlayerState.IsLoaded) return;
 		var hairList = InventoryHairStyle.GetDataCurrent();
 
 		ImGui.BeginTable("##List##HairStyles##Debug##ConfigWindow", 5, ImGuiTableFlags.BordersH);
@@ -886,10 +916,10 @@ public class ConfigWindow : Window, IDisposable {
 			PluginServices.Storage.HairColorList = null;
 		}
 
-		var player = PluginServices.Context.LocalPlayer;
-		if(player == null) return;
-		var tribe = player.CustomizeData.Tribe;
-		var sex = player.CustomizeData.Sex;
+		var playerCData = PluginServices.Context.LocalPlayerCustomizeData;
+		if(playerCData == null) return;
+		var tribe = playerCData.Tribe;
+		var sex = playerCData.Sex;
 
 
 		ImGui.TextDisabled("Hair colors");
@@ -1011,7 +1041,7 @@ public class ConfigWindow : Window, IDisposable {
 	}
 
 	private void DrawGlamourerIpcDebug() {
-		if(PluginServices.Context.LocalPlayer == null) return;
+		if(!PluginServices.PlayerState.IsLoaded) return;
 
 		ImGui.Checkbox($"Enable Verbose log messages on each Ipc calls##Variables##Style##Config", ref ConfigurationManager.Config.EnableVerboseGlamourerIpc);
 
@@ -1040,15 +1070,15 @@ public class ConfigWindow : Window, IDisposable {
 
 
 		if (ImGui.Button("SetMetaData Hat##GlamourerIPC##Debug##ConfigWindow")) {
-			PluginLog.Debug($"{PluginServices.Glamourer.SetMetaData(PluginServices.Context.LocalPlayer, GlamourerService.MetaData.Hat)}");
+			PluginLog.Debug($"{PluginServices.Glamourer.SetMetaData(GlamourerService.MetaData.Hat)}");
 		}
 		ImGui.SameLine();
 		if (ImGui.Button("SetMetaData Visor##GlamourerIPC##Debug##ConfigWindow")) {
-			PluginLog.Debug($"{PluginServices.Glamourer.SetMetaData(PluginServices.Context.LocalPlayer, GlamourerService.MetaData.Visor)}");
+			PluginLog.Debug($"{PluginServices.Glamourer.SetMetaData(GlamourerService.MetaData.Visor)}");
 		}
 		ImGui.SameLine();
 		if (ImGui.Button("SetMetaData Weapon##GlamourerIPC##Debug##ConfigWindow")) {
-			PluginLog.Debug($"{PluginServices.Glamourer.SetMetaData(PluginServices.Context.LocalPlayer, GlamourerService.MetaData.Weapon)}");
+			PluginLog.Debug($"{PluginServices.Glamourer.SetMetaData(GlamourerService.MetaData.Weapon)}");
 		}
 
 
@@ -1115,7 +1145,7 @@ public class ConfigWindow : Window, IDisposable {
 
 			var character = PluginServices.Context.LocalPlayer;
 			if (character != null && item is InventoryItem i) {
-				PluginServices.Glamourer.SetItem(character, i, slot);
+				PluginServices.Glamourer.SetItem(i, slot);
 			}
 		}
 		if (!isItemModded) ImGui.EndDisabled();

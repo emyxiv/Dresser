@@ -102,21 +102,20 @@ namespace Dresser.Services {
 		/// Also ensures head visibility is toggled on when equipping a head piece.
 		/// </summary>
 		public void ApplyItemAppearanceOnPlayer(IApplicable applicable, SlotEx slot) {
-			var character = PluginServices.Context.LocalPlayer;
-			if (character == null) return;
+			if (!PluginServices.PlayerState.IsLoaded) return;
 
 			if(applicable is InventoryItem item) {
-				PluginServices.Glamourer.SetItem(character, item, slot);
+				PluginServices.Glamourer.SetItem(item, slot);
 				if (slot == SlotEx.Head && !ConfigurationManager.Config.CurrentGearDisplayHat) {
 					ConfigurationManager.Config.CurrentGearDisplayHat = true;
 					PluginServices.Context.LocalPlayer?.SetHatVisibility();
 				}
 			}
 			if(applicable is InventoryHairStyle hair) {
-				PluginServices.Glamourer.SetHairStyle(character, hair);
+				PluginServices.Glamourer.SetHairStyle(hair);
 			}
 			if(applicable is InventoryGlasses glasses) {
-				PluginServices.Glamourer.SetGlasses(character, glasses);
+				PluginServices.Glamourer.SetGlasses(glasses);
 			}
 		}
 
@@ -206,8 +205,8 @@ namespace Dresser.Services {
 			RemoveAllModsFromPenumbra();
 
 			if (PluginServices.Context.MustGlamourerApply()) {
-				PluginServices.Glamourer.RevertCharacter(PluginServices.Context.LocalPlayer);
-				PluginServices.Glamourer.RevertToAutomationCharacter(PluginServices.Context.LocalPlayer);
+				PluginServices.Glamourer.RevertCharacter();
+				PluginServices.Glamourer.RevertToAutomationCharacter();
 				return;
 			}
 			BackedUpItems?.ApplyAppearance();

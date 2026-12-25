@@ -45,11 +45,9 @@ namespace Dresser.Models.Colors {
             return GetData2(colorSlot).First(c=>c.Value == value);
         }
         private HairColorData? GetDataByValue(byte value) {
-            if(PluginServices.Context.LocalPlayer == null) {
-                throw new System.Exception("unable to find player");
-            }
-            var tribe = PluginServices.Context.LocalPlayer.CustomizeData.Tribe;
-            var gender = PluginServices.Context.LocalPlayer.CustomizeData.Sex;
+            var cData = PluginServices.Context.LocalPlayerCustomizeData ?? throw new System.Exception("unable to find player");
+            var tribe = cData.Tribe;
+            var gender = cData.Sex;
             var data = IsHighlight ? GetDataColor1() : GetDataColor0(tribe, gender);
 
             return data.FirstOrDefault(c=>c.Value == value);
@@ -63,10 +61,10 @@ namespace Dresser.Models.Colors {
         } = null;
 
         public static HairColorData[] GetDataColor0Current() {
-            var player = PluginServices.Context.LocalPlayer;
-            if(player == null) return [];
-            var tribe = player.CustomizeData.Tribe;
-            var sex = player.CustomizeData.Sex;
+            var cData = PluginServices.Context.LocalPlayerCustomizeData;
+            if(cData == null) return [];
+            var tribe = cData.Tribe;
+            var sex = cData.Sex;
             return GetDataColor0(tribe, sex);
         }
         /// <summary> Obtain available hair colors for the given clan and gender. </summary>

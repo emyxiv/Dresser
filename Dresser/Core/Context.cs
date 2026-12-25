@@ -4,6 +4,7 @@ using System.Threading;
 
 using AllaganLib.GameSheets.Model;
 
+using Dalamud.Game.ClientState.Customize;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Config;
@@ -24,13 +25,16 @@ namespace Dresser.Core {
 		public bool IsAnyPlateSelectionOpen => MiragePlateAgent.IsAnyPlateSelectionOpen();
 		public ushort? SelectedPlate = null;
 
-		public IPlayerCharacter? LocalPlayer = null;
+		public IPlayerCharacter? LocalPlayer => FetchOnThread(()=> PluginServices.Objects.LocalPlayer);
 		public CharacterRace? LocalPlayerRace = null;
 		public CharacterSex? LocalPlayerGender = null;
 		public ClassJob? LocalPlayerClass = null;
 		public short LocalPlayerLevel = 0;
 		public GrandCompany? LocalPlayerGrandCompany = null;
 		public ulong LocalPlayerCharacterId = 0;
+		public nint? LocalPlayerAddress = null;
+		public ushort? LocalPlayerIndex = 0;
+		public ICustomizeData? LocalPlayerCustomizeData = null;
 
 		private Timer Every5seconds;
 
@@ -49,7 +53,6 @@ namespace Dresser.Core {
 			//Refresh();
 		}
 		public void Dispose() {
-			LocalPlayer = null;
 			LocalPlayerRace = null;
 			LocalPlayerGender = null;
 			LocalPlayerClass = null;
@@ -68,6 +71,11 @@ namespace Dresser.Core {
 
 		public IWindow? LastFocusedWindow = null;
 		public void Refresh() {
+
+			LocalPlayerIndex = PluginServices.Objects.LocalPlayer?.ObjectIndex ?? 0;
+			LocalPlayerAddress = LocalPlayer?.Address;
+			LocalPlayerCustomizeData = LocalPlayer?.CustomizeData;
+
 			IsGlamingAtDresser = MiragePlateAgent.IsGlamingAtDresser();
 			if (IsGlamingAtDresser != _lastState_IsGlamingAtDresser) OnChangeGlamingAtDresser?.Invoke(IsGlamingAtDresser);
 			_lastState_IsGlamingAtDresser = IsGlamingAtDresser;
@@ -96,20 +104,21 @@ namespace Dresser.Core {
 			}
 
 
-			LocalPlayer = PluginServices.Objects.LocalPlayer;
-			if (LocalPlayer != null) {
+			var localPlayer = LocalPlayer;
+			// LocalPlayer = PluginServices.Objects.LocalPlayer;
+			if (localPlayer != null) {
 				LocalPlayerCharacterId = PluginServices.PlayerState.ContentId;
-				LocalPlayerRace = (CharacterRace)LocalPlayer.Customize[(int)CustomizeIndex.Race];
-				LocalPlayerGender = (CharacterSex)PluginServices.PlayerState.Sex;
-				LocalPlayerClass = PluginServices.PlayerState.ClassJob.Value;
-				LocalPlayerLevel = PluginServices.PlayerState.Level;
+				LocalPlayerRace = (CharacterRace)localPlayer.Customize[(int)CustomizeIndex.Race];
+				LocalPlayerGender = (CharacterSex)localPlayer.Customize[(int)CustomizeIndex.Gender];
+				LocalPlayerClass = localPlayer.ClassJob.Value;
+				LocalPlayerLevel = localPlayer.Level;
 				LocalPlayerGrandCompany = PluginServices.PlayerState.GrandCompany.ValueNullable;
 			}
 
 		}
 
 		private void ExecutedEvery5Seconds(object? state) {
-			if (LocalPlayer == null) return;
+			if (!PluginServices.PlayerState.IsLoaded || !IsCurrentGearWindowOpen) return;
 			AllaganToolsState = PluginServices.AllaganTools.IsInitialized();
 			GlamourerState = PluginServices.Glamourer.IsInitialized();
 			PenumbraState = PluginServices.Penumbra.GetEnabledState();
@@ -131,6 +140,13 @@ namespace Dresser.Core {
 				//GlamourerState
 				//&& !ConfigurationManager.Config.ForceStandaloneAppearanceApply
 				;
+		}
+		private T? FetchOnThread<T>(Func<T> zzz) {
+			T? variable = default;
+			PluginServices.Framework.RunOnFrameworkThread(() => {
+				variable = zzz.Invoke();
+			});
+			return variable;
 		}
 	}
 }
