@@ -50,6 +50,7 @@ namespace Dresser {
 		public static ImageGuiCrop ImageGuiCrop { get; private set; } = null!;
 		public static ModdedIconStorage ModdedIconStorage { get; private set; } = null!;
 		public static ItemVendorLocation ItemVendorLocation { get; private set; } = null!;
+		public static Glamaholic Glamaholic { get; private set; } = null!;
 		public static AllaganToolsService AllaganTools { get; private set; } = null!;
 		public static GlamourerService Glamourer { get; private set; } = null!;
 		public static Actions Actions { get; private set; } = null!;
@@ -92,6 +93,7 @@ namespace Dresser {
 
 			ModdedIconStorage = _serviceProvider.GetRequiredService<ModdedIconStorage>();
 			ItemVendorLocation = _serviceProvider.GetRequiredService<ItemVendorLocation>();
+			Glamaholic = _serviceProvider.GetRequiredService<Glamaholic>();
 			AllaganTools = _serviceProvider.GetRequiredService<AllaganToolsService>();
 			Glamourer = _serviceProvider.GetRequiredService<GlamourerService>();
 			MiragePlateAgent = _serviceProvider.GetRequiredService<MiragePlateAgent>();

@@ -6,7 +6,7 @@ using Dresser.Extensions;
 using Dresser.Interfaces;
 using Dresser.Interop.Agents;
 using Dresser.Logic;
-using Dresser.Services;
+using Dresser.Services.Ipc;
 
 using Newtonsoft.Json;
 
@@ -229,72 +229,11 @@ namespace Dresser.Models {
 			return ret;
 		}
 
-		public readonly Dictionary<SlotEx, InventoryItem> ItemsGlamourDresser() {
-			return Items
-				.Select(kp=>(Slot: kp.Key, Item: kp.Value is InventoryItem item ? item : null)) // convert to IventoryItem or null
-				.Where(kp=>kp.Item != null) // remove nulls
-				.ToDictionary()!; // force not nullable
-		}
-
-		public readonly string ToGlamaholicText(string? plateName) {
-			var name = (plateName == null ? "" : plateName + " ") + Extensions.System.GenerateRandom(5); // add a token to avoid same name export
-
-			var text = new List<string> {
-                name, // Todo: change automated
-                "---"
-            };
-			var itemNames = ItemsGlamourDresser()
-				.Select(kp => {
-
-					var slotName = kp.Key.ToGlamourPlateSlot().ToString();
-					var item = kp.Value;
-					var itemName = item.FormattedName;
-
-					var isStained  = item.Stain  != 0 && item.Stain2 != 0;
-					var stain0Name = item.Stain  != 0 ? item.StainName() : null;
-					var stain1Name = item.Stain2 != 0 ? item.Stain2Name() : null;
-
-					var stainNames = " (";
-					stainNames += stain0Name ?? "-";
-					stainNames += stain1Name ?? "";
-					stainNames += ")";
-
-					return $"{slotName}:"
-						+$" {itemName}"
-						+$" {(isStained ? stainNames : "")}";
-				}
-			);
-			text = [.. text, .. itemNames];
-
-			return string.Join("\n", text);
-		}
 		public readonly string ToGlamaholicJson(string? plateName) {
-			var name = (plateName == null ? "" : plateName + " ") + Extensions.System.GenerateRandom(5); // add a token to avoid same name export
-			var export = new GlamaholicSharedPlate
-			{
-				Name = name,
-				Items = ItemsGlamourDresser().ToDictionary(
-					kp => kp.Key.ToGlamourPlateSlot(),
-					kp => new GlamaholicSharedItem
-					{
-						ItemId = kp.Value.ItemId,
-						Stain1 = kp.Value.Stain,
-						Stain2 = kp.Value.Stain2,
-					})
-			};
-			return JsonConvert.SerializeObject(export, Formatting.Indented);
+			return Glamaholic.SetToImportJson(this,plateName);
 		}
-	}
-	public class GlamaholicSharedPlate
-	{
-		public string Name { get; set; } = "";
-		public Dictionary<GlamourPlateSlot, GlamaholicSharedItem> Items { get; set; } = new();
-	}
-
-	public class GlamaholicSharedItem
-	{
-		public uint ItemId { get; set; }
-		public byte Stain1 { get; set; }
-		public byte Stain2 { get; set; }
+		public readonly bool ApplyToVanillaGlamourDresserPlate() {
+			return PluginServices.Glamaholic.ApplyPlate(this);
+		}
 	}
 }

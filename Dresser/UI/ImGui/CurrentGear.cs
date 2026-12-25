@@ -136,7 +136,14 @@ public partial class CurrentGear : Window, IDisposable {
 			}
 			if (PluginServices.Context.IsGlamingAtDresser) {
 				if (GuiHelpers.GameButton(UldBundle.CircleLargeCheckbox, "ApplyCurrentPendingPlateToGlamourPreview##CurrentGear", $"Apply current portable plate ({ConfigurationManager.Config.SelectedCurrentPlate + 1}) to current glamour dresser plate", SizeGameCircleIcons)) {
-					PluginServices.ApplyGearChange.ExecuteChangesOnSelectedPlate(true);
+					if(PluginServices.Glamaholic.IsInitialized() && PluginServices.Context.IsGlamingAtDresser) {
+						var plate = PluginServices.ApplyGearChange.GetCurrentPlate();
+						if(plate != null) {
+							PluginServices.Glamaholic.ApplyPlate(plate.Value);
+						}
+					} else {
+						PluginServices.ApplyGearChange.ExecuteChangesOnSelectedPlate(true);
+					}
 				}
 				ImGui.SameLine();
 			}
@@ -434,19 +441,35 @@ public partial class CurrentGear : Window, IDisposable {
 
 		// button: export set to glamourer
 		ImGui.NewLine();
-		if (ImGui.Selectable("Export Design to Glamourer")) {
+		if (PluginServices.Context.GlamourerState && ImGui.Selectable("Export Design to Glamourer")) {
 			// create a mini window to write the name
 			MiniWindow.Create(
-				$"Design Name##{plateNumber}##swapWithCurrent##PlateSelector##CurrentGear",
-				() => MiniWindowContentsExportToGlamourer(plateNumber, set)
+				$"Design Name to Glamourer##{plateNumber}##ExportName##PlateSelector##CurrentGear",
+				() => MiniWindowAskNameForExportSet(plateNumber, (name) => {
+					PluginServices.Glamourer.AddDesignFromItemSet(set, name, out var createdGuid);
+					PluginLog.Debug($"Created design {createdGuid}");
+				})
 			);
 		}
-		if (ImGui.Selectable("Export to Clipboard for Glamaholic")) {
+		var glamaholicState = PluginServices.Glamaholic.IsInitialized();
+		if (glamaholicState && ImGui.Selectable("Export Plate to Glamaholic")) {
+			// create a mini window to write the name
+			MiniWindow.Create(
+				$"Plate Name to Glamaholic##{plateNumber}##ExportName##PlateSelector##CurrentGear",
+				() => MiniWindowAskNameForExportSet(plateNumber, (name) => {
+					PluginServices.Glamaholic.ExportTo(set, name);
+				})
+			);
+		}
+		if (glamaholicState && ImGui.Selectable("Export to Clipboard (Glamaholic Import format)")) {
 			set.ToGlamaholicJson(FormattedPlateName(plateNumber)).ToClipboard();
+		}
+		if (glamaholicState && ImGui.Selectable("Apply to Glamour Dresser through Glamaholic")) {
+			set.ApplyToVanillaGlamourDresserPlate();
 		}
 	}
 
-	private static bool? MiniWindowContentsExportToGlamourer(ushort plateNumber, InventoryItemSet set) {
+	private static bool? MiniWindowAskNameForExportSet(ushort plateNumber, Action<string> execute) {
 		string name = "";
 		var submitted = false;
 
@@ -457,16 +480,15 @@ public partial class CurrentGear : Window, IDisposable {
 		// input
 		ImGui.SetNextItemWidth(ImGui.GetFontSize() * 20);
 		ImGui.SetKeyboardFocusHere();
-		submitted |= ImGui.InputText($"##InputName##NameDesignWindow##{plateNumber}##swapWithCurrent##PlateSelector##CurrentGear", ref name, 255, ImGuiInputTextFlags.EnterReturnsTrue);
+		submitted |= ImGui.InputText($"##InputName##NameDesignWindow##{plateNumber}##ExportName##PlateSelector##CurrentGear", ref name, 255, ImGuiInputTextFlags.EnterReturnsTrue);
 		ImGui.SameLine();
 
 		// the Ok button
-		submitted |= ImGui.Button($"Ok##NameDesignWindow##{plateNumber}##swapWithCurrent##PlateSelector##CurrentGear");
+		submitted |= ImGui.Button($"Ok##NameDesignWindow##{plateNumber}##ExportName##PlateSelector##CurrentGear");
 
 		// if submitting, send the signals
 		if (submitted) {
-			PluginServices.Glamourer.AddDesignFromItemSet(set, name, out var createdGuid);
-			PluginLog.Debug($"Created design {createdGuid}");
+			execute.Invoke(name);
 			return false; // close
 		}
 		return null;

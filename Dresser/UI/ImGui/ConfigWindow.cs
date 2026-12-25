@@ -319,6 +319,13 @@ public class ConfigWindow : Window, IDisposable {
 		ImGui.SameLine();
 		ImGui.TextColored(isItemVendorLocationEnabled ? Styler.ColorGood : Styler.ColorBad, "Item Vendor Location");
 		ImGui.TextWrapped("Open vendor location from items context menu.");
+
+		var isGlamaholicEnabled = PluginServices.Glamaholic.IsInitialized();
+		if(isGlamaholicEnabled) GuiHelpers.Icon(FontAwesomeIcon.CheckCircle, true, Styler.ColorGood);
+		else                    GuiHelpers.Icon(FontAwesomeIcon.TimesCircle, true, Styler.ColorBad);
+		ImGui.SameLine();
+		ImGui.TextColored(isGlamaholicEnabled ? Styler.ColorGood : Styler.ColorBad, "Glamaholic");
+		ImGui.TextWrapped("Apply sets to vanilla \"Glamour Plate Creation\".");
 	}
 
 	private void DrawPenumbraConfigs() {
@@ -787,6 +794,9 @@ public class ConfigWindow : Window, IDisposable {
 		if (ImGui.CollapsingHeader("Glamour Plate Interop")) {
 			GlamourPlateDebug.Draw();
 		}
+		if (ImGui.CollapsingHeader("Glamaholic IPC")) {
+			DrawGlamaholicIpcDebug();
+		}
 		if (ImGui.CollapsingHeader("Glamourer IPC")) {
 			DrawGlamourerIpcDebug();
 		}
@@ -854,6 +864,65 @@ public class ConfigWindow : Window, IDisposable {
 			DrawContextDebug();
 		}
 	}
+
+	private Dictionary<Guid, string> _glamaholicListPlates = [];
+    private void DrawGlamaholicIpcDebug() {
+		var isInitialized = PluginServices.Glamaholic.IsInitialized();
+        ImGui.TextColored(isInitialized ? Styler.ColorGood : Styler.ColorBad, isInitialized ? "Glamaholic OK" : "Glamaholic not Initialized");
+		if (!isInitialized) {
+			return;
+		}
+
+		ImGui.Text($"{PluginServices.Glamaholic.IpcVersion()}");
+
+
+		if (ImGui.Button($"Apply current Plate##GlamaholicIpc##Debug##ConfigWindow")) {
+			var plate = PluginServices.ApplyGearChange.GetCurrentPlate();
+			if(plate != null) {
+				PluginServices.Glamaholic.ApplyPlate(plate.Value);
+			}
+		}
+		if (ImGui.Button($"Create SavedPlate from current Plate##GlamaholicIpc##Debug##ConfigWindow")) {
+			var plate = PluginServices.ApplyGearChange.GetCurrentPlate();
+			if(plate != null) {
+				PluginServices.Glamaholic.ExportTo(plate.Value, "Test Export From Dresser");
+			}
+		}
+		if (ImGui.Button($"List Glamaholic Plates##GlamaholicIpc##Debug##ConfigWindow")) {
+			_glamaholicListPlates = PluginServices.Glamaholic.ListPlates();
+		}
+		if(_glamaholicListPlates.Count > 0) {
+				ImGui.BeginTable("##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow", 3, ImGuiTableFlags.BordersH);
+				ImGui.TableSetupColumn("Id");
+				ImGui.TableSetupColumn("Name");
+				ImGui.TableSetupColumn("Actions");
+				ImGui.TableHeadersRow();
+
+				foreach ((var id,var name) in _glamaholicListPlates) {
+					ImGui.TableNextColumn();
+					ImGui.TextUnformatted($"{id}");
+					ImGui.TableNextColumn();
+					ImGui.TextUnformatted($"{name}");
+					ImGui.TableNextColumn();
+					if (ImGui.Button($"Log contents##{id}##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow")) {
+						var importJson = PluginServices.Glamaholic.GetSavedPlate(id);
+						PluginLog.Info($"{importJson ?? "Invalid plate"}");
+					}
+					ImGui.SameLine();
+					if (ImGui.Button($"Overwrite current plate##{id}##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow")) {
+						var importJson = PluginServices.Glamaholic.GetSavedPlate(id);
+						if(importJson != null) {
+							var importedSet =  Glamaholic.ImportJsonToSet(importJson);
+							if(importedSet != null) {
+								ConfigurationManager.Config.PendingPlateItemsCurrentChar[ConfigurationManager.Config.SelectedCurrentPlate] = importedSet.Value;
+							}
+						}
+					}
+				}
+
+				ImGui.EndTable();
+		}
+    }
 
     private void DrawContextDebug() {
         ImGui.Text($"Local Player (Context)");
