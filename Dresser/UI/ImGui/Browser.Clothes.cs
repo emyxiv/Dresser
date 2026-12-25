@@ -735,7 +735,7 @@ namespace Dresser.Gui
 			if (sharedModels != null && sharedModels.Count != 0) {
 				ImGui.Spacing();
 				ImGui.Text("Shared model:");
-				DrawListOfItemIcons(sharedModels);
+				DrawListOfItemIcons(sharedModels, item.ItemId);
 			}
 		}
 		public void DrawSets(InventoryItem item) {
@@ -754,13 +754,34 @@ namespace Dresser.Gui
 						PluginServices.ApplyGearChange.ExecuteBrowserItem(it, true);
 					}
 				}
-				DrawListOfItemIcons(setUse.SetItems, 5000+ outfitCounter);
+				DrawListOfItemIcons(setUse.SetItems, item.ItemId, 5000+ outfitCounter);
 			}
 		}
 
 		private Dictionary<int,int> DrawListOfItemIconsHoveredIcon = [];
-		public void DrawListOfItemIcons(List<ItemRow> items, int key = 0)
-			=> DrawListOfItemIcons(items.Select(i => InventoryItem.New(i.RowId, 0, 0)).ToList(), key);
+
+		private Dictionary<int, List<InventoryItem>> SameModelInventoryItems = [];
+		private uint? SameModelItemIdLastSelected = null;
+
+		public void DrawListOfItemIcons(List<ItemRow> items, uint? itemId, int key = 0) {
+
+			// Get owned items for same models and cache it until the item is changed
+			if(SameModelItemIdLastSelected != itemId || !SameModelInventoryItems.TryGetValue(key, out var itemList)) {
+
+				// different item (shared model)
+				itemList = items.Select(i => {
+					return AllaganItemsCache?.Where(ii=>ii.ItemId == i.RowId).FirstOrDefault() // get the owned item if exists
+					?? InventoryItem.New(i.RowId, 0, 0); // make a non owned item otherwize
+				}).ToList();
+				SameModelInventoryItems[key] = itemList;
+				SameModelItemIdLastSelected = itemId;
+			}
+
+			var itemsToShow = itemList;
+			itemsToShow ??= items.Select(i => InventoryItem.New(i.RowId, 0, 0)).ToList();
+
+			DrawListOfItemIcons(itemsToShow, key);
+		}
 		public void DrawListOfItemIcons(List<InventoryItem> items, int listKey = 0) {
 			if (items.Count == 0) return;
 			bool isAnotherTooltipActive = false;
