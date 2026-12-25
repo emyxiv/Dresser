@@ -61,7 +61,7 @@ public class DyePicker<T> where T : IColor {
 	private int RowFromKey(int key) => (int)Math.Floor((double)(key / Columns));
 	private int ColFromKey(int key) => key % Columns;
 	private IEnumerable<T> Dyes => IColor.Gets<T>(DyeIndex);
-	private T Dye(byte stain) => Dyes.First(i => i.Value() == stain);
+	private T? Dye(byte stain) => Dyes.FirstOrDefault(i => i.Value() == stain);
 
 	public void SetSelection(IColorable? colorable, bool resetSelected = true, bool applyPreviousDyesToNewItem = false) {
 		if(colorable == null)
