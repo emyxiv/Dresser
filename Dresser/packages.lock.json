@@ -4,21 +4,21 @@
     "net10.0-windows7.0": {
       "AllaganLib.Data": {
         "type": "Direct",
-        "requested": "[2.0.3, )",
-        "resolved": "2.0.3",
-        "contentHash": "H4KJPFgu/Nz3BnSrpmiYX25DAccezilWharyWa3lv0tZdaIyBqlGnvBsuo3tITCYnRXOZbSx2M6cH0JaZ6jn6w==",
+        "requested": "[2.2.0, )",
+        "resolved": "2.2.0",
+        "contentHash": "IbYFwWSkg+66wAPgoijSObWPCHWbr4SXBqMMuOYc2qWEvtxSTmacvF3EsZS2805XInp01B728oZInNcbPeIFug==",
         "dependencies": {
           "CSVFile": "3.2.1"
         }
       },
       "AllaganLib.Interface": {
         "type": "Direct",
-        "requested": "[2.1.0, )",
-        "resolved": "2.1.0",
-        "contentHash": "ppYglvUhW5FFpBokqOblOKS11yBizbKSrNpcY8/za1oIy3cRbWvY6IBHrCXjLvdrRsUfyKFvZifuerQzKCyHFQ==",
+        "requested": "[2.3.3, )",
+        "resolved": "2.3.3",
+        "contentHash": "/DEsv5V1Gbo5Lyin8BDeHG1golNwqhmx0R61/72RTMBqOYchJ/5fIPaKeX0grO450g7TgBLjKuy3FAFxJuS9MQ==",
         "dependencies": {
-          "AllaganLib.Data": "2.0.3",
-          "AllaganLib.Shared": "2.1.0",
+          "AllaganLib.Data": "2.2.0",
+          "AllaganLib.Shared": "2.2.0",
           "Autofac": "9.0.0",
           "Microsoft.Extensions.Logging.Abstractions": "10.0.1",
           "NaturalSort.Extension": "4.4.1"
@@ -38,9 +38,9 @@
       },
       "Glamourer.Api": {
         "type": "Direct",
-        "requested": "[2.8.0, )",
-        "resolved": "2.8.0",
-        "contentHash": "dCxycU+lA0qraE70ZoRvM4GQAPq/K+qL/bg6t/kxKPox5GWaiunKOTXNOG2hOvgEda5WtFy6e3c9OuIM6L3faQ=="
+        "requested": "[2.8.2, )",
+        "resolved": "2.8.2",
+        "contentHash": "+mEzejUhvJLcpTjv4Hk6ap22WiEPyEa9wg1EECFwDJim1B+fKy3l4iWlvjaoEFlfp+nB67BZp8KBiHclsEBQQw=="
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "Direct",
@@ -53,22 +53,22 @@
       },
       "AllaganLib.GameSheets": {
         "type": "Transitive",
-        "resolved": "2.2.0",
-        "contentHash": "NG1pgYuET5QwH8kMhsm4gRo8QMZNpsI5q+l7YMXUkTFLh73uLi1Ed44MaoXimyTu14rJJ4QpJhLTN2J8hcT7kQ==",
+        "resolved": "2.3.1",
+        "contentHash": "5X8+URN8841c5eyBJHfXiKw71Quau/mN8lzrm4Txus5fEyeTHk9+eYT/nr60q+kNKt+aDRS/XpVRSFO5+9/iAA==",
         "dependencies": {
           "AllaganLib.Shared": "2.2.0",
           "Autofac": "9.0.0",
           "Autofac.Extensions.DependencyInjection": "10.0.0",
           "CSVFile": "3.2.1",
-          "LuminaSupplemental.Excel": "4.3.1"
+          "LuminaSupplemental.Excel": "7.0.1"
         }
       },
       "AllaganLib.Monitors": {
         "type": "Transitive",
-        "resolved": "2.2.0",
-        "contentHash": "PMF8YZyKHm0+ZG987zldbNkNuQisXob+HngII8uvZUMMCsqC2bvBJsSAdDj3TbdkzeBkPdpGRc3Qxhs0oIHXWA==",
+        "resolved": "2.2.9",
+        "contentHash": "pDt+Sx/5rokNV6PeD0ojy7oiZ1nF8c42z12m3DjcvwXNEtCp724TNltT9+RqOJh00w6TVPzzvvu2TGdPgyrdkw==",
         "dependencies": {
-          "AllaganLib.GameSheets": "2.2.0"
+          "AllaganLib.GameSheets": "2.2.9"
         }
       },
       "AllaganLib.Shared": {
@@ -108,11 +108,11 @@
       },
       "DalaMock.Host": {
         "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "x3PnZcrL60K3ShR7x/c+vmatBqyOGKXTpUE+I1ioomEW95R9tzAT/ld4RT9MPpYRDdIZoe+bYkp6yAsQ2tfB1w==",
+        "resolved": "6.2.2",
+        "contentHash": "mc39gTw6lClGuBjZL7/Jl54nQQc1ObPlvUrhlt906RK8W/jQDTgcQ8YQv6JwrzJ2FOYp/FxMFU0ufdvu2p2KQA==",
         "dependencies": {
           "Autofac.Extensions.DependencyInjection": "10.0.0",
-          "DalaMock.Shared": "5.1.0",
+          "DalaMock.Shared": "6.2.2",
           "Microsoft.Extensions.Hosting": "10.0.4",
           "Microsoft.Extensions.Hosting.Abstractions": "10.0.4",
           "Microsoft.Extensions.ObjectPool": "10.0.4"
@@ -120,8 +120,8 @@
       },
       "DalaMock.Shared": {
         "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "rIP9swqGnRnwPeHyGqSAbCc48jLbRV4yOpGHkDzEKErS64KkKaqXM1fFty1eorSYdNsvsrfZ2u02GWlZkY2OFA==",
+        "resolved": "6.2.2",
+        "contentHash": "ZfRGzgHuNmR+9lZ6/Hc52phYBkNpuon+Xdr5djj+FMs/ty9ODuyA/n/lQtyoEyZDtNRU07y2bv1qb9+13gwEmw==",
         "dependencies": {
           "Autofac": "9.0.0"
         }
@@ -148,8 +148,8 @@
       },
       "LuminaSupplemental.Excel": {
         "type": "Transitive",
-        "resolved": "4.3.1",
-        "contentHash": "IO6nJ87ttWmjuVkVlJhmoyuoBe1oKIQDwrGJopHmy4kFfO1qeH6LPOfWLoiz1MrhNZ3brGN1pDjHTx0+VorIqQ==",
+        "resolved": "7.0.1",
+        "contentHash": "QRtkqiwRM2Z30mLhaqJ89+fUTKYBGdk0al/DsBzQOYpm0oqkgh+h8i0FmvuDM33FOuyIPtD5HYkVTOM0k9oCGg==",
         "dependencies": {
           "CSVFile": "3.2.1",
           "CsvHelper": "30.0.1",
@@ -442,15 +442,10 @@
         "resolved": "2.1.0",
         "contentHash": "rmQcrFXgcrqT9M6+xdxAK/JWx1vFuCRT8fTdce4ALdze2/8N5yMRW9Vmkresw+JpL+JC8zuC1HfDkrfVgBUIqA=="
       },
-      "SixLabors.ImageSharp": {
-        "type": "Transitive",
-        "resolved": "3.1.12",
-        "contentHash": "iAg6zifihXEFS/t7fiHhZBGAdCp3FavsF4i2ZIDp0JfeYeDVzvmlbY1CNhhIKimaIzrzSi5M/NBFcWvZT2rB/A=="
-      },
       "Sylvan.Data.Csv": {
         "type": "Transitive",
-        "resolved": "1.4.3",
-        "contentHash": "ZUFTqs5doO9aGrR2g0tjASSfxaMUnsxRBXCYFvDRn74XfIc0PUZ0FYRbI3Yu/4W/IFc/DBKH30OOeZ2xGqGyFQ=="
+        "resolved": "1.4.4",
+        "contentHash": "1xZkDQ29uW2Y37NMN2nNkD59pFv8icaiu1WGmbE98m9n6jNL3IO3aM3rK4Uf6RgI+BFKbf7S5DdZA6nu5g9COw=="
       },
       "System.Diagnostics.EventLog": {
         "type": "Transitive",
@@ -464,28 +459,25 @@
       },
       "System.Reactive": {
         "type": "Transitive",
-        "resolved": "6.1.0",
-        "contentHash": "M5cCC1ZMkZr9jbSQGTHnVkb5TDN67qWCV7AP8TAHdGkvDlu0puT5NzemESNn9+HkYIDpWpocP68/i+/ame2/2w=="
+        "resolved": "7.0.0",
+        "contentHash": "VYaSP2Kt+45GFnr3q7c/b4awT48VvueOJV4jPjdUXi5MxC9mSUy+HkJYtm8rGZ6fC3tNHG9gBu/YwNAR/FYqhg=="
       },
       "criticalcommonlib": {
         "type": "Project",
         "dependencies": {
-          "AllaganLib.GameSheets": "[2.2.0, )",
-          "AllaganLib.Monitors": "[2.2.0, )",
+          "AllaganLib.GameSheets": "[2.3.1, )",
+          "AllaganLib.Monitors": "[2.2.9, )",
           "AllaganLib.Shared": "[2.2.0, )",
-          "DalaMock.Host": "[5.1.0, )",
+          "DalaMock.Host": "[6.2.2, )",
           "Humanizer.Core": "[3.0.1, )",
           "NaturalSort.Extension": "[4.4.1, )",
           "SerialQueue": "[2.1.0, )",
-          "Sylvan.Data.Csv": "[1.4.3, )",
-          "System.Reactive": "[6.1.0, )"
+          "Sylvan.Data.Csv": "[1.4.4, )",
+          "System.Reactive": "[7.0.0, )"
         }
       },
       "kamitoolkit": {
-        "type": "Project",
-        "dependencies": {
-          "SixLabors.ImageSharp": "[3.1.12, )"
-        }
+        "type": "Project"
       },
       "luna": {
         "type": "Project",
@@ -496,7 +488,11 @@
         }
       },
       "penumbra.api": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Logging": "[9.0.0, )",
+          "System.IO.Hashing": "[9.0.8, )"
+        }
       },
       "penumbra.gamedata": {
         "type": "Project",
@@ -504,7 +500,7 @@
           "FlatSharp.Compiler": "[7.9.0, )",
           "FlatSharp.Runtime": "[7.9.0, )",
           "Luna": "[1.0.0, )",
-          "Penumbra.Api": "[5.15.1, )",
+          "Penumbra.Api": "[5.20.0, )",
           "Penumbra.String": "[1.0.8, )"
         }
       },
