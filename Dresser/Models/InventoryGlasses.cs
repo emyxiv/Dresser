@@ -45,6 +45,22 @@ namespace Dresser.Models {
             Id = id;
             Model = model;
         }
+        public InventoryItem? ToItem() {
+
+            // TODO: find a better way to look up for glasses' unlocker item
+            if(this.Base == null) return null;
+            var glassBase = this.Base.Value;
+
+            var style = glassBase.Style;
+            var styleName = style.Value.Name.ToString();
+            if(styleName == "Monocle") styleName = "Monocles"; // small dumb fix for monocles name
+
+            var itemName = $"The Faces We Wear - {styleName}";
+
+            var item1 = PluginServices.DataManager.Excel.GetSheet<Item>().FirstOrNull(i=>i.Name.ToString() == itemName);
+            if(item1 == null) return null;
+            return new InventoryItem(item1.Value.RowId);
+        }
 
 
         // ISlotable methods

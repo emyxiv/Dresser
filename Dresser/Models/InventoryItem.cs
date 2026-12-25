@@ -92,6 +92,9 @@ namespace Dresser.Models {
 		public static InventoryItem New(uint itemId, byte stain, byte stain2)
 			=> new(0, 0, itemId, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, stain, stain2, 0);
 
+		public InventoryItem? ToItem() {
+			return this;
+		}
 
 		[JsonConstructor]
 		public InventoryItem() : base(PluginServices.InventoryItemFactory.ItemSheet, PluginServices.InventoryItemFactory.StainSheet) {

@@ -18,7 +18,7 @@ using Dresser.Services;
 using static Dresser.Services.Storage;
 
 namespace Dresser.Gui.Components {
-	abstract public class SlotIcon {
+	abstract public partial class SlotIcon {
 
         // some styles
 		public static Vector2 IconSize => new Vector2(120) * Styler.IconSizeMultiplier2D;

@@ -52,6 +52,13 @@ namespace Dresser.Models {
         }
         public InventoryHairStyle(uint index, uint icon, ushort customizeId) : this(index, icon, customizeId, byte.MaxValue, byte.MaxValue) {}
 
+        public InventoryItem? ToItem() {
+            var item = this.Base?.HintItem.ValueNullable;
+			if (!item.HasValue || item.Value.RowId == 0) return null;
+
+            return new InventoryItem(item.Value.RowId);
+        }
+
 
         // ISlotable methods
         uint ISlotable.Id() => Id;
