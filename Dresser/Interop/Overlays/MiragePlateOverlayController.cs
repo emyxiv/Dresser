@@ -6,7 +6,7 @@ using Dresser.Logic;
 
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
-using KamiToolKit.Controllers;
+using KamiToolKit.Services.Controllers;
 
 using Penumbra.GameData.Data;
 
@@ -23,8 +23,8 @@ namespace Dresser.Interop.Overlays {
 		public MiragePlateOverlayController() {
 			_controller = new AddonController {
 				AddonName = "MiragePrismMiragePlate",
-				OnRefresh = OnRefresh,
-				OnUpdate = OnUpdate,
+				OnPreRefresh = OnRefresh,
+				OnPreUpdate = OnUpdate,
 				OnFinalize = OnFinalize,
 			};
 			_controller.Enable();

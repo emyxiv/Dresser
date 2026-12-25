@@ -96,7 +96,9 @@ namespace Dresser {
 			Glamourer = _serviceProvider.GetRequiredService<GlamourerService>();
 			MiragePlateAgent = _serviceProvider.GetRequiredService<MiragePlateAgent>();
 			ApplyGearChange = _serviceProvider.GetRequiredService<ApplyGearChange>();
-			MiragePlateOverlay = new MiragePlateOverlayController();
+			Framework.RunOnFrameworkThread(() => {
+				MiragePlateOverlay = new MiragePlateOverlayController();
+			});
 
 			Actions = _serviceProvider.GetRequiredService<Actions>();
 

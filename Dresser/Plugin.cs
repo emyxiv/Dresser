@@ -16,6 +16,7 @@ using Dresser.Gui;
 using KamiToolKit;
 
 using System;
+using System.Threading.Tasks;
 
 
 namespace Dresser {
@@ -39,7 +40,9 @@ namespace Dresser {
 			IDalamudPluginInterface pluginInterface,
 			ICommandManager commandManager) {
 			PluginInstance = this;
-			KamiToolKitLibrary.Initialize(pluginInterface);
+			Task.Run(async () => {
+            	await KamiToolKitLibrary.InitializeAsync(pluginInterface);
+			});
 			PluginServices.Init(pluginInterface, this);
 
 
