@@ -25,6 +25,10 @@ namespace Dresser.Gui;
 public class DyePicker<T> where T : IColor {
 	const float _multiplicatorDyeSpacing = 0.00001f;
 
+	public DyePicker() {
+		Columns = T.PickerColumns();
+	}
+
 
 
 	public void Draw() {
@@ -45,7 +49,7 @@ public class DyePicker<T> where T : IColor {
 	// Properties
 	private bool SearchBarValidated = false;
 	private int? LastSelectedItemKey = null;
-	private int Columns = 12;
+	private readonly int Columns;
 	private int IndexKey = 0;
 	private Dictionary<ColorSlot, T?> CurrentDyesInEditor = new();
 	private Dictionary<ColorSlot,byte?> CurrentDyeList = new();
@@ -295,8 +299,8 @@ public class DyePicker<T> where T : IColor {
 		// draw the color
 		draw.AddImage(colorStainTexWrap.Handle, startPos, endPos, Vector2.Zero, Vector2.One, ImGui.ColorConvertFloat4ToU32(colorStain));
 
-		// draw the
-		if (i.Value() == 0) {
+		// draw the "n/a" crossed for no dye
+		if (i.Value() == T.NoColorValue()) {
 			var colorStainNotStainedTexWrap = PluginServices.ImageGuiCrop.GetPart(UldBundle.ColorChooser_StainNotStained);
 			if (colorStainNotStainedTexWrap != null) draw.AddImage(colorStainNotStainedTexWrap.Handle, startPos, endPos, Vector2.Zero, Vector2.One, ImGui.ColorConvertFloat4ToU32(colorStainNotStained));
 		}

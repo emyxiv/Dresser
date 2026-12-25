@@ -26,6 +26,9 @@ namespace Dresser.Models.Colors {
             => Base.ColorVector4();
         public bool IsMetallic() => Base.IsMetallic;
 
+        public static int PickerColumns() => 12;
+        public static byte NoColorValue() => 0;
+
         public static IColor Zero() => new ItemColor(0);
         public static IColor[] GetData(ColorSlot colorSlot) {
             return [.. GetData2(colorSlot)];

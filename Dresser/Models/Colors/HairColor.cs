@@ -27,6 +27,8 @@ namespace Dresser.Models.Colors {
         public Vector4? ColorVector4()
             => Base?.ToVector4();
         public bool IsMetallic() => false;
+        public static int PickerColumns() => 8;
+        public static byte NoColorValue() => byte.MaxValue;
 
         public static IColor Zero() => new HairColor(0, false);
         public static IColor[] GetData(ColorSlot colorSlot)

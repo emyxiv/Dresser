@@ -29,6 +29,8 @@ namespace Dresser.Interfaces {
 
             return colors;
         }
+        abstract static int PickerColumns();
+        abstract static byte NoColorValue();
         byte SubOrder();
     }
 
