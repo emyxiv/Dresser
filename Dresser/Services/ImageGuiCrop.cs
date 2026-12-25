@@ -203,6 +203,12 @@ namespace Dresser.Services {
 			return (Tex, Uld, Part: Index).GetHashCode();
 		}
 
+		public IDalamudTextureWrap TextureWrap() {
+			return PluginServices.ImageGuiCrop.GetPart(this);
+		}
+		public ImTextureID ImageHandle() {
+			return TextureWrap().Handle;
+		}
 		// this is blocked by UldWrapper.GetTexture(string texturePath)  only allowing tex in the list of Uld.AssetData
 		// TODO maybe offer PR dalamud with (modified for regex)
 		// near: texturePath = texturePath.Replace("_hr1", string.Empty);

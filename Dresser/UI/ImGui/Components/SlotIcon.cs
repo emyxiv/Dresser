@@ -89,7 +89,7 @@ namespace Dresser.Gui.Components {
 			bool __ = false;
 			return DrawImage(image, ref __, out var _, out var _, iconImageFlag, item);
 		}
-		protected bool DrawImage(ISharedImmediateTexture image, ref bool hovering, out bool clickedMiddle, out bool clickedStain, IconImageFlag iconImageFlag, IIconable item,Action<IIconable, SlotEx?>? contextAction = null, SlotEx? emptySlot = null, float sizeMod = 1) {
+		protected bool DrawImage(ISharedImmediateTexture? image, ref bool hovering, out bool clickedMiddle, out bool clickedStain, IconImageFlag iconImageFlag, IIconable item,Action<IIconable, SlotEx?>? contextAction = null, SlotEx? emptySlot = null, float sizeMod = 1) {
 			ImGui.BeginGroup();
 			clickedMiddle = false;
 			clickedStain = false;
