@@ -26,6 +26,9 @@ namespace Dresser.Core {
 			set;
 		} = null!;
 
+		public static bool IsLoaded = false;
+
+
 		public static readonly Configuration Default = new();
 
 		public static string ConfigurationFile {
@@ -68,6 +71,7 @@ namespace Dresser.Core {
 			Config.Migrate();
 
 			Config.MarkReloaded();
+			IsLoaded = true;
 		}
 
 		public static void Save() {

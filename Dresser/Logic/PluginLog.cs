@@ -13,9 +13,17 @@ namespace Dresser.Logic {
 		public static void Info(string messageTemplate, params object[] values) => PluginServices.PluginLog.Info(messageTemplate, values);
 		public static void Info(Exception? exception, string messageTemplate, params object[] values) => PluginServices.PluginLog.Info(exception, messageTemplate, values);
         public static void Debug(string messageTemplate, params object[] values) {
-			if(!ConfigurationManager.Config.DebugLogForTroubleshooting)
-				return;
-            PluginServices.PluginLog.Debug(messageTemplate, values);
+			var display = true;
+			if (ConfigurationManager.IsLoaded) {
+				if(ConfigurationManager.Config != null) {
+					if (!ConfigurationManager.Config.DebugLogForTroubleshooting) {
+						display = false;
+					}
+				}
+			}
+			if (display) {
+	            PluginServices.PluginLog.Debug(messageTemplate, values);
+			}
         }
 
         public static void Debug(Exception? exception, string messageTemplate, params object[] values) {
