@@ -83,7 +83,8 @@ namespace Dresser.Models {
         public bool IsColorableSlot1() => true;
 
         // IIconable methods
-        public BrowserIndex ToBrowserIndex() => new(Id, "", IconType.InventoryHairStyle);
+        public BrowserIndex ToBrowserIndex() => new(Id, "", ToIconType());
+        public IconType ToIconType() => IconType.InventoryHairStyle;
         public uint IconId() => this.Icon;
         public SlotEx? ToSlotEx() => SlotEx.HairStyle;
         public bool IsFaddingInBrowser() => false;

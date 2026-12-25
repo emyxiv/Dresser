@@ -523,12 +523,20 @@ namespace Dresser.Gui
 		}
 
         private static IEnumerable<ISlotable> GetAndFilterItems() {
-            return ConfigurationManager.Config.CurrentGearSelectedSlot switch {
+			IEnumerable<ISlotable> items = ConfigurationManager.Config.CurrentGearSelectedSlot switch {
 				SlotEx.HairStyle => GetAndFilterInventoryHairStyles(),
 				SlotEx.Glasses => GetAndFilterInventoryGlasses(),
 				_ => GetAndFilterInventoryItems(),
 			};
+
+			// common search
+			return items.Where(s => {
+				if(ConfigurationManager.Config.filterFavoritesOnly && !s.IsFavorite()) return false;
+				return true;
+			});
         }
+
+		public static IEnumerable<InventoryItem>? AllaganItemsCache = null;
         private static IEnumerable<InventoryItem> GetAndFilterInventoryItems() {
 			IEnumerable<InventoryItem> items = new HashSet<InventoryItem>();
 
@@ -542,7 +550,9 @@ namespace Dresser.Gui
 			//PluginLog.Debug($"all items => {items.Count()} cat:{string.Join(",", items.Select(p => p.SortedCategory).Distinct())} types:{string.Join(",", items.Select(p => p.SortedContainer).Distinct())}");
 
 			// items from saved inventory (critical impact lib)
-			items = items.Concat(PluginServices.AllaganTools.GetItemsLocalCharsRetainers(true).SelectMany(t => t.Value));
+			// todo: this Allagan tools call could be avoided if we were sure no changes were done since last update.
+			AllaganItemsCache = PluginServices.AllaganTools.GetItemsLocalCharsRetainers(true).SelectMany(t => t.Value);
+			items = items.Concat(AllaganItemsCache);
 
 			items = items.Where(i => !i.IsEmpty && i.Item.Base.ModelMain != 0).ToArray();
 

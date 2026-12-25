@@ -166,6 +166,11 @@ namespace Dresser.Gui
 				filterChanged |= ImGui.Checkbox($"Current Race/Gender/GC##displayCategory", ref ConfigurationManager.Config.filterCurrentRace);
 
 				filterChanged |= ImGui.Checkbox($"Glamour Outfits Only", ref ConfigurationManager.Config.filterGlamourSetsOnly);
+				filterActiveAfter |= ConfigurationManager.Config.filterGlamourSetsOnly;
+
+				filterChanged |= ImGui.Checkbox($"Favorites only##displayCategory", ref ConfigurationManager.Config.filterFavoritesOnly);
+				filterActiveAfter |= ConfigurationManager.Config.filterFavoritesOnly;
+
 
 				filterChanged |= ConfigControls.ConfigFloatFromTo(nameof(ConfigurationManager.Config.filterEquipLevel), $"Job Level##Filters##GearBrowser", out bool jobLevelfilterActive);
 				filterActiveAfter |= jobLevelfilterActive;

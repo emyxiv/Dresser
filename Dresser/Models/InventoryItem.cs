@@ -358,7 +358,8 @@ namespace Dresser.Models {
 			=> this.ModDirectory == null ? null : PluginServices.Penumbra.GetModImportDateCached(this.ModDirectory);
 
         // IIconable methods
-        public BrowserIndex ToBrowserIndex() => new(ItemId, ModDirectory ?? "", IconType.InventoryItem);
+        public BrowserIndex ToBrowserIndex() => new(ItemId, ModDirectory ?? "", ToIconType());
+		public IconType ToIconType() => IconType.InventoryItem;
 		public uint IconId() => Item.Icon;
 		public SlotEx? ToSlotEx() => Item.ToSlotEx();
 		public bool IsFaddingInBrowser() => IsFadedInBrowser();

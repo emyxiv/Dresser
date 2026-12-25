@@ -146,6 +146,8 @@ namespace Dresser.Gui.Components {
 				ImGui.SetCursorPos(initialPosition);
 				ImGui.SetCursorPos(ImGui.GetCursorPos() - (difference / 2));
 
+				DrawFavorite(item, sizeMod);
+
 				// item slot
 				var itemSlotInfo = PluginServices.ImageGuiCrop.GetPart(UldBundle.MirageSlotNormal);
 				if(itemSlotInfo != null) {
@@ -184,6 +186,48 @@ namespace Dresser.Gui.Components {
 
 			ImGui.EndGroup();
 			return clicked;
+		}
+
+		private BrowserIndex? _favHovered = null;
+		private void DrawFavorite(IIconable item, float sizeMod = 1) {
+
+			var browserIndex = item.ToBrowserIndex();
+			var wasHovered = browserIndex == _favHovered;
+
+			var iconSize = IconSize * sizeMod;
+			var favSize = iconSize * 0.33f;
+			var pos = ImGui.GetCursorScreenPos() + (iconSize * new Vector2(0.1f, 0.1f));
+
+			var isHovered = ImGui.IsMouseHoveringRect(pos, pos + favSize);
+			var isClicked = isHovered && ImGui.IsItemClicked();
+
+			UldBundle? icon = null;
+			if (wasHovered || isHovered) {
+				if (item.IsFavorite()) {
+					icon = UldBundle.MiragePrismBox_Heart;
+				} else {
+					icon = UldBundle.MiragePrismBox_HeartEmpty;
+				}
+			} else if (item.IsFavorite()) {
+				icon = UldBundle.MiragePrismBox_HeartHalf;
+			}
+
+			if(icon != null) {
+				ImGui.GetWindowDrawList().AddImage(icon.ImageHandle(), pos, pos +  favSize, Vector2.Zero, Vector2.One);
+			}
+
+
+
+			if (isClicked) {
+				item.FavoriteToggle();
+			}
+
+			if (isHovered) {
+				_favHovered = browserIndex;
+			}
+			if (!isHovered && wasHovered) {
+				_favHovered = null;
+			}
 		}
 
 		public bool DrawStains(IColorable item, float sizeMod = 1)

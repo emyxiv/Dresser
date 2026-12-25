@@ -14,6 +14,19 @@ namespace Dresser.Interfaces {
 
         // BrowserIndex Methods
         abstract public BrowserIndex ToBrowserIndex();
+        abstract IconType ToIconType();
+        public bool IsFavorite() {
+            return ConfigurationManager.Config.FavoriteItems.Contains(this.ToBrowserIndex());
+        }
+        public void FavoriteAdd() => ConfigurationManager.Config.FavoriteItems.Add(this.ToBrowserIndex());
+        public void FavoriteRemove() => ConfigurationManager.Config.FavoriteItems.Remove(this.ToBrowserIndex());
+        public void FavoriteToggle() {
+            if (IsFavorite()) {
+                FavoriteRemove();
+            } else {
+                FavoriteAdd();
+            }
+        }
 
         // SlotIcon Methods
         abstract uint IconId();

@@ -1,4 +1,4 @@
-using Dalamud.Interface;
+﻿using Dalamud.Interface;
 using Dalamud.Interface.Textures.TextureWraps;
 
 using Dresser.Enums;
@@ -338,6 +338,8 @@ namespace Dresser.Services {
 		public static UldBundle ColorantToggleButton_DyeIndicatorInto => new(BuildTexPath("ToggleButton"), "ui/uld/ColorantColoringSelector.uld", 18, "ColorantToggleButton_DyeIndicatorInto");
 		public static UldBundle ColorantToggleButton_IntoDye => new(BuildTexPath("ToggleButton"), "ui/uld/ColorantColoringSelector.uld", 18, "ColorantToggleButton_IntoDye");
 		public static UldBundle MiragePrismBox_Heart => new(BuildTexPath("ItemSearch"), "ui/uld/MiragePrismBox.uld", 10, "MiragePrismBox_Heart");
+		public static UldBundle MiragePrismBox_HeartHalf => new(BuildTexPath("ItemSearch"), "ui/uld/MiragePrismBox.uld", 11, "MiragePrismBox_HeartHalf");
+		public static UldBundle MiragePrismBox_HeartEmpty => new(BuildTexPath("ItemSearch"), "ui/uld/MiragePrismBox.uld", 12, "MiragePrismBox_HeartEmpty");
 
 		public static UldBundle Buddy_HighlightSmall => new(BuildTexPath("BgParts"), "ui/uld/Buddy.uld", 0, "Buddy_Highlight");
 		public static UldBundle Buddy_CapSmall => new(BuildTexPath("BgParts"), "ui/uld/Buddy.uld", 1, "Buddy_Highlight");

@@ -168,6 +168,7 @@ namespace Dresser {
 		public bool ShowItemTooltipsSourcesNotObtained = true;
 		public List<uint> FilterClassJobCategories = [];
 		public JobFilterType filterCurrentJobFilterType = JobFilterType.All;
+		public bool filterFavoritesOnly = false;
 		public bool filterCurrentRace = true;
 		public bool filterGlamourSetsOnly = false;
 		public bool filterHideCashShop = false;
@@ -236,6 +237,8 @@ namespace Dresser {
 		public List<string> PenumbraModsBlacklistByPath = new();
 		public List<string> PenumbraModsWhitelistByPath = new();
 		public HashSet<(string Path, uint ItemId)> PenumbraModsBlacklistByItemId = new();
+
+		public HashSet<BrowserIndex> FavoriteItems = [];
 
 		// inventory tool stuff
 		public bool AutoSave { get; set; } = true;
