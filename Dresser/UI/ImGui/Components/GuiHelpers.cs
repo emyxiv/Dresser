@@ -30,14 +30,15 @@ namespace Dresser.Gui.Components {
 
 
 		public static bool IconButtonTooltip(FontAwesomeIcon icon, string tooltip, Vector2 size = default, string hiddenLabel = "") {
-			bool accepting = IconButton(icon, size, hiddenLabel);
-			Tooltip(tooltip);
-			return accepting;
+			return IconButton(icon: icon, size: size, hiddenLabel: hiddenLabel, tooltip: tooltip);
 		}
-		public static bool IconButton(FontAwesomeIcon icon, Vector2 size = default, string hiddenLabel = "") {
+		public static bool IconButton(FontAwesomeIcon icon, Vector2 size = default, string hiddenLabel = "", string tooltip = "") {
 			ImGui.PushFont(UiBuilder.IconFont);
 			bool accepting = ImGui.Button((icon.ToIconString() ?? "") + "##" + hiddenLabel, size);
 			ImGui.PopFont();
+			if (!tooltip.IsNullOrEmpty()) {
+				Tooltip(tooltip);
+			}
 			return accepting;
 		}
 		public static bool IconToggleButton(FontAwesomeIcon icon, ref bool valueToggled, string hiddenLabel, string tooltip = "", Vector2 size = default) {

@@ -893,31 +893,33 @@ public class ConfigWindow : Window, IDisposable {
 		}
 		if(_glamaholicListPlates.Count > 0) {
 				ImGui.BeginTable("##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow", 3, ImGuiTableFlags.BordersH);
-				ImGui.TableSetupColumn("Id");
 				ImGui.TableSetupColumn("Name");
 				ImGui.TableSetupColumn("Actions");
+				ImGui.TableSetupColumn("Id");
 				ImGui.TableHeadersRow();
 
 				foreach ((var id,var name) in _glamaholicListPlates) {
 					ImGui.TableNextColumn();
-					ImGui.TextUnformatted($"{id}");
-					ImGui.TableNextColumn();
 					ImGui.TextUnformatted($"{name}");
 					ImGui.TableNextColumn();
-					if (ImGui.Button($"Log contents##{id}##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow")) {
+
+					if (GuiHelpers.IconButton(FontAwesomeIcon.AlignLeft,hiddenLabel:$"Log##{id}##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow", tooltip: $"Log json of Glamaholic plate [{name}]")) {
 						var importJson = PluginServices.Glamaholic.GetSavedPlate(id);
 						PluginLog.Info($"{importJson ?? "Invalid plate"}");
 					}
 					ImGui.SameLine();
-					if (ImGui.Button($"Overwrite current plate##{id}##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow")) {
+					if (GuiHelpers.IconButton(FontAwesomeIcon.FileUpload,hiddenLabel:$"Overwrite current plate##{id}##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow", tooltip: $"Overwrite current plate with Glamaholic plate [{name}]")) {
 						var importJson = PluginServices.Glamaholic.GetSavedPlate(id);
 						if(importJson != null) {
 							var importedSet =  Glamaholic.ImportJsonToSet(importJson);
 							if(importedSet != null) {
 								ConfigurationManager.Config.PendingPlateItemsCurrentChar[ConfigurationManager.Config.SelectedCurrentPlate] = importedSet.Value;
+								PluginServices.ApplyGearChange.ApplyCurrentPendingPlateAppearance();
 							}
 						}
 					}
+					ImGui.TableNextColumn();
+					ImGui.TextUnformatted($"{id}");
 				}
 
 				ImGui.EndTable();
