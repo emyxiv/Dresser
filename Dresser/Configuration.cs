@@ -7,6 +7,7 @@ using Dalamud.Configuration;
 using Dresser.Logic;
 using Dresser.Models;
 using Dresser.Gui;
+using Dresser.Gui.Components;
 
 using System;
 using System.Collections.Generic;
@@ -42,6 +43,12 @@ namespace Dresser {
 
 		public bool GlamourerChangesReflectedOnDresser = false;
 
+		// experimental
+		public bool EnableHairStyles = false;
+		public bool EnableGlasses = false;
+
+
+		// portable plates
 		public InventoryItemSet DisplayPlateItems { get; set; } = new();
 		[Obsolete]
 		public Dictionary<ushort, InventoryItemSet> PendingPlateItems { get; set; } = new();
@@ -83,6 +90,7 @@ namespace Dresser {
 		public ushort NumberOfFreePendingPlates { get; set; } = 19;
 		public ushort NumberofPendingPlateNextColumn { get; set; } = 20;
 		public ushort SelectedCurrentPlate { get; set; } = 0;
+		public SlotOrder.SlotOrderChoices SlotOrderChoice = SlotOrder.SlotOrderChoices.AlphaVanillaTwoCols;
 		public bool CurrentGearPortablePlateJobIcons = true;
 		public bool SelectCurrentGearsetOnOpenCurrentGearWindow = false;
 		public bool CurrentGearPortablePlateJobBgColors = false;

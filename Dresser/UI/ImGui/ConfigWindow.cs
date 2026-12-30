@@ -145,6 +145,8 @@ public class ConfigWindow : Window, IDisposable {
 		ImGui.Checkbox($"Offer Apply All plates On Dresser Open##Behaviours##Config", ref ConfigurationManager.Config.OfferApplyAllPlatesOnDresserOpen);
 		ImGui.Checkbox($"Offer Overwrite Pending Plates After Apply All##Behaviours##Config", ref ConfigurationManager.Config.OfferOverwritePendingPlatesAfterApplyAll);
 
+		ImGui.Checkbox($"(Experimental) Enable Glasses##Behaviours##Config", ref ConfigurationManager.Config.EnableGlasses);
+		ImGui.Checkbox($"(Experimental) Enable Hairstyles##Behaviours##Config", ref ConfigurationManager.Config.EnableHairStyles);
 
 	}
 	private void DrawItemFiltersConfigs() {
@@ -189,7 +191,7 @@ public class ConfigWindow : Window, IDisposable {
 
 		ImGui.Spacing();
 		var GearBrowserDisplayMode = (int)ConfigurationManager.Config.GearBrowserDisplayMode;
-		var GearBrowserDisplayMode_items = Enum.GetValues<GearBrowser.DisplayMode>().Select(d => d.ToString()).ToArray();
+		var GearBrowserDisplayMode_items = Enum.GetValues<GearBrowser.DisplayMode>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
 		if (ImGui.Combo("Display mode##GearBrowserConfig", ref GearBrowserDisplayMode, GearBrowserDisplayMode_items, GearBrowserDisplayMode_items.Count())) {
 			ConfigurationManager.Config.GearBrowserDisplayMode = (GearBrowser.DisplayMode)GearBrowserDisplayMode;
 		}
@@ -205,6 +207,12 @@ public class ConfigWindow : Window, IDisposable {
 		var FilterInventoryTypeColumnNumber = ConfigurationManager.Config.FilterInventoryTypeColumnNumber;
 		if (ImGui.DragInt("Col # - Unobtained##GearBrowserConfig", ref FilterInventoryTypeColumnNumber, 0.05f, 1, 5, "%.0f", ImGuiSliderFlags.AlwaysClamp))
 		ConfigurationManager.Config.FilterInventoryTypeColumnNumber = FilterInventoryTypeColumnNumber;
+
+		var SlotOrderChoice = (int)ConfigurationManager.Config.SlotOrderChoice;
+		var SlotOrderChoice_items = Enum.GetValues<SlotOrder.SlotOrderChoices>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
+		if (ImGui.Combo("Slots layout##GearBrowserConfig", ref SlotOrderChoice, SlotOrderChoice_items, SlotOrderChoice_items.Length)) {
+			ConfigurationManager.Config.SlotOrderChoice = (SlotOrder.SlotOrderChoices)SlotOrderChoice;
+		}
 
 	}
 

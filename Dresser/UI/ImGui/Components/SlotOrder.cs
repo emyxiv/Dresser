@@ -1,0 +1,203 @@
+using System.Collections.Generic;
+
+using Dresser.Enums;
+
+namespace Dresser.Gui.Components {
+	public static class SlotOrder {
+        public enum SlotOrderChoices : byte {
+            AlphaVanillaTwoCols,
+            BravoTwoCols,
+            CharlieOneCol,
+            DeltaOneCol,
+            EchoGlamourerOneCol,
+            FoxtrotTwoCols,
+            GolfCompact,
+            HotelCompact,
+            IndiaCompact,
+            JulietCompact,
+            KiloCompactTwoCols,
+            LimaCompactTwoCols,
+        }
+        public static List<SlotEx> List() {
+            return ConfigurationManager.Config.SlotOrderChoice switch {
+                SlotOrderChoices.AlphaVanillaTwoCols => [
+                    // col 1
+                    SlotEx.MainHand,
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.Glasses,
+                    // col 2
+                    SlotEx.OffHand,
+                    SlotEx.Ears,
+                    SlotEx.Neck,
+                    SlotEx.Wrists,
+                    SlotEx.RightRing,
+                    SlotEx.LeftRing,
+                    SlotEx.HairStyle,
+                ],
+                SlotOrderChoices.BravoTwoCols => [
+                    // col 1
+                    SlotEx.MainHand,
+                    SlotEx.Glasses,
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    // col 2
+                    SlotEx.OffHand,
+                    SlotEx.HairStyle,
+                    SlotEx.Ears,
+                    SlotEx.Neck,
+                    SlotEx.Wrists,
+                    SlotEx.RightRing,
+                    SlotEx.LeftRing,
+                ],
+                SlotOrderChoices.CharlieOneCol => [
+                    SlotEx.MainHand,
+                    SlotEx.OffHand,
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.Ears,
+                    SlotEx.Neck,
+                    SlotEx.Wrists,
+                    SlotEx.RightRing,
+                    SlotEx.LeftRing,
+                    SlotEx.Glasses,
+                    SlotEx.HairStyle,
+                ],
+                SlotOrderChoices.DeltaOneCol => [
+                    SlotEx.MainHand,
+                    SlotEx.OffHand,
+                    SlotEx.HairStyle,
+                    SlotEx.Head,
+                    SlotEx.Glasses,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.Ears,
+                    SlotEx.Neck,
+                    SlotEx.Wrists,
+                    SlotEx.RightRing,
+                    SlotEx.LeftRing,
+                ],
+                SlotOrderChoices.EchoGlamourerOneCol => [
+                    SlotEx.HairStyle,
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.Ears,
+                    SlotEx.Neck,
+                    SlotEx.Wrists,
+                    SlotEx.RightRing,
+                    SlotEx.LeftRing,
+                    SlotEx.MainHand,
+                    SlotEx.OffHand,
+                    SlotEx.Glasses,
+                ],
+                SlotOrderChoices.FoxtrotTwoCols => [
+                    // col 1
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.Glasses,
+                    SlotEx.MainHand,
+                    // col 2
+                    SlotEx.Ears,
+                    SlotEx.Neck,
+                    SlotEx.Wrists,
+                    SlotEx.RightRing,
+                    SlotEx.LeftRing,
+                    SlotEx.HairStyle,
+                    SlotEx.OffHand,
+                ],
+                SlotOrderChoices.GolfCompact => [
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.HairStyle,
+                    SlotEx.Glasses,
+                ],
+                SlotOrderChoices.HotelCompact => [
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.Ears,
+                    SlotEx.HairStyle,
+                    SlotEx.Glasses,
+                ],
+                SlotOrderChoices.IndiaCompact => [
+                    SlotEx.HairStyle,
+                    SlotEx.Glasses,
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                ],
+                SlotOrderChoices.JulietCompact => [
+                    SlotEx.HairStyle,
+                    SlotEx.Glasses,
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    SlotEx.Ears,
+                ],
+                SlotOrderChoices.KiloCompactTwoCols => [
+                    // col 1
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                    // col 2
+                    SlotEx.MainHand,
+                    SlotEx.OffHand,
+                    SlotEx.HairStyle,
+                    SlotEx.Glasses,
+                    SlotEx.Ears,
+                ],
+                SlotOrderChoices.LimaCompactTwoCols => [
+                    // col 2
+                    SlotEx.MainHand,
+                    SlotEx.OffHand,
+                    SlotEx.HairStyle,
+                    SlotEx.Glasses,
+                    SlotEx.Ears,
+                    // col 1
+                    SlotEx.Head,
+                    SlotEx.Body,
+                    SlotEx.Hands,
+                    SlotEx.Legs,
+                    SlotEx.Feet,
+                ],
+                _ => [],
+            };
+        }
+        public static int SplitBeforeIndex() => ConfigurationManager.Config.SlotOrderChoice switch {
+            SlotOrderChoices.AlphaVanillaTwoCols => 8,
+            SlotOrderChoices.BravoTwoCols        => 8,
+            SlotOrderChoices.FoxtrotTwoCols      => 8,
+            SlotOrderChoices.KiloCompactTwoCols  => 6,
+            SlotOrderChoices.LimaCompactTwoCols  => 6,
+            _=> int.MaxValue, // never split
+        };
+    }
+}

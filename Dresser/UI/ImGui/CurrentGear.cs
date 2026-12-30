@@ -298,19 +298,7 @@ public partial class CurrentGear : Window, IDisposable {
 	}
 
 	private static SlotEx? HoveredSlot = null;
-	private static readonly List<SlotEx> SlotOrder = [
-			SlotEx.MainHand, SlotEx.OffHand,
-			SlotEx.Head, SlotEx.Ears,
-			SlotEx.Body, SlotEx.Neck,
-			SlotEx.Hands, SlotEx.Wrists,
-			SlotEx.Legs, SlotEx.RightRing,
-			SlotEx.Feet, SlotEx.LeftRing,
-			SlotEx.Glasses, SlotEx.HairStyle,
-		];
-
 	private void DrawSlots() {
-		PostSlotPosition = null;
-
 		if (PluginServices.Storage.DisplayPage != null && ConfigurationManager.Config.DisplayPlateItems.Items.Count == 0) return;
 		ImGui.BeginGroup();
 
@@ -328,9 +316,20 @@ public partial class CurrentGear : Window, IDisposable {
 				} else plateItems = Gathering.EmptyGlamourPlate();
 			//}
 
+			ImGui.BeginGroup();
 			bool isTooltipActive = false;
 			int i = 0;
-			foreach (var slot in SlotOrder) {
+			foreach (var slot in SlotOrder.List()) {
+				i++;
+				if(i == SlotOrder.SplitBeforeIndex()) {
+					ImGui.EndGroup();
+					ImGui.SameLine();
+					ImGui.BeginGroup();
+				}
+
+				if(slot.IsGlasses   () && !ConfigurationManager.Config.EnableGlasses   ) continue;
+				if(slot.IsHairstyles() && !ConfigurationManager.Config.EnableHairStyles) continue;
+
 				var item = plateItems.GetSlot(slot);
 
 				bool isHovered = slot == HoveredSlot;
@@ -354,20 +353,15 @@ public partial class CurrentGear : Window, IDisposable {
 					Plugin.GetInstance().GearBrowser.SwitchToDyesMode();
 					PluginServices.ApplyGearChange.OpenBrowserAndUncollapse();
 				}
-
-				if (i % 2 == 0)
-					ImGui.SameLine();
-				i++;
 			}
 
 		} catch (Exception ex) {
 			PluginLog.Error(ex, "Error in DrawSlots");
 		} finally {
-			PostSlotPosition = ImGui.GetCursorPos();
+			ImGui.EndGroup();
 			ImGui.EndGroup();
 		}
 	}
-	private Vector2? PostSlotPosition;
 	private void ContextMenuCurrent(IIconable iconable, SlotEx? slot) {
 		if(iconable is not InventoryItem item) return;
 
@@ -512,13 +506,7 @@ public partial class CurrentGear : Window, IDisposable {
 	private void DrawChildren() {
 		Styler.PopStyleCollection();
 
-		if(PostSlotPosition != null) {
-			//var savePos = ImGui.GetCursorPos();
-			ImGui.SetCursorPos(PostSlotPosition.Value);
-			DrawBottomButtons();
-			//ImGui.SetCursorPos(savePos);
-
-		} else { DrawBottomButtons(); }
+		DrawBottomButtons();
 
 		// if (!Plugin.GetInstance().DyePicker.IsOpen && Plugin.GetInstance().DyePicker.MustDraw) Plugin.GetInstance().DyePicker.IsOpen = true;
 
