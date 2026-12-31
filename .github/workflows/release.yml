@@ -41,6 +41,10 @@ jobs:
           release_version=$(echo ${{ github.ref_name }} | sed 's/^v//')
           repo_url=$(echo ${{ github.server_url }}/${{ github.repository }} | sed 's/#/\\#/g')
 
+          echo "realeases contents:"
+          curl ${{ github.api_url }}/repos/${{ github.repository }}/releases
+          echo ""
+
           # get last [-1] release downlaood count
           prev_download_count=$( curl -s ${{ github.api_url }}/repos/${{ github.repository }}/releases | jq '.[-1].assets[1].download_count' )
           total_minus_prev_download_count=$( cat repo.json | jq '.[0].DownloadCount' )
