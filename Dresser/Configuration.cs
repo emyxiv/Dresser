@@ -254,6 +254,9 @@ namespace Dresser {
 
 		public bool SaveBackgroundFilter { get; set; } = false;
 		public string? ActiveBackgroundFilter { get; set; } = null;
+        public CurrentGear.BottomButtonAnchorMode BottomButtonAnchor = CurrentGear.BottomButtonAnchorMode.Bottom;
+        internal int BottomButtonsRowSize = 4;
+
 		public void MarkReloaded() {
 			if (!SaveBackgroundFilter) {
 				ActiveBackgroundFilter = null;

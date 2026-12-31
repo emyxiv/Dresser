@@ -74,6 +74,7 @@ public partial class CurrentGear : Window, IDisposable {
 		TitleBar.Draw(this, "Plate Creation");
 
 		DrawPlateSelector();
+		ImGui.SameLine();
 		DrawSlots();
 
 
@@ -87,6 +88,7 @@ public partial class CurrentGear : Window, IDisposable {
 		ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, Vector2.Zero);
 		ImGui.BeginGroup();
 		try {
+			int index = 0;
 
 			//if (GuiHelpers.IconButtonTooltip(FontAwesomeIcon.ArrowCircleUp, "Apply plate appearance", default))
 			//	PluginServices.ApplyGearChange.ApplyCurrentPendingPlateAppearance();
@@ -100,18 +102,32 @@ public partial class CurrentGear : Window, IDisposable {
 			if (GuiHelpers.GameButtonCircleToggle(UldBundle.CircleSmallWeapon, ref ConfigurationManager.Config.CurrentGearDisplayWeapon, "Display Sheathed Arms##CurrentGear", "Display Sheathed Arms", SizeGameCircleIcons)) {
 				PluginServices.Context.LocalPlayer.SetWeaponVisibility();
 			}
-			ImGui.SameLine();
+			index++;
+			if(index % ConfigurationManager.Config.BottomButtonsRowSize != 0)
+				ImGui.SameLine();
+
+
 			if (GuiHelpers.GameButtonCircleToggle(UldBundle.CircleSmallHat, ref ConfigurationManager.Config.CurrentGearDisplayHat, "Display Headgear##CurrentGear", "Display Headgear", SizeGameCircleIcons)) {
 				PluginServices.Context.LocalPlayer.SetHatVisibility();
 			}
-			ImGui.SameLine();
+			index++;
+			if(index % ConfigurationManager.Config.BottomButtonsRowSize != 0)
+				ImGui.SameLine();
+
 			if (GuiHelpers.GameButtonCircleToggle(UldBundle.CircleSmallVisor, ref ConfigurationManager.Config.CurrentGearDisplayVisor, "Manually adjust visor##CurrentGear", "Manually adjust visor", SizeGameCircleIcons)) {
 				PluginServices.Context.LocalPlayer.SetVisorVisibility();
 			}
-			ImGui.SameLine();
+			index++;
+			if(index % ConfigurationManager.Config.BottomButtonsRowSize != 0)
+				ImGui.SameLine();
+
 			if (GuiHelpers.GameButtonCircleToggle(UldBundle.CircleSmallDisplayGear, ref ConfigurationManager.Config.CurrentGearDisplayGear, "DisplayGear##CurrentGear", "Display Gear", SizeGameCircleIcons)) {
 				PluginServices.ApplyGearChange.ToggleDisplayGear();
 			}
+			index++;
+			if(index % ConfigurationManager.Config.BottomButtonsRowSize != 0)
+				ImGui.SameLine();
+
 
 
 			// new line (not sameline)
@@ -126,13 +142,18 @@ public partial class CurrentGear : Window, IDisposable {
 					PluginServices.Actions.ExecuteChangePosture();
 				}
 			}
-			ImGui.SameLine();
+			index++;
+			if(index % ConfigurationManager.Config.BottomButtonsRowSize != 0)
+				ImGui.SameLine();
+
 
 			if (PluginServices.Context.IsAnyPlateSelectionOpen) {
 				if (GuiHelpers.GameButton(UldBundle.CircleLargeRefresh2, "OverwritePendingWithCurrent##CurrentGear", $"Overwrite portable plate {ConfigurationManager.Config.SelectedCurrentPlate + 1} with the plate you are currently viewing in Glamour Dresser or Plate Selection skill", SizeGameCircleIcons)) {
 					PluginServices.ApplyGearChange.OverwritePendingWithCurrentPlate();
 				}
-				ImGui.SameLine();
+				index++;
+				if(index % ConfigurationManager.Config.BottomButtonsRowSize != 0)
+					ImGui.SameLine();
 			}
 			if (PluginServices.Context.IsGlamingAtDresser) {
 				if (GuiHelpers.GameButton(UldBundle.CircleLargeCheckbox, "ApplyCurrentPendingPlateToGlamourPreview##CurrentGear", $"Apply current portable plate ({ConfigurationManager.Config.SelectedCurrentPlate + 1}) to current glamour dresser plate", SizeGameCircleIcons)) {
@@ -145,10 +166,10 @@ public partial class CurrentGear : Window, IDisposable {
 						PluginServices.ApplyGearChange.ExecuteChangesOnSelectedPlate(true);
 					}
 				}
-				ImGui.SameLine();
+				index++;
+				if(index % ConfigurationManager.Config.BottomButtonsRowSize != 0)
+					ImGui.SameLine();
 			}
-
-			if(!DrawTasks()) ImGui.NewLine();
 
 
 		} catch (Exception e) {
@@ -164,7 +185,7 @@ public partial class CurrentGear : Window, IDisposable {
 	private void DrawPlateSelector() {
 		GearSets.FetchGearSets();
 
-
+		ImGui.BeginGroup();
 		ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(0));
 		try
 		{
@@ -191,13 +212,18 @@ public partial class CurrentGear : Window, IDisposable {
 			ImGui.SetCursorPos(nextPlatesPos);
 
 			ImGui.BeginGroup();
-
-			for (ushort plateNumber = 0; plateNumber < maxPlates; plateNumber++)
-			{
-				DrawPlateButton(plateNumber, radioSize, ref anythingHovered, maxPlates);
+			try {
+				for (ushort plateNumber = 0; plateNumber < maxPlates; plateNumber++)
+				{
+					DrawPlateButton(plateNumber, radioSize, ref anythingHovered, maxPlates);
+				}
+				if (!anythingHovered) PlateSlotButtonHovering = null;
+			} catch (Exception f){
+				PluginLog.Warning(f, "error during drawing plate buttons");
+			} finally {
+				ImGui.EndGroup();
 			}
-			if (!anythingHovered) PlateSlotButtonHovering = null;
-			ImGui.EndGroup();
+
 		}
 		catch (Exception e)
 		{
@@ -208,7 +234,13 @@ public partial class CurrentGear : Window, IDisposable {
 			ImGui.PopStyleVar();
 		}
 
-		ImGui.SameLine();
+		if(ConfigurationManager.Config.BottomButtonAnchor == BottomButtonAnchorMode.BelowPlateSelector) {
+			DrawBottomButtons();
+		}
+
+		ImGui.EndGroup();
+
+
 	}
 	private void DrawPlateButton(ushort plateNumber, Vector2 radioSize,ref bool anythingHovered, ushort maxPlates)
 	{
@@ -359,6 +391,11 @@ public partial class CurrentGear : Window, IDisposable {
 			PluginLog.Error(ex, "Error in DrawSlots");
 		} finally {
 			ImGui.EndGroup();
+
+			if(ConfigurationManager.Config.BottomButtonAnchor == BottomButtonAnchorMode.BelowSlots) {
+				DrawBottomButtons();
+			}
+
 			ImGui.EndGroup();
 		}
 	}
@@ -503,13 +540,18 @@ public partial class CurrentGear : Window, IDisposable {
 		return null;
 	}
 
+	public enum BottomButtonAnchorMode : byte {
+		Bottom,
+		BelowSlots,
+		BelowPlateSelector,
+	}
 	private void DrawChildren() {
-		Styler.PopStyleCollection();
 
-		DrawBottomButtons();
+		if(ConfigurationManager.Config.BottomButtonAnchor == BottomButtonAnchorMode.Bottom) {
+			DrawBottomButtons();
+		}
 
 		// if (!Plugin.GetInstance().DyePicker.IsOpen && Plugin.GetInstance().DyePicker.MustDraw) Plugin.GetInstance().DyePicker.IsOpen = true;
 
-		Styler.PushStyleCollection();
 	}
 }

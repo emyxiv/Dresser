@@ -214,6 +214,17 @@ public class ConfigWindow : Window, IDisposable {
 			ConfigurationManager.Config.SlotOrderChoice = (SlotOrder.SlotOrderChoices)SlotOrderChoice;
 		}
 
+		var BottomButtonAnchor = (int)ConfigurationManager.Config.BottomButtonAnchor;
+		var BottomButtonAnchor_items = Enum.GetValues<CurrentGear.BottomButtonAnchorMode>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
+		if (ImGui.Combo("Bottom Button Anchor##GearBrowserConfig", ref BottomButtonAnchor, BottomButtonAnchor_items, BottomButtonAnchor_items.Length)) {
+			ConfigurationManager.Config.BottomButtonAnchor = (CurrentGear.BottomButtonAnchorMode)BottomButtonAnchor;
+		}
+
+		var BottomButtonsRowSize = ConfigurationManager.Config.BottomButtonsRowSize;
+		if (ImGui.DragInt("Bottom Buttons Row Size##GearBrowserConfig", ref BottomButtonsRowSize, 0.05f, 1, 10, "%.0f", ImGuiSliderFlags.AlwaysClamp)) {
+			ConfigurationManager.Config.BottomButtonsRowSize = int.Clamp(BottomButtonsRowSize,1 , 10);
+		}
+
 	}
 
 	private void DrawPlatesConfig() {
