@@ -230,7 +230,7 @@ namespace Dresser.Models {
 		}
 
 		public readonly string ToGlamaholicJson(string? plateName) {
-			return Glamaholic.SetToImportJson(this,plateName);
+			return GlamaholicService.SetToImportJson(this,plateName);
 		}
 		public readonly bool ApplyToVanillaGlamourDresserPlate() {
 			return PluginServices.Glamaholic.ApplyPlate(this);

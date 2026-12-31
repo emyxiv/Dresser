@@ -50,7 +50,7 @@ namespace Dresser {
 		public static ImageGuiCrop ImageGuiCrop { get; private set; } = null!;
 		public static ModdedIconStorage ModdedIconStorage { get; private set; } = null!;
 		public static ItemVendorLocation ItemVendorLocation { get; private set; } = null!;
-		public static Glamaholic Glamaholic { get; private set; } = null!;
+		public static GlamaholicService Glamaholic { get; private set; } = null!;
 		public static AllaganToolsService AllaganTools { get; private set; } = null!;
 		public static GlamourerService Glamourer { get; private set; } = null!;
 		public static Actions Actions { get; private set; } = null!;
@@ -59,6 +59,7 @@ namespace Dresser {
 
 		internal static AddonManager AddonManager = null!;
 		internal static MiragePlateAgent MiragePlateAgent = null!;
+		internal static Glamaholic.GameFunctions GlamaholicGameFundtions = null!;
 		internal static MiragePlateOverlayController MiragePlateOverlay = null!;
 		internal static Storage Storage = null!;
 		internal static ApplyGearChange ApplyGearChange = null!;
@@ -93,10 +94,11 @@ namespace Dresser {
 
 			ModdedIconStorage = _serviceProvider.GetRequiredService<ModdedIconStorage>();
 			ItemVendorLocation = _serviceProvider.GetRequiredService<ItemVendorLocation>();
-			Glamaholic = _serviceProvider.GetRequiredService<Glamaholic>();
+			Glamaholic = _serviceProvider.GetRequiredService<GlamaholicService>();
 			AllaganTools = _serviceProvider.GetRequiredService<AllaganToolsService>();
 			Glamourer = _serviceProvider.GetRequiredService<GlamourerService>();
 			MiragePlateAgent = _serviceProvider.GetRequiredService<MiragePlateAgent>();
+			GlamaholicGameFundtions = _serviceProvider.GetRequiredService<Glamaholic.GameFunctions>();
 			ApplyGearChange = _serviceProvider.GetRequiredService<ApplyGearChange>();
 			Framework.RunOnFrameworkThread(() => {
 				MiragePlateOverlay = new MiragePlateOverlayController();

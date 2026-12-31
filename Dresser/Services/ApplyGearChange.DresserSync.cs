@@ -4,11 +4,11 @@
 /// success/failure per plate, and manages the overlay highlight state that shows
 /// which plates still need saving.
 
-using CriticalCommonLib.Enums;
-
 using Dresser.Enums;
 using Dresser.Logic;
 using Dresser.Models;
+
+using Glamaholic.Bridge;
 
 using System.Collections.Generic;
 using System.Linq;
@@ -145,15 +145,11 @@ namespace Dresser.Services {
 		/// and records which slots succeeded/failed.
 		/// </summary>
 		private IEnumerable<SlotEx> ApplyToDresserPlateAndRecord(InventoryItemSet set, ushort plateIndex) {
-			var successfullyApplied = PluginServices.MiragePlateAgent.SetSet(set);
+			var plate = set.ToGlamaholicSavedPlate();
+			PluginServices.GlamaholicGameFundtions.LoadPlate(plate);
 
-			if (successfullyApplied.Any()) {
-				AppliedPending[plateIndex] = set.Copy();
-				foreach (var slotDone in successfullyApplied) {
-					AppliedPending[plateIndex].RemoveSlot(slotDone);
-				}
-			}
-			return successfullyApplied;
+			// less visibility with glamaholic gamefunctions, so we just assume it was success
+			return set.Items.Select(kp=>kp.Key);
 		}
 
 

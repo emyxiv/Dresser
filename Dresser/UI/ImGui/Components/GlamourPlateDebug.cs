@@ -209,38 +209,39 @@ namespace Dresser.Gui.Components {
 		}
 
 		private static void DrawTestFunctions() {
-			UsedStains usedStains = new();
-			if (ImGui.Button("Clean")) PluginServices.MiragePlateAgent.ClearSlot(SlotEx.Head);
-			//ImGui.SameLine();
+			// UsedStains usedStains = new();
+			// PluginServices.GlamaholicGameFundtions.
+			// if (ImGui.Button("Clean")) PluginServices.GlamaholicGameFundtions.ClearSlot(SlotEx.Head);
+			// //ImGui.SameLine();
 
-			if (ImGui.Button("Set")) {
-				var inventoryItem = new InventoryItem(InventoryType.GlamourChest, 24591);
-				if (inventoryItem.ItemId != 0) {
-					PluginServices.MiragePlateAgent.SetItem(inventoryItem, ref usedStains);
-				}
-			}
-			ImGui.SameLine();
+			// if (ImGui.Button("Set")) {
+			// 	var inventoryItem = new InventoryItem(InventoryType.GlamourChest, 24591);
+			// 	if (inventoryItem.ItemId != 0) {
+			// 		PluginServices.GlamaholicGameFundtions.SetItem(inventoryItem, ref usedStains);
+			// 	}
+			// }
+			// ImGui.SameLine();
 
-			if (ImGui.Button("Set dyed")) {
-				var inventoryItem = new InventoryItem(InventoryType.GlamourChest, 24591) {
-					Stain = 16,
-					Stain2 = 82,
-				};
-				if (inventoryItem.ItemId != 0) {
-					PluginServices.MiragePlateAgent.SetItem(inventoryItem, ref usedStains);
-				}
-			}
-			ImGui.SameLine();
+			// if (ImGui.Button("Set dyed")) {
+			// 	var inventoryItem = new InventoryItem(InventoryType.GlamourChest, 24591) {
+			// 		Stain = 16,
+			// 		Stain2 = 82,
+			// 	};
+			// 	if (inventoryItem.ItemId != 0) {
+			// 		PluginServices.GlamaholicGameFundtions.SetItem(inventoryItem, ref usedStains);
+			// 	}
+			// }
+			// ImGui.SameLine();
 
-			if (ImGui.Button("get armoire dyed")) {
-				var inventoryItem = new InventoryItem(InventoryType.GlamourChest, 20489) {
-					Stain = 12,
-					Stain2 = 96,
-				};
-				if (inventoryItem.ItemId != 0) {
-					PluginServices.MiragePlateAgent.SetItem(inventoryItem, ref usedStains);
-				}
-			}
+			// if (ImGui.Button("get armoire dyed")) {
+			// 	var inventoryItem = new InventoryItem(InventoryType.GlamourChest, 20489) {
+			// 		Stain = 12,
+			// 		Stain2 = 96,
+			// 	};
+			// 	if (inventoryItem.ItemId != 0) {
+			// 		PluginServices.GlamaholicGameFundtions.SetItem(inventoryItem, ref usedStains);
+			// 	}
+			// }
 			//ImGui.SameLine();
 
 			//if (ImGui.Button("Dye 1")) {

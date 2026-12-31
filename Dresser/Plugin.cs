@@ -182,5 +182,8 @@ namespace Dresser {
 		private void ConfigOnConfigurationChanged() {
 			ConfigurationManager.Save();
 		}
+		public static void LogTroubleshooting(string message) {
+			PluginLog.Debug(message);
+		}
 	}
 }

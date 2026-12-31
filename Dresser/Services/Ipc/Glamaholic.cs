@@ -17,14 +17,14 @@ using Dresser.Models;
 using Newtonsoft.Json;
 
 namespace Dresser.Services.Ipc {
-    internal class Glamaholic : IDisposable {
+    internal class GlamaholicService : IDisposable {
         private readonly IDalamudPluginInterface _pluginInterface;
         private readonly ICallGateSubscriber<string> _ipcVersion;
         private readonly ICallGateSubscriber<Dictionary<Guid, string>> _listPlates;
         private readonly ICallGateSubscriber<string, bool> _applyImportJson;
         private readonly ICallGateSubscriber<string, Guid?> _createSavedPlate;
         private readonly ICallGateSubscriber<Guid, string?> _getSavedPlate;
-		public Glamaholic(IDalamudPluginInterface pluginInterface) {
+		public GlamaholicService(IDalamudPluginInterface pluginInterface) {
             _pluginInterface = pluginInterface;
 
 			_ipcVersion = pluginInterface.GetIpcSubscriber<string>("Glamaholic.IpcVersion");

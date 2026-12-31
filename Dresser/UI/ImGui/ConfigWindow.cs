@@ -941,7 +941,7 @@ public class ConfigWindow : Window, IDisposable {
 					if (GuiHelpers.IconButton(FontAwesomeIcon.FileUpload,hiddenLabel:$"Overwrite current plate##{id}##GlamaholicPlatesList##GlamaholicIpc##Debug##ConfigWindow", tooltip: $"Overwrite current plate with Glamaholic plate [{name}]")) {
 						var importJson = PluginServices.Glamaholic.GetSavedPlate(id);
 						if(importJson != null) {
-							var importedSet =  Glamaholic.ImportJsonToSet(importJson);
+							var importedSet =  GlamaholicService.ImportJsonToSet(importJson);
 							if(importedSet != null) {
 								ConfigurationManager.Config.PendingPlateItemsCurrentChar[ConfigurationManager.Config.SelectedCurrentPlate] = importedSet.Value;
 								PluginServices.ApplyGearChange.ApplyCurrentPendingPlateAppearance();

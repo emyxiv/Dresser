@@ -63,10 +63,11 @@ internal static class ServiceRegistration
 		services.AddSingleton<Storage>();
 		services.AddSingleton<ModdedIconStorage>();
 		services.AddSingleton<ItemVendorLocation>();
-		services.AddSingleton<Glamaholic>();
+		services.AddSingleton<GlamaholicService>();
 		services.AddSingleton<AllaganToolsService>();
 		services.AddSingleton<GlamourerService>();
 		services.AddSingleton<MiragePlateAgent>();
+		services.AddSingleton<Glamaholic.GameFunctions>();
 		services.AddSingleton<ApplyGearChange>();
 		services.AddSingleton<Actions>();
 

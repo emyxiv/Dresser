@@ -81,7 +81,7 @@ namespace Dresser.Core {
 			_lastState_IsGlamingAtDresser = IsGlamingAtDresser;
 
 			if (IsGlamingAtDresser) {
-				SelectedPlate = PluginServices.MiragePlateAgent.CurrentPlateIndex();
+				SelectedPlate = MiragePlateAgent.CurrentPlateIndex();
 				if(SelectedPlate != null && SelectedPlate != LastState_SelectedPlate) {
 					AddonListeners.TriggerPlateChanged(SelectedPlate, LastState_SelectedPlate);
 				}
