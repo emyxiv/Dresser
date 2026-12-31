@@ -23,6 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Dresser.Interop;
 
 namespace Dresser.Gui;
 
@@ -39,7 +40,7 @@ public class ConfigWindow : Window, IDisposable {
 				{ "Optional Plugins", OptionalPlugins },
 			}},
 			{"General",new () {
-				{ "Portable Plates", DrawPlatesConfig },
+				{ "Plates", DrawPlatesConfig },
 				{ "Behaviors", DrawBehaviourConfigs },
 				{ "Item Filters", DrawItemFiltersConfigs },
 				{ "Item Tooltips", DrawItemTooltipsConfigs },
@@ -177,6 +178,7 @@ public class ConfigWindow : Window, IDisposable {
 
 	private void DrawWindowsAndSizingConfigs() {
 
+		ImGui.Text("General");
 		//ImGui.SetNextItemWidth(ImGui.GetFontSize() * 3);
 		var iconSizeMult = ConfigurationManager.Config.IconSizeMult;
 		if (ImGui.DragFloat("Icon Size##IconSize##slider", ref iconSizeMult, 0.001f, 0.001f, 4f, "%.3f", ImGuiSliderFlags.AlwaysClamp)) {
@@ -190,6 +192,7 @@ public class ConfigWindow : Window, IDisposable {
 		}
 
 		ImGui.Spacing();
+		ImGui.Text("Gear Browser");
 		var GearBrowserDisplayMode = (int)ConfigurationManager.Config.GearBrowserDisplayMode;
 		var GearBrowserDisplayMode_items = Enum.GetValues<GearBrowser.DisplayMode>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
 		if (ImGui.Combo("Display mode##GearBrowserConfig", ref GearBrowserDisplayMode, GearBrowserDisplayMode_items, GearBrowserDisplayMode_items.Count())) {
@@ -208,26 +211,8 @@ public class ConfigWindow : Window, IDisposable {
 		if (ImGui.DragInt("Col # - Unobtained##GearBrowserConfig", ref FilterInventoryTypeColumnNumber, 0.05f, 1, 5, "%.0f", ImGuiSliderFlags.AlwaysClamp))
 		ConfigurationManager.Config.FilterInventoryTypeColumnNumber = FilterInventoryTypeColumnNumber;
 
-		var SlotOrderChoice = (int)ConfigurationManager.Config.SlotOrderChoice;
-		var SlotOrderChoice_items = Enum.GetValues<SlotOrder.SlotOrderChoices>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
-		if (ImGui.Combo("Slots layout##GearBrowserConfig", ref SlotOrderChoice, SlotOrderChoice_items, SlotOrderChoice_items.Length)) {
-			ConfigurationManager.Config.SlotOrderChoice = (SlotOrder.SlotOrderChoices)SlotOrderChoice;
-		}
-
-		var BottomButtonAnchor = (int)ConfigurationManager.Config.BottomButtonAnchor;
-		var BottomButtonAnchor_items = Enum.GetValues<CurrentGear.BottomButtonAnchorMode>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
-		if (ImGui.Combo("Bottom Button Anchor##GearBrowserConfig", ref BottomButtonAnchor, BottomButtonAnchor_items, BottomButtonAnchor_items.Length)) {
-			ConfigurationManager.Config.BottomButtonAnchor = (CurrentGear.BottomButtonAnchorMode)BottomButtonAnchor;
-		}
-
-		var BottomButtonsRowSize = ConfigurationManager.Config.BottomButtonsRowSize;
-		if (ImGui.DragInt("Bottom Buttons Row Size##GearBrowserConfig", ref BottomButtonsRowSize, 0.05f, 1, 10, "%.0f", ImGuiSliderFlags.AlwaysClamp)) {
-			ConfigurationManager.Config.BottomButtonsRowSize = int.Clamp(BottomButtonsRowSize,1 , 10);
-		}
-
-	}
-
-	private void DrawPlatesConfig() {
+		ImGui.Spacing();
+		ImGui.Text("Plate Creation");
 		var hardMaxFreePlate = 60;
 
 		int numFreePlates = ConfigurationManager.Config.NumberOfFreePendingPlates;
@@ -250,6 +235,32 @@ public class ConfigWindow : Window, IDisposable {
 
 		ImGui.Checkbox($"Show job icons on plate buttons", ref ConfigurationManager.Config.CurrentGearPortablePlateJobIcons);
 		ImGui.Checkbox($"Show job background colors on plate buttons", ref ConfigurationManager.Config.CurrentGearPortablePlateJobBgColors);
+
+
+		var SlotOrderChoice = (int)ConfigurationManager.Config.SlotOrderChoice;
+		var SlotOrderChoice_items = Enum.GetValues<SlotOrder.SlotOrderChoices>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
+		if (ImGui.Combo("Slots layout##GearBrowserConfig", ref SlotOrderChoice, SlotOrderChoice_items, SlotOrderChoice_items.Length)) {
+			ConfigurationManager.Config.SlotOrderChoice = (SlotOrder.SlotOrderChoices)SlotOrderChoice;
+		}
+
+		var BottomButtonAnchor = (int)ConfigurationManager.Config.BottomButtonAnchor;
+		var BottomButtonAnchor_items = Enum.GetValues<CurrentGear.BottomButtonAnchorMode>().Select(d => d.ToString().AddSpaceBeforeCapital()).ToArray();
+		if (ImGui.Combo("Bottom Button Anchor##GearBrowserConfig", ref BottomButtonAnchor, BottomButtonAnchor_items, BottomButtonAnchor_items.Length)) {
+			ConfigurationManager.Config.BottomButtonAnchor = (CurrentGear.BottomButtonAnchorMode)BottomButtonAnchor;
+		}
+
+		var BottomButtonsRowSize = ConfigurationManager.Config.BottomButtonsRowSize;
+		if (ImGui.DragInt("Bottom Buttons Row Size##GearBrowserConfig", ref BottomButtonsRowSize, 0.05f, 1, 10, "%.0f", ImGuiSliderFlags.AlwaysClamp)) {
+			ConfigurationManager.Config.BottomButtonsRowSize = int.Clamp(BottomButtonsRowSize,1 , 10);
+		}
+
+	}
+
+	private void DrawPlatesConfig() {
+		GuiHelpers.Icon(FontAwesomeIcon.ExclamationTriangle, color: Styler.ColorBad);
+		ImGui.SameLine();
+		ImGui.TextColored(Styler.ColorBad,$"Danger: Will erase all {Offsets.TotalPlates} plantes with vanilla plates contents.");
+		ImGui.Text("Requires window \"Plate Selection\" or \"Glamour Plate Creation\" opened.");
 
 		if (!MiragePlateAgent.IsAnyPlateSelectionOpen())
 			ImGui.BeginDisabled();
